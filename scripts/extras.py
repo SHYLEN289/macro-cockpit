@@ -368,7 +368,7 @@ def build_positioning(cot):
     for inst, c in cot.items():
         lev, am = c["lev"], c.get("am") or []
         idx = cot_index(lev)
-        flag = "crowded long" if idx >= 90 else "crowded short" if idx <= 10 else None
+        flag = "crowded long" if idx >= 80 else "crowded short" if idx <= 20 else None
         res[inst] = {"market": c["market"], "as_of": lev[-1][0], "lev_net": lev[-1][1], "lev_chg_1w": lev[-1][1] - lev[-2][1] if len(lev) > 1 else None,
                      "lev_index": r(idx, 0), "am_net": am[-1][1] if am else None, "am_index": r(cot_index(am), 0) if am else None,
                      "flag": flag, "weeks": len(lev), "spark": [v for _, v in lev[-52:]],
