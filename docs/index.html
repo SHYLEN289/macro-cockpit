@@ -214,6 +214,20 @@ table.rel td, table.rel th { vertical-align: top; text-align: left; } table.rel 
 .now { border: 1px solid var(--line); border-left: 4px solid var(--axis); background: var(--surf); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
 .now b.t { display: block; font-size: 12.5px; color: var(--ink2); font-weight: 600; margin-bottom: 4px; }
 .now ul { margin: 0; padding-left: 18px; } .now li { margin: 3px 0; }
+
+/* daily bias */
+.bias { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bias h3 { margin: 0 0 8px; font-size: 14px; color: var(--ink2); font-weight: 600; }
+.brow { display: grid; grid-template-columns: 44px 1fr; gap: 4px 12px; align-items: center; margin-bottom: 12px; }
+.brow .sym { font-weight: 700; font-size: 15px; grid-row: span 2; }
+.bhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bword { font-weight: 700; font-size: 16px; }
+.bword.bull { color: var(--up); } .bword.bear { color: var(--down); } .bword.chop { color: var(--ink); }
+.bar10 { display: inline-flex; gap: 2px; } .bar10 i { width: 11px; height: 10px; border-radius: 2px; background: var(--grid); display: block; }
+.bar10.bull i.on { background: var(--good); } .bar10.bear i.on { background: var(--crit); } .bar10.chop i.on { background: var(--warn); }
+.bnum { font-size: 13px; font-weight: 600; } .bwhy { font-size: 13px; color: var(--ink2); }
+.bwatch { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; } .bwatch li { margin: 3px 0; }
+.bnote { font-size: 12px; color: var(--ink2); margin-top: 8px; }
 /* news */
 .nws { display: grid; gap: 12px; }
 .nitem { background: var(--surf); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; padding: 14px 16px; }
@@ -429,7 +443,7 @@ const HOW = {
   "Positioning": [
     "Weekly.",
     "How crowded leveraged funds are in NQ and ES, from CFTC data, on a 0 to 100 index.",
-    "Above 90 is a crowded long and below 10 is a crowded short.",
+    "Above 80 is a crowded long and below 20 is a crowded short.",
     "Crowded trades unwind fast, so do not chase at an extreme.",
     "The data lags by a few days.",
     "This is our addition. It is not in the guide."],
@@ -501,7 +515,7 @@ const SUMM = {
     if (r.nq_es && r.nq_es.read) o.push(r.nq_es.read); return o; },
   "Positioning": d => { const p = d.positioning, o = []; if (!p) return o;
     ["NQ", "ES"].forEach(k => { const x = p[k]; if (!x) return; const i = x.lev_index;
-      o.push(`${k}: funds are at ${f1(i, 0)} on a 0 to 100 scale, ${i >= 90 ? "crowded long, so unwinds can be fast" : i <= 10 ? "crowded short, so squeezes are possible" : "not crowded either way"}.`); }); return o; },
+      o.push(`${k}: funds are at ${f1(i, 0)} on a 0 to 100 scale, ${i >= 80 ? "crowded long, so unwinds can be fast" : i <= 20 ? "crowded short, so squeezes are possible" : "not crowded either way"}.`); }); return o; },
   "Release scoreboard": d => { const n = d.calendar && d.calendar.next_tier1, o = [];
     if (n) o.push(`Next big release: ${n.name} on ${n.date} at ${n.time} (${n.days} days away).`);
     const rel = (d.releases || []).filter(r => r.actual != null); o.push(rel.length ? `${rel.length} releases have a recorded actual number below.` : "Actual numbers appear here as releases come out."); return o; },
@@ -524,6 +538,54 @@ function sumBlock(t) {
 }
 function secHead(title, sub) { return `<div class="sec-head"><h2>${esc(title)}</h2></div><p class="sec-sub">${esc(sub)}</p>${sumBlock(title)}${howBlock(title)}`; }
 
+
+function dailyBias(d) {
+  const reg = d.regime || {}, fm = d.four_market || {}, vol = d.vol || {}, liq = d.liquidity || {}, cr = d.credit || {}, po = d.posture || {};
+  const base = [], add = (l, v, t) => { if (v) base.push({ l, v, t }); };
+  add("regime", reg.label === "risk-on" ? 1.5 : reg.label === "risk-off" ? -1.5 : 0, reg.label === "risk-on" ? "Regime is risk-on" : "Regime is risk-off");
+  add("regdir", reg.direction === "improving" ? .5 : reg.direction === "deteriorating" ? -.5 : 0, reg.direction === "improving" ? "Regime improving" : "Regime deteriorating");
+  add("mkts", fm.stress >= 2 ? -1 : fm.stress === 1 ? -.5 : fm.verdict === "mostly_confirms" ? .5 : 0, fm.stress >= 1 ? "Other markets show stress" : "Bonds, dollar and credit confirm");
+  add("liq", liq.direction === "improving" ? .5 : liq.direction === "tightening" ? -.5 : 0, liq.direction === "improving" ? "Liquidity is growing" : "Liquidity is draining");
+  add("vol", vol.state === "backwardation" ? -1.5 : (vol.vix > 25 ? -1 : 0), vol.state === "backwardation" ? "VIX curve is inverted" : "VIX is high");
+  add("credit", cr.band_idx >= 2 ? -1 : 0, "Credit spreads are in the concern zone");
+  add("posture", po.level === "Critical" ? -1.5 : po.level === "Elevated" ? -.5 : 0, "Posture is " + (po.level || "").toLowerCase());
+  const act = (d.triggers || []).filter(t => t.status !== "ok").length; add("trig", Math.max(-1.5, -.5 * act), act + " trigger(s) active");
+  const out = (d.instruments || []).map(i => {
+    const f = base.slice(), tl = i.tilt || 0; if (tl) f.push({ l: "tilt", v: tl, t: "Macro tilt: " + String(i.tilt_label || "").toLowerCase() });
+    const pi = d.positioning && d.positioning[i.id] ? d.positioning[i.id].lev_index : null;
+    if (pi != null && pi >= 80) f.push({ l: "pos", v: -.5, t: "Funds crowded long" }); if (pi != null && pi <= 20) f.push({ l: "pos", v: .5, t: "Funds crowded short" });
+    const S = f.reduce((a, x) => a + x.v, 0);
+    const ev = ((d.calendar && d.calendar.events) || []).some(e => e.date === etToday() && e.tier === 1);
+    let dir, n;
+    if (S >= 1.5) { dir = "bull"; n = Math.min(10, Math.round(S * 2)); }
+    else if (S <= -1.5) { dir = "bear"; n = Math.min(10, Math.round(-S * 2)); }
+    else { dir = "chop"; n = Math.max(0, Math.min(10, 10 - Math.round(Math.abs(S) / 1.5 * 5) + (ev ? 1 : 0))); }
+    const top = f.filter(x => dir === "bull" ? x.v > 0 : dir === "bear" ? x.v < 0 : true).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2).map(x => x.t);
+    return { id: i.id, dir, n, S, top };
+  });
+  const w = [], t = etToday(), c = d.calendar || {};
+  (c.events || []).filter(e => e.date === t && e.kind !== "claims" && e.tier <= 2).forEach(e => w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}. Stay small and flat into the number.`));
+  if (c.blackout && c.blackout.active) w.push("Fed blackout: no Fed speakers, so data and headlines move price.");
+  if (vol.state === "backwardation") w.push("VIX curve is inverted: expect fast reversals. Cut size and trade only confirmed moves.");
+  (d.triggers || []).filter(x => x.status !== "ok" || x.near).slice(0, 2).forEach(x => w.push(`${x.label} (${x.value}): ${x.status !== "ok" ? "active" : "close to firing"}.`));
+  if (d.energy && d.energy.scenario && d.energy.scenario !== "none") w.push("Oil stress scenario active: " + d.energy.scenario + ".");
+  if (d.correlations && d.correlations.breaks) w.push(d.correlations.breaks + " cross-market relationship(s) broke, so usual reads may fail.");
+  if (d.rotation && d.rotation.nq_es && Math.abs(d.rotation.nq_es.w1) >= 1) w.push(d.rotation.nq_es.read);
+  const nw = window.__news && window.__news.mode === "summary" && window.__news.summary; if (nw && nw.big_picture) w.push("News: " + nw.big_picture);
+  if (!w.length) w.push("Nothing unusual flagged. Normal session, trade your plan.");
+  return { out, w: w.slice(0, 5) };
+}
+function biasCard(d) {
+  let b; try { b = dailyBias(d); } catch (e) { return ""; }
+  if (!b.out.length) return "";
+  const W = { bull: "Bullish", bear: "Bearish", chop: "Expect chop" }, kind = n => n >= 7 ? "strong" : n >= 4 ? "moderate" : "weak";
+  const rows = b.out.map(x => `<div class="brow"><div class="sym">${esc(x.id)}</div>
+    <div class="bhead"><span class="bword ${x.dir}">${W[x.dir]}</span><span class="bar10 ${x.dir}" role="img" aria-label="${x.n} out of 10">${Array.from({ length: 10 }, (_, k) => `<i class="${k < x.n ? "on" : ""}"></i>`).join("")}</span><span class="bnum">${x.n}/10 ${x.dir === "chop" ? "chop" : kind(x.n)}</span></div>
+    <div class="bwhy">${x.top.length ? esc(x.top.join(". ") + ".") : "Signals cancel out."}</div></div>`).join("");
+  return `<div class="bias"><h3>Today's bias</h3>${rows}
+    <h3 style="margin-top:12px">Watch during the session</h3><ul class="bwatch">${b.w.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="bnote">The number shows how many macro signals line up (0 weak, 10 strong). For chop it shows how likely a range day is. It is not a probability that price moves that way. Your levels and order flow decide the trade.</p></div>`;
+}
 function renderPosture(d) {
   const p = d.posture, lv = p.level;
   return `<div class="card posture">
@@ -531,6 +593,7 @@ function renderPosture(d) {
     <h1 class="pword">${esc(lv)}</h1>
     <p class="pguide">${esc(p.guidance)}</p>
     <ul class="reasons">${p.reasons.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+    ${biasCard(d)}
   </div>`;
 }
 
@@ -833,12 +896,12 @@ function renderPositioning(d) {
     const i = x.lev_index;
     return `<div class="card"><div class="cardhead"><h3>${esc(k)} <span class="muted small" style="font-weight:400">leveraged funds</span></h3>${x.flag ? `<span class="chip">${ICON.alert} ${esc(x.flag[0].toUpperCase() + x.flag.slice(1))}</span>` : `<span class="chip">Not extreme</span>`}</div>
       <div class="price num" style="font-size:28px;font-weight:700">${nf(i, 0)}<span class="muted small" style="font-weight:400"> of 100</span></div>
-      <div class="meter" role="img" aria-label="Positioning index ${nf(i, 0)} out of 100"><div class="zone" style="left:0;width:10%"></div><div class="zone" style="left:90%;width:10%"></div><div class="mk" style="left:${i}%"></div><div class="lb" style="left:10%">10</div><div class="lb" style="left:90%">90</div></div>
+      <div class="meter" role="img" aria-label="Positioning index ${nf(i, 0)} out of 100"><div class="zone" style="left:0;width:20%"></div><div class="zone" style="left:80%;width:20%"></div><div class="mk" style="left:${i}%"></div><div class="lb" style="left:20%">20</div><div class="lb" style="left:80%">80</div></div>
       <p class="small"><b>${esc(x.read)}</b></p>
       <dl class="kv" style="margin-top:10px"><dt>Net position</dt><dd>${nf(x.lev_net, 0)} contracts</dd>${x.lev_chg_1w != null ? `<dt>Change this week</dt><dd>${sg(x.lev_chg_1w, 0)}</dd>` : ""}${x.am_index != null ? `<dt>Asset managers index</dt><dd>${nf(x.am_index, 0)} of 100</dd>` : ""}<dt>Report date</dt><dd>${esc(x.as_of)}</dd></dl>
       <div style="margin-top:8px">${spark(x.spark, { w: 260, h: 44 })}</div></div>`;
   }).join("");
-  return `<section class="block">${secHead("Positioning", "A position index above 90 or below 10 means one side is crowded. Crowded trades unwind fast. Data is weekly, from the CFTC, and lags by a few days.")}<div class="grid g2">${cards}</div></section>`;
+  return `<section class="block">${secHead("Positioning", "A position index above 80 or below 20 means one side is crowded. Crowded trades unwind fast. Data is weekly, from the CFTC, and lags by a few days.")}<div class="grid g2">${cards}</div></section>`;
 }
 function viewWeekly(d) {
   return `<p class="sec-sub" style="margin-top:4px">Update these once a week, over the weekend. They move slowly, so checking them daily adds noise.</p>` +
