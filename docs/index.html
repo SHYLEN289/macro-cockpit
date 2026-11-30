@@ -1567,7 +1567,7 @@ function render(d) {
   let html = `<header class="top"><h1>Macro cockpit</h1><div class="meta">Data as of ${esc(m.as_of)}. Built ${esc(m.generated_at)}.</div>
     ${stale ? `<span class="chip" style="border-color:var(--warn)">${age} days old</span>` : ""}
     ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
-    <button class="theme" id="theme" aria-label="Change colour theme">Theme</button></header>
+    <span id="rfmsg" class="muted small" role="status"></span><button class="theme" id="refresh" aria-label="Reload the latest data">Refresh</button><a class="theme" id="runup" href="https://github.com/SHYLEN289/macro-cockpit/actions/workflows/update.yml" target="_blank" rel="noopener" title="Opens GitHub. Click Run workflow, wait for the green tick, then press Refresh here." style="text-decoration:none;color:inherit">Run update</a><button class="theme" id="theme" aria-label="Change colour theme">Theme</button></header>
     <nav class="nav" aria-label="Pages">${VIEWS.map(v => `<a href="#${v[0]}" ${v[0] === view ? 'aria-current="page"' : ""}>${v[1]}</a>`).join("")}</nav>`;
   if (m.mode === "demo") html += `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>`;
   html += view === "cycle" ? viewCycle(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
@@ -1577,10 +1577,29 @@ function render(d) {
       ${m.errors.length ? `<ul>${m.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "<p>All series loaded.</p>"}</div></details></footer>`;
   $("#app").innerHTML = html;
   initTheme();
+  initRefresh();
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
 window.addEventListener("hashchange", () => { if (window.__d) { render(window.__d); window.scrollTo(0, 0); } });
 
+
+function initRefresh() {
+  const b = $("#refresh"), m = $("#rfmsg"); if (!b) return;
+  if (window.__rfmsg) m.textContent = window.__rfmsg;
+  b.addEventListener("click", () => {
+    b.disabled = true; b.textContent = "Loading...";
+    const old = window.__d && window.__d.meta.generated_at, oldN = window.__news && window.__news.generated_at;
+    Promise.all([
+      fetch("data.json?" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+      fetch("news.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+    ]).then(([d, n]) => {
+      const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN);
+      window.__d = d; window.__news = n;
+      window.__rfmsg = changed ? "Updated. Data built " + d.meta.generated_at + "." : "Already the latest. Built " + d.meta.generated_at + ". Use Run update for newer.";
+      render(d);
+    }).catch(e => { b.disabled = false; b.textContent = "Refresh"; m.textContent = "Could not refresh: " + e.message; });
+  });
+}
 function initTheme() {
   const root = document.documentElement, btn = $("#theme");
   let saved = null; try { saved = localStorage.getItem("mc-theme"); } catch (e) { /* ignore */ }
