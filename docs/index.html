@@ -228,6 +228,17 @@ table.rel td, table.rel th { vertical-align: top; text-align: left; } table.rel 
 .bnum { font-size: 13px; font-weight: 600; } .bwhy { font-size: 13px; color: var(--ink2); }
 .bwatch { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; } .bwatch li { margin: 3px 0; }
 .bnote { font-size: 12px; color: var(--ink2); margin-top: 8px; }
+
+/* rate cycle */
+.cyc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 14px; }
+.cyc div { text-align: center; padding: 10px 4px; border-radius: 6px; background: var(--wash); font-size: 13px; font-weight: 600; color: var(--ink2); position: relative; }
+.cyc div.on { background: var(--ink); color: var(--page); }
+.cyc div.nx { outline: 2px dashed var(--axis); outline-offset: -2px; color: var(--ink); }
+.cyc small { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+.chip.up { border-color: var(--good); } .chip.dn { border-color: var(--crit); }
+.cyc2 h4 { margin: 10px 0 4px; font-size: 14px; }
+@media (max-width: 600px) { .cyc { grid-template-columns: repeat(2, 1fr); } }
 /* news */
 .nws { display: grid; gap: 12px; }
 .nitem { background: var(--surf); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; padding: 14px 16px; }
@@ -476,6 +487,13 @@ const HOW = {
     "This is a record of what the dashboard said, not a forecast.",
     "Our addition. It is not in the guide."]
 };
+HOW["Rate cycle"] = [
+    "Once a week, or when the Fed changes course. It is the slowest layer of the macro read and sets the season. Do not trade the cycle itself.",
+    "Which of the four phases we are in (hiking, peak, cutting, zero), what the market prices for the next 12 months, the real 10-year yield, and CPI against the Fed's 2% target. Then the reason for any cuts, checked against credit, jobs and the curve.",
+    "HIKING: NQ swims against the current and rate data days are huge. PEAK: often the calmest phase, mean reversion can last months. CUTTING: a rally if the cuts are good, volatility and trends if they are bad. ZERO: rate volatility is low, but equity volatility can be very high early on.",
+    "Find the phase, then ask whether the cuts are good (inflation cooled, economy fine) or bad (jobs falling, credit stressed). In good cuts the current is behind NQ. In bad cuts rallies on cut headlines are not trustworthy until credit stabilises, so respect breakdowns more and fade fewer of them.",
+    "The lesson lists sector winners and losers only for hiking and cutting. The phase here is estimated from the last Fed move and its timing, so confirm it against what the market is pricing.",
+    "From the lesson: Where Are We in the Rate Cycle? (Phase 04, Lesson 06). Tools: Rate Cycle Position, Rates Sector Sensitivity."];
 const HOWL = ["When to use it", "What to look at", "What each state means", "How to read it and what to do", "Watch out for", "Source"];
 function howBlock(t) {
   const h = HOW[t]; if (!h) return "";
@@ -528,6 +546,7 @@ const SUMM = {
     if (near.length) o.push(`Close to firing: ${near.map(x => x.label).join("; ")}.`);
     if (d.four_market) o.push(`Other markets: ${d.four_market.text}`); return o; },
   "Your instruments": d => (d.instruments || []).map(i => `${i.id}: ${i.tilt_label} backdrop. ${sgn(i.d1_pct)}% today, ${sgn(i.d5_pct)}% over 5 days.${i.warn ? " " + i.warn : ""}`),
+  "Rate cycle": d => { const c = d.rates && d.rates.cycle; return c ? [`Phase: ${c.phase}. ${CYCN[c.phase === "HOLD" ? "PEAK" : c.phase]}.`] : []; },
   "Posture": d => d.posture ? [`${d.posture.level}. ${d.posture.guidance}`] : [],
 };
 function sumBlock(t) {
@@ -902,6 +921,83 @@ function renderPositioning(d) {
       <div style="margin-top:8px">${spark(x.spark, { w: 260, h: 44 })}</div></div>`;
   }).join("");
   return `<section class="block">${secHead("Positioning", "A position index above 80 or below 20 means one side is crowded. Crowded trades unwind fast. Data is weekly, from the CFTC, and lags by a few days.")}<div class="grid g2">${cards}</div></section>`;
+}
+
+const CYC = ["HIKING", "PEAK", "CUTTING", "ZERO"];
+const CYCN = { HIKING: "Fed raising rates to fight inflation", PEAK: "Fed holding rates high and waiting", CUTTING: "Fed lowering rates", ZERO: "Rates pinned near zero, usually after a crisis" };
+const PHI = {
+  HIKING: { hurt: [["Nasdaq and growth tech", "XLK"], ["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Small caps", "@size"], ["Long bonds"]],
+    win: [["Financials", "XLF"], ["Cash and T-bills"], ["Energy", "XLE"], ["The dollar"], ["Short-duration bonds"], ["Value over growth"]],
+    vol: "Rates move a lot and bond volatility is high. Rate data days become huge events. Implied volatility tends to stay high and moves are bigger.",
+    nq: "NQ is swimming against the current.", trade: "Expect bigger moves. Respect data days. Do not fight yields." },
+  PEAK: { hurt: null, win: null,
+    vol: "Often the calmest phase. The Fed is on hold and volatility can compress for a long time. Positive gamma and mean reversion can dominate for months.",
+    nq: "Neutral for NQ while the market waits for cuts.", trade: "Data days still matter because the market is working out when cuts start. Away from them, favour mean reversion and respect the walls." },
+  CUTTING: { hurt: [["Financials", "XLF"], ["Cash and T-bills"], ["Short-duration bonds"]],
+    win: [["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Nasdaq and growth tech", "XLK"], ["Long bonds"]],
+    vol: "Depends on the reason. Good cuts can be calm. Bad cuts bring volatility spikes, widening credit and trends.",
+    nq: "The current is behind NQ, if the cuts are good ones.", trade: "Check the reason first. Good cuts support dips being bought. Bad cuts mean rallies are not trustworthy until credit stabilises." },
+  ZERO: { hurt: null, win: null,
+    vol: "Rate volatility is low because rates are stuck, but the Fed usually got here after a crisis, so equity volatility can be very high early on.",
+    nq: "Depends on the crisis.", trade: "Read everything else through the crisis: credit, jobs and volatility come first." },
+};
+function cycChips(list, kind, d) {
+  const sec = (d.rotation && d.rotation.sectors) || [], rat = (d.rotation && d.rotation.ratios) || [];
+  return list.map(([n, k]) => {
+    let live = "", ok = null;
+    if (k && k[0] !== "@") { const x = sec.find(y => y.t === k); if (x && x.m1_rel != null) { live = ` ${sg(x.m1_rel, 1)}% vs market, 1 month`; ok = kind === "win" ? x.m1_rel > 0 : x.m1_rel < 0; } }
+    else if (k === "@size") { const x = rat.find(y => y.id === "size"); if (x && x.m1 != null) { live = ` ${sg(x.m1, 1)}% vs large caps, 1 month`; ok = kind === "win" ? x.m1 > 0 : x.m1 < 0; } }
+    return { html: `<span class="chip ${ok === null ? "" : ok ? "up" : "dn"}" title="${ok === null ? "No live check for this one" : ok ? "The tape agrees" : "The tape disagrees"}">${esc(n)}${live ? `<span class="muted small">${esc(live)}</span>` : ""}</span>`, ok };
+  });
+}
+function cycReason(d) {
+  const f = [], cr = d.credit || {}, lb = d.labor || {}, vl = d.vol || {}, sp = d.rates && d.rates.spreads && d.rates.spreads.s2s10s;
+  f.push([cr.band_idx >= 2 ? "alert" : "ok", `Credit: ${cr.bp} bp, ${cr.band}. ${cr.band_idx >= 2 ? "Stress is building." : "Not stressed."}`]);
+  f.push([lb.state === "healthy" ? "ok" : "alert", `Jobs: ${lb.state}. ${lb.read || ""}`]);
+  f.push([vl.state === "backwardation" ? "alert" : "ok", `Volatility: VIX ${f1(vl.vix)}, curve in ${vl.state}.`]);
+  if (sp) f.push([sp.bp < 0 ? "watch" : "ok", `Curve: 2s10s at ${f1(sp.bp, 0)} bp, ${sp.bp < 0 ? "inverted" : "normal"}.`]);
+  const bad = f.filter(x => x[0] === "alert").length;
+  return { f, bad, verdict: bad >= 2 ? "Looks like BAD cuts: something is breaking." : bad === 1 ? "Mixed. One warning sign, so watch whether it spreads." : "Looks like GOOD cuts: normalising, no stress." };
+}
+function viewCycle(d) {
+  const r = d.rates, c = r && r.cycle; if (!c) return secHead("Rate cycle", "No rate data loaded. Check the data notes.");
+  const ph = c.phase === "HOLD" ? "PEAK" : c.phase, i = CYC.indexOf(ph), nx = CYC[(i + 1) % 4], P = PHI[ph] || PHI.PEAK;
+  const cpiT = (d.inflation && d.inflation.tiles || []).find(t => t.id === "cpi"), cpi = cpiT ? cpiT.yoy : null;
+  const ev = [`Last Fed move: ${c.last_change ? `${c.last_change.bp > 0 ? "+" : ""}${c.last_change.bp} bp on ${c.last_change.date}` : "none in the data"}, ${f1(c.months_since, 1)} months ago.`,
+    `Fed funds range: ${f1(r.fed.lo, 2)} to ${f1(r.fed.hi, 2)}%.`,
+    r.priced_cuts ? `Priced for the next 12 months: about ${f1(r.priced_cuts.value, 1)} cuts (a proxy, not futures data).` : "Priced cuts: not available.",
+    r.real ? `Real 10-year yield: ${f1(r.real.real, 2)}%.` : "",
+    cpi != null ? `CPI: ${f1(cpi, 1)}% against the 2% target${cpiT.trend ? `, trend ${cpiT.trend}` : ""}.` : ""].filter(Boolean);
+  const dial = `<div class="cyc" role="img" aria-label="Rate cycle phase: ${ph}">${CYC.map(x => `<div class="${x === ph ? "on" : x === nx ? "nx" : ""}">${x}<small>${x === ph ? "we are here" : x === nx ? "next" : ""}</small></div>`).join("")}</div>`;
+  const nxt = {
+    HIKING: "PEAK arrives when the Fed stops hiking and holds. Watch for hikes pausing and CPI cooling.",
+    PEAK: "CUTTING starts when the Fed begins lowering rates. Watch the priced cuts, CPI falling toward 2%, and any jobs or credit weakness that would speed it up.",
+    CUTTING: "The cycle usually goes to ZERO only after a crisis. More likely is more cuts, then a pause. The key question is whether the cuts are good or bad, which the checks below answer.",
+    ZERO: "HIKING starts again once the Fed begins lifting rates off the floor. That is usually slow and well telegraphed.",
+  }[ph];
+  const rs = cycReason(d);
+  const win = P.win ? cycChips(P.win, "win", d) : null, hurt = P.hurt ? cycChips(P.hurt, "hurt", d) : null;
+  const all = [].concat(win || [], hurt || []).filter(x => x.ok !== null), agree = all.filter(x => x.ok).length;
+  const nP = PHI[nx], nWin = nP.win ? nP.win.map(x => x[0]).join(", ") : null, nHurt = nP.hurt ? nP.hurt.map(x => x[0]).join(", ") : null;
+  return `<section class="block cyc2">${secHead("Rate cycle", "Where the Fed is in its cycle, what is coming next, and who benefits. It sets the season. Everything faster gets read inside it.")}
+    <div class="card">${dial}
+      <p><b>${ph === c.phase ? ph : "HOLD (counted as PEAK)"}.</b> ${esc(CYCN[ph])}. ${esc(c.note || "")}</p>
+      <h4>What points to this phase</h4><ul class="small">${ev.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h4 style="margin-top:0">What is coming</h4>
+        <p class="small">Next phase in the cycle: <b>${nx}</b>. ${esc(nxt)}</p>
+        ${nWin || nHurt ? `<p class="small"><b>When ${nx} arrives:</b>${nWin ? ` benefits ${esc(nWin)}.` : ""}${nHurt ? ` Hurts ${esc(nHurt)}.` : ""}</p>` : `<p class="small muted">The lesson lists no sector winners or losers for ${nx}.</p>`}</div>
+      <div class="card"><h4 style="margin-top:0">Volatility in this phase</h4><p class="small">${esc(P.vol)}</p><p class="small"><b>For NQ:</b> ${esc(P.nq)}</p><p class="small"><b>How to trade it:</b> ${esc(P.trade)}</p></div></div>
+    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Who benefits and who is hurt in ${ph}</h4>
+      ${win || hurt ? `${win ? `<p class="small" style="margin-bottom:2px"><b>Tends to benefit</b></p><div class="chips">${win.map(x => x.html).join("")}</div>` : ""}
+      ${hurt ? `<p class="small" style="margin-bottom:2px"><b>Tends to be hurt</b></p><div class="chips">${hurt.map(x => x.html).join("")}</div>` : ""}
+      <p class="muted small">Green outline: the last month agrees with the cycle. Red outline: it disagrees. No outline: no live check for that one.${all.length ? ` Right now the tape agrees on ${agree} of ${all.length}.` : ""}</p>`
+        : `<p class="small muted">The lesson lists sector winners and losers only for hiking and cutting. For ${ph} it describes the volatility instead (above).</p>`}</div>
+    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Good cuts or bad cuts?</h4>
+      <p class="small">The same phase can come with a rally or a bear market. Check the reason against credit, jobs, volatility and the curve.</p>
+      <div class="rows">${rs.f.map(x => `<div class="row">${ICON[x[0]]}<div class="small">${esc(x[1])}</div><span></span></div>`).join("")}</div>
+      <p style="margin-top:8px"><b>${esc(rs.verdict)}</b></p></div>
+    <p class="muted small" style="margin-top:10px">Do not trade the rate cycle itself. It moves over months. Use it as the first line of the macro read.</p></section>`;
 }
 function viewWeekly(d) {
   return `<p class="sec-sub" style="margin-top:4px">Update these once a week, over the weekend. They move slowly, so checking them daily adds noise.</p>` +
@@ -1433,7 +1529,7 @@ function viewNews(d) {
   }
   return h + `</section>`;
 }
-const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
+const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
 const curView = () => { const h = (location.hash || "").replace("#", ""); return VIEWS.some(v => v[0] === h) ? h : "today"; };
 
 function viewToday(d) {
@@ -1474,7 +1570,7 @@ function render(d) {
     <button class="theme" id="theme" aria-label="Change colour theme">Theme</button></header>
     <nav class="nav" aria-label="Pages">${VIEWS.map(v => `<a href="#${v[0]}" ${v[0] === view ? 'aria-current="page"' : ""}>${v[1]}</a>`).join("")}</nav>`;
   if (m.mode === "demo") html += `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>`;
-  html += view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
+  html += view === "cycle" ? viewCycle(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
   html += `<footer><p>Context, not entries. The regime tells you how much to trust your levels and how big to trade. Price and order flow tell you when to act.</p>
     <details><summary>Data notes${m.errors.length ? ` (${m.errors.length})` : ""}</summary><div style="padding-top:8px">
       <p>Sources: FRED for yields, credit, jobs, inflation, the Fed balance sheet and Treasury cash. Yahoo Finance for VIX, dollar, oil, sector funds and futures prices. CFTC for positioning. Expected numbers for releases from a free public calendar feed (unofficial). Fed funds futures are not free, so cuts priced is a proxy. Gamma levels are not free either, so you type them into the Bias builder. Some calendar dates (retail sales, PCE) are approximate. Check the official schedule.</p>
