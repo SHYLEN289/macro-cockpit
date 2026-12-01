@@ -252,6 +252,11 @@ table.rel td, table.rel th { vertical-align: top; text-align: left; } table.rel 
 .fin { width: 90px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surf); color: var(--ink); font-size: 14px; }
 .fnote { width: 100%; min-height: 70px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--surf); color: var(--ink); font: inherit; }
 @media (max-width: 700px) { .fgrid { grid-template-columns: 1fr; } .tl .st { grid-template-columns: 1fr; gap: 2px; } .fx { grid-template-columns: 1fr; } }
+.chgrow { display: grid; grid-template-columns: 110px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
+.chgrow:first-of-type { border-top: 0; }
+ins.ad { background: rgba(10,172,35,.18); text-decoration: none; padding: 0 2px; border-radius: 3px; }
+del.dl { background: rgba(220,60,61,.16); padding: 0 2px; border-radius: 3px; }
+td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,60,61,.22); } td.ph.dv { background: rgba(10,172,35,.22); }
 /* news */
 .nws { display: grid; gap: 12px; }
 .nitem { background: var(--surf); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; padding: 14px 16px; }
@@ -1059,65 +1064,113 @@ function dotCheck() {
   if (a > b) return `The median dot shows ${a} cuts and the market prices ${b}. More cuts than priced is a DOVISH surprise.`;
   return "The dots match market pricing, so the dots are not the surprise. Look at the statement wording and the press conference.";
 }
+function fmTone(sc) { return sc >= 1 ? ["hawk", "Hawkish"] : sc <= -1 ? ["dove", "Dovish"] : ["flat", "Little changed"]; }
+function toneChip(sc) { const t = fmTone(sc); return `<span class="chip ${t[0] === "hawk" ? "dn" : t[0] === "dove" ? "up" : ""}" title="Rule-based reading of the wording. Score ${f1(sc, 1)}.">${t[1]}</span>`; }
+function diffHtml(it) {
+  if (it.type === "chg") return it.tokens.map(t => t[0] === "=" ? esc(t[1]) : t[0] === "-" ? `<del class="dl">${esc(t[1])}</del>` : `<ins class="ad">${esc(t[1])}</ins>`).join(" ");
+  return it.type === "add" ? `<ins class="ad">${esc(it.text)}</ins>` : `<del class="dl">${esc(it.text)}</del>`;
+}
+function fomcStatement(F) {
+  if (!F || !F.statements || !F.statements.length) return `<div class="card"><p>No statements loaded yet. Run the "Update macro data" workflow once, then press Refresh. ${F && F.errors && F.errors.length ? "Notes: " + esc(F.errors.slice(0, 2).join(" ")) : ""}</p></div>`;
+  const st = F.statements, cur = st[st.length - 1], df = F.diffs[cur.date], prev = st.length > 1 ? st[st.length - 2] : null;
+  if (!df) return `<div class="card"><p>Only one statement is loaded (${esc(cur.date)}), so there is nothing to compare yet.</p></div>`;
+  const rc = df.rate_change_bp, rate = cur.rate ? `${f1(cur.rate[0], 2)} to ${f1(cur.rate[1], 2)}%` : "n/a";
+  const t = fmTone(df.score);
+  let h = `<div class="card"><p class="big"><b>${esc(cur.date)} statement against ${esc(df.prev_date)}: ${t[1]}.</b></p>
+    <ul class="small"><li>Rate decision: ${rc === 0 ? "no change" : rc > 0 ? `hike of ${rc} bp` : `cut of ${-rc} bp`}. Target range ${rate}.</li>
+    <li>${df.n_changed} sentence${df.n_changed === 1 ? "" : "s"} changed, ${df.same} stayed the same.</li>
+    ${cur.vote ? `<li>Vote ${cur.vote[0]} to ${cur.vote[1]}${cur.dissent_hawk ? ", with dissent in favour of a HIKE (hawkish)" : ""}${cur.dissent_dove ? ", with dissent in favour of a CUT (dovish)" : ""}.</li>` : ""}
+    <li>Reading: <b>what matters is whether this is more hawkish or dovish than the market expected.</b> Compare it with what the market priced before 2:00 pm.</li></ul>
+    <p class="muted small">The hawkish and dovish tags come from a word list (the phrases in the lesson plus a few more). They are a first read. Read the red and green changes yourself.</p></div>
+    <div class="card" style="margin-top:12px"><h4 style="margin-top:0">What changed in the wording</h4>`;
+  h += df.items.length ? df.items.map(it => `<div class="chgrow">${toneChip(it.tone)}<div class="small">${diffHtml(it)}${it.hits && it.hits.length ? `<div class="muted small">Phrases: ${it.hits.map(esc).join(", ")}</div>` : ""}</div></div>`).join("") : `<p class="small">The text is identical to the previous statement.</p>`;
+  h += `<p class="muted small" style="margin-top:8px"><del class="dl">red</del> = removed from the old statement. <ins class="ad">green</ins> = new.</p></div>`;
+  h += `<details style="margin-top:10px"><summary>Read the full statements</summary>${st.slice().reverse().map(x => `<h4 style="margin:12px 0 4px">${esc(x.date)} <a class="small" href="${esc(x.url)}" target="_blank" rel="noopener">Fed page</a></h4>${x.paras.map(q => `<p class="small">${esc(q)}</p>`).join("")}`).join("")}</details>`;
+  return h;
+}
+function fomcTracker(F) {
+  if (!F || !F.statements || F.statements.length < 2) return "";
+  const st = F.statements.slice(-8), tr = F.track || [];
+  const rows = tr.map((t, i) => `<tr><td class="small">${esc(t[0])}</td>${st.map(x => `<td class="${x.phr && x.phr[i] ? (t[1] === "hawk" ? "ph hk" : "ph dv") : "ph"}">${x.phr && x.phr[i] ? "yes" : ""}</td>`).join("")}</tr>`).join("");
+  const rates = st.map(x => `<td class="small num" style="text-align:center">${x.rate ? f1(x.rate[1], 2) : ""}</td>`).join("");
+  return `<div class="card" style="overflow-x:auto"><table class="rel"><thead><tr><th>Phrase from the lesson</th>${st.map(x => `<th>${esc(x.date.slice(2))}</th>`).join("")}</tr></thead><tbody>${rows}<tr><td class="small"><b>Upper end of target range</b></td>${rates}</tr></tbody></table>
+    <p class="muted small" style="margin-top:8px">Red = a hawkish phrase is in that statement. Green = a dovish phrase is. A column that gains green and loses red is the Fed getting more dovish over time.</p></div>`;
+}
+function dotChart(F, d) {
+  const sep = (F && F.sep) || []; if (!sep.length) return "";
+  const L = sep[sep.length - 1], P = sep.length > 1 ? sep[sep.length - 2] : null, yrs = Object.keys(L.med).slice(0, 3);
+  const cats = yrs.concat(L.lr != null ? ["LR"] : []);
+  const mid = d.rates && d.rates.fed ? (d.rates.fed.lo + d.rates.fed.hi) / 2 : null;
+  const pc = d.rates && d.rates.priced_cuts ? d.rates.priced_cuts.value : null, mk = mid != null && pc != null ? mid - pc * .25 : null;
+  const vals = [].concat(Object.values(L.med), P ? Object.values(P.med) : [], mid != null ? [mid] : [], mk != null ? [mk] : []);
+  if (L.dots) Object.values(L.dots).forEach(o => Object.keys(o).forEach(k => vals.push(+k)));
+  const lo = Math.floor((Math.min(...vals) - .2) * 4) / 4, hi = Math.ceil((Math.max(...vals) + .2) * 4) / 4;
+  const W = 660, H = 340, ml = 46, mr = 16, mt = 16, mb = 40, X = i => ml + (i + .5) * (W - ml - mr) / cats.length, Y = v => mt + (hi - v) / (hi - lo) * (H - mt - mb);
+  let g = "";
+  for (let v = lo; v <= hi + 1e-9; v += .25) { const big = Math.abs(v * 2 - Math.round(v * 2)) < 1e-6; g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)" stroke-width="${big ? 1 : .5}"/>${big ? `<text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--ink2)">${v.toFixed(1)}</text>` : ""}`; }
+  cats.forEach((c, i) => { g += `<text x="${X(i)}" y="${H - 16}" text-anchor="middle" font-size="12" fill="var(--ink2)">${c === "LR" ? "Longer run" : "End of " + c}</text>`; });
+  if (mid != null) g += `<line x1="${ml}" x2="${W - mr}" y1="${Y(mid)}" y2="${Y(mid)}" stroke="var(--ink2)" stroke-dasharray="5 4"/><text x="${W - mr}" y="${Y(mid) - 5}" text-anchor="end" font-size="11" fill="var(--ink2)">Fed funds now ${mid.toFixed(2)}</text>`;
+  cats.forEach((c, i) => {
+    const key = c === "LR" ? "LR" : c, dots = L.dots && L.dots[key];
+    if (dots) Object.entries(dots).forEach(([r, n]) => { for (let k = 0; k < n; k++) g += `<circle cx="${X(i) + (k - (n - 1) / 2) * 11}" cy="${Y(+r)}" r="4.2" fill="var(--s1)" opacity=".55"/>`; });
+    const m = c === "LR" ? L.lr : L.med[c];
+    if (m != null) g += `<rect x="${X(i) - 34}" y="${Y(m) - 1.5}" width="68" height="3" fill="var(--ink)"/><text x="${X(i) + 38}" y="${Y(m) + 4}" font-size="12" font-weight="700" fill="var(--ink)">${m.toFixed(1)}</text>`;
+    const pm = P ? (c === "LR" ? P.lr : P.med[c]) : null;
+    if (pm != null) g += `<circle cx="${X(i) - 44}" cy="${Y(pm)}" r="5" fill="none" stroke="var(--ink2)" stroke-width="1.6"/>`;
+  });
+  if (mk != null) g += `<path d="M${X(0) + 62} ${Y(mk) - 6} l6 11 h-12 z" fill="var(--warn)" stroke="var(--ink)" stroke-width=".8"/>`;
+  const leg = `<p class="small muted"><b style="color:var(--ink)">▬</b> median dot, ${esc(L.date)} &nbsp; <span>○</span> previous median${P ? ", " + esc(P.date) : ""} &nbsp; <span style="color:var(--s1)">●</span> each official's dot${L.dots ? "" : " (not loaded)"} &nbsp; <span style="color:var(--warn)">▲</span> market pricing, about 12 months out (proxy) &nbsp; dashed = Fed funds now</p>`;
+  const tbl = `<div style="overflow-x:auto"><table class="rel"><thead><tr><th>Projection made</th>${yrs.map(y => `<th>End ${y}</th>`).join("")}<th>Longer run</th></tr></thead><tbody>${sep.slice().reverse().map(s => `<tr><td class="small">${esc(s.date)}</td>${yrs.map(y => `<td class="num small">${s.med[y] != null ? s.med[y].toFixed(1) : ""}</td>`).join("")}<td class="num small">${s.lr != null ? s.lr.toFixed(1) : ""}</td></tr>`).join("")}</tbody></table></div>`;
+  const rd = [];
+  if (P) yrs.forEach(y => { if (L.med[y] != null && P.med[y] != null && Math.abs(L.med[y] - P.med[y]) >= .05) rd.push(`End ${y}: median ${L.med[y] > P.med[y] ? "UP" : "DOWN"} ${f1(Math.abs(L.med[y] - P.med[y]), 2)} points vs ${P.date} (${L.med[y] > P.med[y] ? "hawkish" : "dovish"} shift).`); });
+  if (!rd.length && P) rd.push("The medians did not move against the previous projection.");
+  const y0 = yrs[0];
+  if (mid != null && L.med[y0] != null) { const dc = (mid - L.med[y0]) / .25; rd.push(`The median dot for end ${y0} (${L.med[y0].toFixed(1)}) against fed funds now (${mid.toFixed(2)}) means ${dc > .2 ? f1(dc, 1) + " cuts" : dc < -.2 ? f1(-dc, 1) + " HIKES" : "no change"} by year-end.`);
+    if (pc != null) rd.push(`The market prices about ${f1(pc, 1)} cuts (proxy). ${dc < pc - .3 ? "Dots are more HAWKISH than the market: that is the surprise to watch for." : dc > pc + .3 ? "Dots are more DOVISH than the market." : "Dots and market are close, so the dots alone are not the surprise."}`); }
+  return `<div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Dot plot: median federal funds rate projections">${g}</svg>${leg}<div class="now" style="margin-top:8px"><b class="t">Reading</b><ul>${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>${tbl}</div>`;
+}
 function viewFomc(d) {
-  const I = fomcInfo(d), nx = I.nx, bo = d.calendar && d.calendar.blackout, r = d.rates || {}, v = d.vol || {};
+  const I = fomcInfo(d), F = window.__fomc, nx = I.nx, bo = d.calendar && d.calendar.blackout, today = etToday();
   const when = nx ? `${nx.date}, ${nx.time} ET (${etLocal(nx.date, nx.time)} your time)` : "not in the calendar";
-  const cuts = r.priced_cuts ? f1(r.priced_cuts.value, 1) : "";
-  if (!FM.mkt && cuts) { /* prefill suggestion only */ }
-  const SM = { pre: "pre", st: "st", pc: "pc", post: "post", next: "next" };
+  const out = F && F.statements && F.statements.some(x => x.date === today);
+  const waiting = nx && nx.date === today && !out;
   const head = `<div class="card"><p class="big"><b>${nx ? (I.days === 0 ? "FOMC decision is TODAY." : `Next FOMC decision in ${I.days} day${I.days === 1 ? "" : "s"}.`) : "No upcoming FOMC date in the calendar."}</b> ${nx ? esc(when) + "." : ""}</p>
-    <ul class="small">${nx ? `<li>${I.sep ? "This meeting includes the Summary of Economic Projections and the dot plot." : "This meeting has no dot plot. Projections come in March, June, September and December."}</li>` : ""}
-      ${bo ? `<li>${bo.active ? `Fed blackout is on until ${esc(bo.end)}. Officials are not speaking, so data and headlines carry more weight.` : `Blackout starts ${esc(bo.start)}. Fed officials stop speaking until the day after the meeting.`}</li>` : ""}
-      ${I.nextMins ? `<li>Minutes of the meeting come out about three weeks later: ${esc(I.nextMins.date)} at ${esc(I.nextMins.time)} ET. They can move markets a little.</li>` : ""}
-      ${v.vix != null ? `<li>VIX is ${f1(v.vix)}, curve in ${esc(v.state)}. ${v.event_priced ? "Options already price the event." : "Options are not showing a clear event premium."}</li>` : ""}
-      ${cuts ? `<li>Market pricing: about ${cuts} cuts over the next 12 months (a proxy, not futures data).</li>` : ""}</ul></div>`;
-  const sched = `<div class="tl">
-    <div class="st"><div><b>2:00 pm ET</b><span class="t">${nx ? esc(etLocal(nx.date, "2:00 pm")) + " your time" : ""}</span></div><div><b>Statement and rate decision</b>The decision is usually no surprise, because the market has priced it for weeks. Traders look at wording changes against the last statement. One phrase added or removed can move NQ 100 points.</div></div>
-    <div class="st"><div><b>2:30 pm ET</b><span class="t">${nx ? esc(etLocal(nx.date, "2:30 pm")) + " your time" : ""}</span></div><div><b>Press conference</b>The Chair answers questions. One answer can completely reverse the 2:00 move. This is often where the real move starts.</div></div>
-    <div class="st"><div><b>Four times a year</b><span class="t">March, June, September, December</span></div><div><b>Projections and dot plot</b>Released with the statement. Each dot is one official's view of the rate at the end of each of the next few years.</div></div>
-    <div class="st"><div><b>About 3 weeks later</b></div><div><b>Minutes</b>Can move markets a little.</div></div></div>`;
+    <ul class="small">${nx ? `<li>${I.sep ? "This meeting includes the Summary of Economic Projections and the dot plot." : "No dot plot at this meeting. Projections come in March, June, September and December."}</li>` : ""}
+      ${bo ? `<li>${bo.active ? `Fed blackout is on until ${esc(bo.end)}. Officials are not speaking, so data and headlines carry more weight.` : `Blackout starts ${esc(bo.start)}.`}</li>` : ""}
+      ${waiting ? `<li><b>Waiting for the 2:00 pm statement.</b> Within minutes after release the page fills in by itself: the bot checks after 2:00 pm, then press Refresh. It compares the new statement with the last one and, in a projection meeting, adds the new dots.</li>` : ""}
+      ${out && nx.date === today ? `<li><b>The statement is out.</b> The comparison below is for today.</li>` : ""}
+      ${I.nextMins ? `<li>Minutes: ${esc(I.nextMins.date)} at ${esc(I.nextMins.time)} ET.</li>` : ""}</ul></div>`;
   const stg = (k, h, b) => `<div class="st ${I.stage === k ? "now" : ""}"><div><b>${h}</b>${I.stage === k ? '<span class="t">We are here</span>' : ""}</div><div>${b}</div></div>`;
-  const flow = `<div class="tl">
-    ${stg("pre", "Before 2:00 pm", "The market goes quiet. Volume dries up and price rotates in a tight range. Nobody wants to commit. Short-dated IV is elevated because the event is still ahead.")}
-    ${stg("st", "2:00 pm statement", "Liquidity gets pulled. The first move can be violent and fast, often 50 to 150 points on NQ in seconds.")}
-    ${stg("pc", "2:30 pm press conference", "The real move often happens here. One answer can reverse the 2:00 move.")}
-    ${stg("post", "After the press conference", "Uncertainty is gone and IV crushes. Vanna takes over. Dealers rehedge, which creates mechanical, directional flow that can grind for the rest of the session. The last hour, around 3 to 4 pm, is often vanna. It does not need a buyer with conviction, only IV falling.")}
-    ${stg("next", "The next day", "The direction that holds through the next session is usually the market's real verdict. If the 2:00 move is fully reversed by the next afternoon, the first reaction was wrong.")}</div>
-    <p class="small muted">Example from the lesson: NQ spikes down 80 points on the statement, whips up 120 during the press conference, then grinds higher with small pullbacks that keep getting bought.</p>`;
-  const words = `<div class="fgrid"><div class="card"><h4 style="margin-top:0">Hawkish: leans to tighter policy</h4><p class="small muted">Higher rates, fewer cuts, more worried about inflation.</p><ul class="phr">${FPH.hawk.map(x => `<li>"${esc(x)}"</li>`).join("")}</ul></div>
-    <div class="card"><h4 style="margin-top:0">Dovish: leans to easier policy</h4><p class="small muted">Lower rates, more cuts, more worried about growth or jobs.</p><ul class="phr">${FPH.dove.map(x => `<li>"${esc(x)}"</li>`).join("")}</ul></div></div>
-    <p class="small" style="margin-top:8px">Example: the last statement said inflation "remains elevated" and the new one says it "has eased substantially". That is a dovish change. <b>It is not whether the words are hawkish or dovish by themselves. It is whether they are more hawkish or dovish than the market expected.</b></p>`;
-  const dots = `<div class="card"><h4 style="margin-top:0">Dot plot check</h4>
-    <p class="small">Compare the median dot for this year and next with market pricing. The dot plot appears only in March, June, September and December.</p>
-    <p class="small">Cuts in the median dot (this year): <input class="fin" id="fm-dots" inputmode="decimal" value="${esc(FM.dots)}" aria-label="Cuts in the median dot"> &nbsp; Cuts the market prices: <input class="fin" id="fm-mkt" inputmode="decimal" value="${esc(FM.mkt)}" placeholder="${esc(cuts)}" aria-label="Cuts priced by the market"></p>
-    <p class="small" id="fm-dotread"><b>${esc(dotCheck())}</b></p>
-    <p class="muted small">The market figure is only a proxy. Use the number from your broker or the CME FedWatch page if you have it. These two boxes stay on this device.</p></div>`;
-  const chain = `<div class="fx"><div>Decision and guidance move rates</div><div>Rates move IV</div><div>IV moves delta through vanna</div><div>Delta moves dealer hedging</div><div>Dealer hedging moves NQ and ES</div></div>
-    <p class="small">FOMC is the clearest case of macro turning straight into dealer flow. Why the vol crush matters: going into FOMC IV is elevated. After the press conference IV collapses. That changes the delta of options across the chain, so dealers must rehedge.</p>`;
-  const play = `<div class="card"><h4 style="margin-top:0">How to trade it, step by step</h4><div>${FSTEPS.map(x => `<div style="padding:6px 0;border-top:1px solid var(--line)"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-fchk="${x[1]}" ${FM.chk[x[1]] ? "checked" : ""}><span class="small">${esc(x[0])}</span></label></div>`).join("")}</div>
+  const flow = `<div class="tl">${stg("pre", "Before 2:00 pm", "Quiet, volume dries up, tight range. Do not force trades. Mark the range and key levels.")}
+    ${stg("st", "2:00 pm statement", "Liquidity is pulled. First move can be 50 to 150 NQ points in seconds. Do not trade the first spike.")}
+    ${stg("pc", "2:30 pm press conference", "The real move often starts here. Watch which direction accepts outside the pre-release range.")}
+    ${stg("post", "After the press conference", "IV crushes and vanna takes over. Dealer rehedging can grind for the rest of the session. Trade with the drift, not against it.")}
+    ${stg("next", "The next day", "The direction that holds is the market's real verdict. If the 2:00 move is fully reversed by the next afternoon, the first reaction was wrong.")}</div>`;
+  const play = `<div class="card"><div>${FSTEPS.map(x => `<div style="padding:6px 0;border-top:1px solid var(--line)"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-fchk="${x[1]}" ${FM.chk[x[1]] ? "checked" : ""}><span class="small">${esc(x[0])}</span></label></div>`).join("")}</div>
     <p class="small" style="margin-top:10px">Pre-release range. High: <input class="fin" id="fm-hi" inputmode="decimal" value="${esc(FM.hi)}" aria-label="Pre-release high"> Low: <input class="fin" id="fm-lo" inputmode="decimal" value="${esc(FM.lo)}" aria-label="Pre-release low"> <span id="fm-rng" class="muted"></span></p>
     <p class="muted small">Acceptance means price holds and builds time outside this range. The first spike alone is not acceptance.</p>
-    <button class="theme" id="fm-reset">Clear for next meeting</button></div>
-    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Avoid doing this</h4><ul class="small">${FAVOID.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
-    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Your notes for this meeting</h4><textarea class="fnote" id="fm-note" placeholder="What changed in the statement? Where did price accept? What did the next day say?">${esc(FM.note)}</textarea></div>`;
+    <textarea class="fnote" id="fm-note" placeholder="Your notes: what changed in the statement, where price accepted, what the next day said.">${esc(FM.note)}</textarea>
+    <p><button class="theme" id="fm-reset">Clear for next meeting</button></p></div>`;
+  const lesson = `<details style="margin-top:22px"><summary>The lesson in short</summary><div class="small" style="padding-top:8px">
+    <p><b>Hawkish</b> = leans to tighter policy (higher rates, fewer cuts, worried about inflation). <b>Dovish</b> = leans to easier policy (lower rates, more cuts, worried about growth or jobs). It is not whether the words are hawkish or dovish by themselves. It is whether they are more so than the market expected.</p>
+    <p>Chain: decision and guidance move rates, rates move IV, IV moves delta through vanna, delta moves dealer hedging, dealer hedging moves NQ and ES.</p>
+    <ul>${FAVOID.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></details>`;
   POST.push(() => {
     const rng = () => { const hi = parseFloat(FM.hi), lo = parseFloat(FM.lo), el = $("#fm-rng"); if (el) el.textContent = !isNaN(hi) && !isNaN(lo) ? `Range is ${f1(hi - lo, 0)} points.` : ""; };
     rng();
     const bind = (id, k, fn) => { const el = $(id); if (el) el.addEventListener("input", () => { FM[k] = el.value; fmSave(); if (fn) fn(); }); };
-    bind("#fm-dots", "dots", () => { $("#fm-dotread").innerHTML = "<b>" + esc(dotCheck()) + "</b>"; });
-    bind("#fm-mkt", "mkt", () => { $("#fm-dotread").innerHTML = "<b>" + esc(dotCheck()) + "</b>"; });
     bind("#fm-hi", "hi", rng); bind("#fm-lo", "lo", rng); bind("#fm-note", "note");
     document.querySelectorAll("[data-fchk]").forEach(c => c.addEventListener("change", () => { FM.chk[c.dataset.fchk] = c.checked; fmSave(); }));
     const rs = $("#fm-reset"); if (rs) rs.addEventListener("click", () => { FM = { chk: {}, hi: "", lo: "", dots: "", mkt: "", note: "" }; fmSave(); render(d); });
   });
-  return `<section class="block">${secHead("FOMC", "How to read an FOMC day: the statement, the press conference, the dots and the volatility crush afterward. It is the clearest example of macro turning straight into dealer flow.")}${head}
-    <h3 style="margin:22px 0 8px">What happens on the day</h3>${sched}
-    <h3 style="margin:22px 0 8px">How the day usually unfolds</h3>${flow}
-    <h3 style="margin:22px 0 8px">Reading the statement: hawkish or dovish</h3>${words}
-    <h3 style="margin:22px 0 8px">The dot plot</h3>${dots}
-    <h3 style="margin:22px 0 8px">Why the vol crush matters</h3>${chain}
-    <h3 style="margin:22px 0 8px">Trading it</h3>${play}</section>`;
+  const dc = dotChart(F, d);
+  return `<section class="block">${secHead("FOMC", "Compare each new statement with the last one, track the dot plot, and plan the afternoon. Built from the lesson: statement, press conference, dots, and the volatility crush.")}${head}
+    <h3 style="margin:22px 0 8px">Statement: what changed since last time</h3>${fomcStatement(F)}
+    <h3 style="margin:22px 0 8px">Phrase tracker across statements</h3>${fomcTracker(F) || '<p class="small muted">Needs at least two statements.</p>'}
+    <h3 style="margin:22px 0 8px">The dot plot</h3>${dc || `<div class="card"><p class="small">No projection data yet. It needs the FRED key and one workflow run. ${F && F.errors ? esc(F.errors.filter(x => /Dot|FRED/.test(x)).slice(0, 2).join(" ")) : ""}</p></div>`}
+    <h3 style="margin:22px 0 8px">The afternoon</h3>${flow}${play}${lesson}</section>`;
 }
+
 function viewWeekly(d) {
   return `<p class="sec-sub" style="margin-top:4px">Update these once a week, over the weekend. They move slowly, so checking them daily adds noise.</p>` +
     renderLabor(d) + renderInflation(d) + renderLiquidity(d) + renderCorr(d) + renderRotation(d) + renderPositioning(d);
@@ -1711,7 +1764,9 @@ function initRefresh() {
     Promise.all([
       fetch("data.json?" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
       fetch("news.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([d, n]) => {
+      fetch("fomc.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+    ]).then(([d, n, f]) => {
+      window.__fomc = f || window.__fomc;
       const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN);
       window.__d = d; window.__news = n;
       window.__rfmsg = changed ? "Updated. Data built " + d.meta.generated_at + "." : "Already the latest. Built " + d.meta.generated_at + ". Use Run update for newer.";
@@ -1734,7 +1789,7 @@ function initTheme() {
 }
 
 fetch("data.json?" + Date.now()).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(d => fetch("news.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(n => { window.__news = n; window.__d = d; render(d); }))
+  .then(d => Promise.all([fetch("news.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null), fetch("fomc.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([n, f]) => { window.__news = n; window.__fomc = f; window.__d = d; render(d); }))
   .catch(err => {
     $("#app").innerHTML = `<div class="banner err"><b>Could not load data.json.</b> ${esc(err.message)}. If you opened this file straight from your computer, browsers block it. Serve the folder instead (run <code>python3 -m http.server</code> inside docs) or open the GitHub Pages address.</div>`;
   });
