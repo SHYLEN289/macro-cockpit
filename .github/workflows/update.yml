@@ -27,10 +27,15 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/news.py
+      - name: Build FOMC statements and dot plot
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/fomc.py
       - name: Commit changes
         run: |
           git config user.name "macro-bot"
           git config user.email "macro-bot@users.noreply.github.com"
-          git add docs/data.json data/history.csv docs/news.json
+          git add docs/data.json data/history.csv docs/news.json docs/fomc.json
           git diff --staged --quiet || git commit -m "Update macro data"
           git push
