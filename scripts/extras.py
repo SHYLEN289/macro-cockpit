@@ -157,9 +157,83 @@ def build_liquidity(raw):
     read = {"improving": "Liquidity is rising. A supportive tailwind for risk assets, especially NQ.",
             "tightening": "Liquidity is draining. A headwind that tends to show up in long-duration stocks first.",
             "flat": "Liquidity is flat. Not the driver right now."}[direction]
-    return {"net_tn": r(now, 3), "chg4_bn": r(c4 * 1000, 0), "chg13_bn": r(c13 * 1000, 0), "direction": direction, "read": read,
-            "fed_tn": r(w[-1][1] / 1e6, 2), "tga_bn": r(t[-1][1] / 1e3, 0), "rrp_bn": r(rr[-1][1], 0) if rr else None,
-            "series": pack(pts, 104)}
+
+    d0, d4, d13 = w[-1][0], w[-5][0], w[-14][0]
+    fed_c4 = (w[-1][1] - w[-5][1]) / 1e3
+    fed_c13 = (w[-1][1] - w[-14][1]) / 1e3
+    fed_stance = "QE" if fed_c4 >= 15 else "QT" if fed_c4 <= -15 else "Flat"
+
+    t0, t4, t13 = at_or_before(t, d0), at_or_before(t, d4), at_or_before(t, d13)
+    tga_c4 = None if None in (t0, t4) else (t0 - t4) / 1e3
+    tga_c13 = None if None in (t0, t13) else (t0 - t13) / 1e3
+
+    rrp_c4 = rrp_c13 = rrp_cushion = None
+    if rr:
+        r0, r4, r13 = at_or_before(rr, d0), at_or_before(rr, d4), at_or_before(rr, d13)
+        rrp_c4 = None if None in (r0, r4) else r0 - r4
+        rrp_c13 = None if None in (r0, r13) else r0 - r13
+        if r0 is not None:
+            rrp_cushion = "empty" if r0 < 50 else "low" if r0 < 200 else "ample"
+
+    res = raw.get("reserves")
+    res_tn = res_bn = res_c4 = res_c13 = res_ser = None
+    if res and len(res) >= 14:
+        res_tn = r(res[-1][1] / 1e6, 3)
+        res_bn = r(res[-1][1] / 1e3, 0)
+        res_c4 = r((res[-1][1] - res[-5][1]) / 1e3, 0)
+        res_c13 = r((res[-1][1] - res[-14][1]) / 1e3, 0)
+        res_ser = pack([(d, v / 1e6) for d, v in res], 104)
+
+    sofr_s, hi_s, lo_s, iorb_s = raw.get("sofr"), raw.get("tar_hi"), raw.get("tar_lo"), raw.get("iorb")
+    sofr_now, hi_now, lo_now, iorb_now = val(sofr_s), val(hi_s), val(lo_s), val(iorb_s)
+    sofr_d1 = r((sofr_s[-1][1] - sofr_s[-2][1]) * 100, 1) if sofr_s and len(sofr_s) >= 2 else None
+    sofr_d5 = r((sofr_s[-1][1] - sofr_s[-6][1]) * 100, 1) if sofr_s and len(sofr_s) >= 6 else None
+    sofr_vs_hi = r((sofr_now - hi_now) * 100, 1) if sofr_now is not None and hi_now is not None else None
+    sofr_above = bool(sofr_now is not None and hi_now is not None and sofr_now > hi_now + 0.001)
+    sofr_jump = bool((sofr_d1 is not None and sofr_d1 >= 10) or (sofr_d5 is not None and sofr_d5 >= 15))
+    res_drop = bool((res_c4 is not None and res_c4 <= -150) or (res_c13 is not None and res_c13 <= -300))
+    reasons = []
+    if sofr_above:
+        reasons.append(f"SOFR ({sofr_now:.2f}%) is trading {sofr_vs_hi:+.1f} bp above the Fed funds upper bound ({hi_now:.2f}%).")
+    if sofr_jump:
+        reasons.append(f"Repo/SOFR jumped recently ({sofr_d1:+.1f} bp 1d, {sofr_d5:+.1f} bp 5d).")
+    if res_drop:
+        reasons.append(f"Bank reserves fell sharply ({res_c4:+.0f} bn 4w, {res_c13:+.0f} bn 13w).")
+    funding = {
+        "stress": bool(sofr_above or sofr_jump or res_drop),
+        "sofr": r(sofr_now, 2), "tar_lo": r(lo_now, 2), "tar_hi": r(hi_now, 2), "iorb": r(iorb_now, 2),
+        "sofr_vs_hi_bp": sofr_vs_hi, "sofr_d1_bp": sofr_d1, "sofr_d5_bp": sofr_d5,
+        "sofr_above_hi": sofr_above, "sofr_jump": sofr_jump, "reserves_drop": res_drop,
+        "reasons": reasons or ["SOFR is inside the Fed funds range and bank reserves are not draining sharply."],
+    }
+
+    if funding["stress"] and direction == "tightening":
+        one_line = "Liquidity is tightening with signs of funding stress. Do not force dip buys and expect volatility to stay sticky."
+    elif funding["stress"]:
+        one_line = "Liquidity flow is mixed, but funding plumbing shows stress. Be careful trusting dip buys and expect wider volatility."
+    elif direction == "improving":
+        one_line = ("Liquidity is improving strongly." if c4 >= 0.15 else "Liquidity is mildly supportive.") + " Dip buys have a tailwind and volatility tends to fade faster after a scare."
+    elif direction == "tightening":
+        one_line = "Liquidity is tightening. Dips take longer to get bought, bounces can be weaker, and volatility can creep up."
+    else:
+        one_line = "Liquidity is flat. It is neither a clear tailwind nor a headwind right now."
+
+    w_tail = [d for d, _ in w[-104:]]
+    tga_ser = {"d": w_tail, "v": [round(at_or_before(t, d) / 1e3, 2) for d in w_tail]} if t else None
+    rrp_ser = {"d": w_tail, "v": [round(at_or_before(rr, d), 2) for d in w_tail]} if rr else None
+
+    return {
+        "as_of": d0,
+        "net_tn": r(now, 3), "chg4_bn": r(c4 * 1000, 0), "chg13_bn": r(c13 * 1000, 0),
+        "direction": direction, "read": read, "one_line": one_line,
+        "fed_tn": r(w[-1][1] / 1e6, 2), "fed_chg4_bn": r(fed_c4, 0), "fed_chg13_bn": r(fed_c13, 0), "fed_stance": fed_stance,
+        "tga_bn": r(t[-1][1] / 1e3, 0), "tga_chg4_bn": r(tga_c4, 0), "tga_chg13_bn": r(tga_c13, 0),
+        "rrp_bn": r(rr[-1][1], 0) if rr else None, "rrp_chg4_bn": r(rrp_c4, 0), "rrp_chg13_bn": r(rrp_c13, 0), "rrp_cushion": rrp_cushion,
+        "reserves_tn": res_tn, "reserves_bn": res_bn, "reserves_chg4_bn": res_c4, "reserves_chg13_bn": res_c13,
+        "funding": funding,
+        "series": pack(pts, 104), "fed_series": pack([(d, v / 1e6) for d, v in w], 104),
+        "tga_series": tga_ser, "rrp_series": rrp_ser, "reserves_series": res_ser,
+    }
 
 
 # --------------------------------------------------------------------------
@@ -730,6 +804,11 @@ def demo_raw(raw, cfg, S, path, bdays, weekly, monthly, rnd):
     put("walcl", W, path(156, [(0, 7.2e6), (.5, 6.6e6), (1, 6.65e6 if not S else 6.3e6)], 8000, rnd))
     put("tga", W, path(156, [(0, 6.5e5), (1, 8.2e5 if not S else 9.5e5)], 15000, rnd))
     put("rrp_on", bdays(780), path(780, [(0, 800), (.5, 200), (1, 40 if not S else 8)], 10, rnd))
+    put("reserves", W, path(156, [(0, 3.4e6), (.7, 3.25e6), (1, 3.30e6 if not S else 2.85e6)], 20000, rnd))
+    if S and raw.get("sofr") and raw.get("tar_hi"):
+        hi_v = raw["tar_hi"][-1][1]
+        for idx in (-3, -2, -1):
+            raw["sofr"][idx] = (raw["sofr"][idx][0], hi_v + 0.04)
     return raw
 
 
