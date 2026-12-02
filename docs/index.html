@@ -261,15 +261,40 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 .nws { display: grid; gap: 12px; }
 .nitem { background: var(--surf); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; padding: 14px 16px; }
 .nitem.bullish { border-left-color: var(--good); } .nitem.bearish { border-left-color: var(--crit); } .nitem.mixed { border-left-color: var(--warn); }
-.nitem h4 { margin: 0 0 8px; font-size: 15.5px; }
-.nrow { display: grid; grid-template-columns: 118px 1fr; gap: 10px; font-size: 14px; padding: 4px 0; border-top: 1px solid var(--line); }
+.nhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.nhead h4 { margin: 0; font-size: 15.5px; line-height: 1.3; }
+.nbadges { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+.nbadge { font-size: 11px; font-weight: 650; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: var(--wash); color: var(--ink2); letter-spacing: .02em; white-space: nowrap; }
+.nbadge.hi { border-color: var(--crit); color: var(--down); }
+.nbadge.med { border-color: var(--warn); color: var(--ink); }
+.nbadge.fresh { border-color: var(--good); color: var(--up); }
+.nbadge.newb { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.nbadge.bull { border-color: var(--good); color: var(--up); }
+.nbadge.bear { border-color: var(--crit); color: var(--down); }
+.nbadge.mix { border-color: var(--warn); }
+.nassets { display: flex; gap: 5px; flex-wrap: wrap; margin: 0 0 8px; }
+.nassets span { font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--wash); border: 1px solid var(--line); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.nrow { display: grid; grid-template-columns: 118px 1fr; gap: 10px; font-size: 14px; padding: 5px 0; border-top: 1px solid var(--line); }
 .nrow:first-of-type { border-top: 0; }
 .nrow b { color: var(--ink2); font-weight: 600; font-size: 13px; }
-.nsrc { font-size: 12.5px; color: var(--ink2); margin-top: 6px; }
+.nsrc { font-size: 12.5px; color: var(--ink2); margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .nsrc a { color: var(--ink2); }
 .big { font-size: 16px; line-height: 1.5; }
-.hl li { margin: 4px 0; font-size: 14px; }
-@media (max-width: 600px) { .nrow { grid-template-columns: 1fr; gap: 2px; } }
+.nwbrief { display: grid; gap: 12px; margin-bottom: 16px; }
+.nwtape { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.nwtape .chip { font-size: 12.5px; padding: 3px 9px; }
+.nwgrid { display: grid; grid-template-columns: 115px 1fr; gap: 6px 12px; font-size: 14px; padding: 6px 0; border-top: 1px solid var(--line); }
+.nwgrid:first-of-type { border-top: 0; }
+.nwgrid b { color: var(--ink2); font-size: 13px; font-weight: 600; }
+.nwcat { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; font-size: 13px; }
+.nwbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; background: var(--surf); border: 1px solid var(--line); border-radius: 10px; }
+.nwbar input[type=search] { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 10px; min-width: 180px; flex: 1 1 200px; }
+.nwbar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 8px; }
+.nwpill { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--axis); background: var(--page); color: var(--ink2); }
+.nwpill.on { background: var(--ink); color: var(--page); border-color: var(--ink); }
+.hl li { margin: 5px 0; font-size: 14px; }
+.hl .hts { font-size: 12px; color: var(--ink2); margin-left: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 600px) { .nrow, .nwgrid { grid-template-columns: 1fr; gap: 2px; } }
 @media (max-width: 900px) { .g4 { grid-template-columns: 1fr 1fr; } .ev { grid-template-columns: 76px 1fr; } .ev .lt, .ev .ntag { grid-column: 2; } .ladder { grid-template-columns: 1fr 1fr; } .stage { grid-template-columns: 1fr 1fr; } }
 
 @media (max-width: 900px) {
@@ -1894,31 +1919,172 @@ function storyStrip(d) {
 
 const HZ = { short: "Short-term: hours to days", long: "Long-term: weeks or more", both: "Short and long-term" };
 const TONE = { bullish: "Leans bullish", bearish: "Leans bearish", mixed: "Mixed", neutral: "Neutral" };
-function viewNews(d) {
-  const n = window.__news;
-  let h = `<section class="block"><div class="sec-head"><h2>News summary</h2></div>
-    <p class="sec-sub">Headlines from free public feeds, summarised by AI into what changed, what it means for NQ and ES, and how to approach it. The summary is an AI reading of headlines. It is context for your plan, not a signal. Updated by the bot with the data runs.</p>`;
-  if (!n) return h + `<div class="banner"><b>No news file yet.</b> Run the "Update macro data" workflow once (Actions tab, Run workflow). The news appears after it finishes.</div></section>`;
-  h += `<p class="sec-sub">Built ${esc(n.generated_at)}${n.model ? ` with ${esc(n.model)}` : ""}.${n.mode === "demo" ? " <b>Sample text only.</b>" : ""}</p>`;
-  if (n.mode === "headlines") h += `<div class="banner"><b>Headlines only.</b> No AI summary in this run. ${esc((n.errors || []).slice(0, 2).join(" "))}</div>`;
+const TONE_CLS = { bullish: "bull", bearish: "bear", mixed: "mix", neutral: "" };
+function nwAge(iso) {
+  if (!iso) return null;
+  const t = new Date(iso).getTime();
+  if (!isFinite(t)) return null;
+  const mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (mins < 60) return { label: mins + "m ago", hrs: mins / 60, fresh: true };
+  const hrs = mins / 60;
+  if (hrs < 24) return { label: Math.round(hrs) + "h ago", hrs, fresh: hrs <= 6 };
+  return { label: (hrs / 24).toFixed(1) + "d ago", hrs, fresh: false };
+}
+function nwTapeChips(d, n) {
+  const c = (n && n.cockpit) || {}, out = [];
+  const inst = (d && d.instruments) || [];
+  const nq = inst.find(i => i.id === "NQ"), es = inst.find(i => i.id === "ES");
+  const tiles = new Map(((d && d.tiles) || []).map(t => [t.id, t]));
+  if (nq) out.push(`NQ ${nf(nq.price, 0)} (${sg(nq.d1_pct, 2)}%)`);
+  else if (c.nq && c.nq.price != null) out.push(`NQ ${nf(c.nq.price, 0)} (${sg(c.nq.d1, 2)}%)`);
+  if (es) out.push(`ES ${nf(es.price, 2)} (${sg(es.d1_pct, 2)}%)`);
+  else if (c.es && c.es.price != null) out.push(`ES ${nf(c.es.price, 2)} (${sg(c.es.d1, 2)}%)`);
+  const y10 = tiles.get("y10");
+  if (y10) out.push(`10Y ${y10.value}`);
+  else if (c.y10) out.push(`10Y ${c.y10}`);
+  const vix = (d && d.vol && d.vol.vix != null) ? d.vol.vix : c.vix;
+  if (vix != null) out.push(`VIX ${nf(vix, 1)}${d && d.vol && d.vol.state ? " (" + d.vol.state + ")" : ""}`);
+  const dxy = (d && d.dollar && d.dollar.dxy != null) ? d.dollar.dxy : c.dxy;
+  if (dxy != null) out.push(`DXY ${nf(dxy, 2)}`);
+  const wti = (d && d.energy && d.energy.wti != null) ? d.energy.wti : c.wti;
+  if (wti != null) out.push(`WTI $${nf(wti, 2)}`);
+  const bo = (d && d.calendar && d.calendar.blackout && d.calendar.blackout.active) || c.blackout;
+  if (bo) out.push("Fed blackout ON");
+  return out;
+}
+function nwCatalysts(d, n) {
+  const cal = (d && d.calendar && d.calendar.events) || [];
+  const today = etToday();
+  const rels = (d && d.releases) || [];
+  const kws = { claims: ["claims"], nfp: ["jobs report", "nfp", "payroll"], cpi_yoy: ["cpi"], core_pce_mom: ["pce"], ppi_mom: ["ppi"] };
+  const up = cal.filter(e => e.date >= today).slice(0, 4).map(e => {
+    const tag = e.date === today ? "TODAY" : e.date.slice(5);
+    const loc = e.time ? ` (${etLocal(e.date, e.time)} yours)` : "";
+    const en = String(e.name || "").toLowerCase();
+    const rel = rels.find(r => r.next_date === e.date && r.next_expected != null && (kws[r.id] || []).some(k => en.includes(k)));
+    const est = rel ? ` · est ${rel.next_expected}${rel.unit || ""}` : "";
+    return { today: e.date === today, text: `${tag} ${e.time || "All day"}: ${e.name}${est}${loc}` };
+  });
+  if (up.length) return up;
+  const fb = (n && n.cockpit && n.cockpit.catalysts) || [];
+  return fb.map(x => ({ today: String(x).startsWith("TODAY"), text: x }));
+}
+function renderNewsBody(d, n) {
+  const F = window.__nwf || { imp: "all", sec: "all", tone: "all", q: "" };
+  const q = String(F.q || "").trim().toLowerCase();
+  let html = "";
   if (n.summary) {
-    h += `<div class="card big" style="margin-bottom:18px"><b>Big picture.</b> ${esc(n.summary.big_picture)}</div>`;
-    n.summary.sections.forEach(s => {
-      h += `<h3 style="margin:22px 0 10px">${esc(s.title)}</h3><div class="nws">`;
-      s.items.forEach(it => {
-        h += `<div class="nitem ${esc(it.tone)}"><h4>${esc(it.title)}</h4>
-          <div class="nrow"><b>What changed</b><span>${esc(it.what_changed)}</span></div>
-          <div class="nrow"><b>Effect on NQ / ES</b><span>${esc(it.nq_es)}</span></div>
-          <div class="nrow"><b>How to approach</b><span>${esc(it.approach)}</span></div>
-          <div class="nrow"><b>How long</b><span>${esc(HZ[it.horizon] || "")}. ${esc(TONE[it.tone] || "")}.</span></div>
-          ${it.links && it.links.length ? `<div class="nsrc">Read: ${it.links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.source)}</a>`).join(", ")}</div>` : ""}</div>`;
+    let shown = 0, total = 0;
+    const secHtml = (n.summary.sections || []).map(s => {
+      const orig = s.items || [];
+      total += orig.length;
+      if (F.sec !== "all" && s.id !== F.sec) return "";
+      const list = orig.filter(it => {
+        if (F.imp === "high" && it.impact !== "high") return false;
+        if (F.imp === "new" && !it.is_new) return false;
+        if (F.tone !== "all" && it.tone !== F.tone) return false;
+        if (q) {
+          const hay = [it.title, it.what_changed, it.nq_es, it.approach, (it.assets || []).join(" "), s.title].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
-      h += `</div>`;
-    });
+      if (!list.length) return "";
+      shown += list.length;
+      const cards = list.map(it => {
+        const age = nwAge(it.ts);
+        const imp = it.impact || "medium";
+        const badges = [];
+        if (it.is_new) badges.push(`<span class="nbadge newb">NEW</span>`);
+        if (imp === "high") badges.push(`<span class="nbadge hi">HIGH IMPACT</span>`);
+        else if (imp === "medium") badges.push(`<span class="nbadge med">MED</span>`);
+        if (age) badges.push(`<span class="nbadge${age.fresh ? " fresh" : ""}">${esc(age.label)}</span>`);
+        badges.push(`<span class="nbadge ${TONE_CLS[it.tone] || ""}">${esc(TONE[it.tone] || it.tone || "Neutral")}</span>`);
+        const assets = (it.assets && it.assets.length) ? `<div class="nassets">${it.assets.map(a => `<span>${esc(a)}</span>`).join("")}</div>` : "";
+        const srcs = (it.links || []).map(l => {
+          const la = nwAge(l.ts);
+          return `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.source)}${la ? ` · ${esc(la.label)}` : ""}</a>`;
+        }).join(" ");
+        return `<div class="nitem ${esc(it.tone || "neutral")}">
+          <div class="nhead"><h4>${esc(it.title)}</h4><div class="nbadges">${badges.join("")}</div></div>
+          ${assets}
+          <div class="nrow"><b>What changed</b><span>${esc(it.what_changed)}</span></div>
+          <div class="nrow"><b>NQ / ES impact</b><span>${esc(it.nq_es)}</span></div>
+          <div class="nrow"><b>How to approach</b><span>${esc(it.approach)}</span></div>
+          <div class="nrow"><b>Horizon</b><span>${esc(HZ[it.horizon] || "")}</span></div>
+          ${srcs ? `<div class="nsrc"><span>Sources:</span>${srcs}</div>` : ""}
+        </div>`;
+      }).join("");
+      return `<h3 style="margin:20px 0 10px">${esc(s.title)}</h3><div class="nws">${cards}</div>`;
+    }).join("");
+    html += `<div class="muted small" style="margin:-4px 0 10px">Showing ${shown} of ${total} summarized stories${q ? ` matching "${esc(F.q)}"` : ""}.</div>`;
+    html += secHtml || `<div class="banner">No stories match the active filters. Click <b>All</b> or clear the search box.</div>`;
   }
   if (n.headlines && n.headlines.length) {
-    h += `<details style="margin-top:22px"${n.summary ? "" : " open"}><summary>All headlines the summary used</summary>${n.headlines.map(s => `<h4 style="margin:14px 0 4px">${esc(s.title)}</h4><ul class="hl">${s.headlines.map(x => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span style="color:var(--ink2)">${esc(x.source)}</span></li>`).join("")}</ul>`).join("")}</details>`;
+    const rawHtml = n.headlines.map(s => {
+      if (F.sec !== "all" && s.id !== F.sec) return "";
+      const list = (s.headlines || []).filter(x => !q || (x.title + " " + x.source).toLowerCase().includes(q));
+      if (!list.length) return "";
+      return `<h4 style="margin:14px 0 4px">${esc(s.title)} (${list.length})</h4><ul class="hl">${list.map(x => {
+        const a = nwAge(x.ts);
+        return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span style="color:var(--ink2)">${esc(x.source)}</span>${a ? `<span class="hts">· ${esc(a.label)}</span>` : ""}</li>`;
+      }).join("")}</ul>`;
+    }).join("");
+    const open = !n.summary || Boolean(q);
+    if (rawHtml) html += `<details style="margin-top:22px"${open ? " open" : ""}><summary>All verified feed headlines${q ? " (filtered)" : ""}</summary>${rawHtml}</details>`;
   }
+  return html;
+}
+function viewNews(d) {
+  const n = window.__news;
+  window.__nwf = window.__nwf || { imp: "all", sec: "all", tone: "all", q: "" };
+  const F = window.__nwf;
+  let h = `<section class="block"><div class="sec-head"><h2>Daily market news brief</h2><a class="btn" href="https://github.com/SHYLEN289/macro-cockpit/actions/workflows/news.yml" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;font-size:12.5px">Run fast news refresh</a></div>
+    <p class="sec-sub">Filtered macro, Fed, FX, rates and mega-cap feeds tied to your live cockpit snapshot and today's calendar. Context for your plan, not trade signals.</p>`;
+  if (!n) return h + `<div class="banner"><b>No news file yet.</b> Run the "Update market news" or "Update macro data" workflow once in GitHub Actions, then press Refresh.</div></section>`;
+  const builtAge = n.generated_at ? `Built ${esc(n.generated_at)}` : "";
+  h += `<p class="sec-sub">${builtAge}${n.model ? ` with ${esc(n.model)}` : ""}.${n.mode === "demo" ? " <b>Sample briefing.</b>" : ""}</p>`;
+  if (n.mode === "headlines") h += `<div class="banner"><b>Headlines only.</b> No AI summary in this run. ${esc((n.errors || []).slice(0, 2).join(" "))}</div>`;
+
+  const tape = nwTapeChips(d, n), cats = nwCatalysts(d, n);
+  const s = n.summary, sb = (s && s.session_brief) || {};
+  h += `<div class="card nwbrief">
+    ${tape.length ? `<div class="nwtape">${tape.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+    ${s && s.big_picture ? `<div class="big"><b>Big picture.</b> ${esc(s.big_picture)}</div>` : ""}
+    ${sb.headline_driver ? `<div class="nwgrid"><b>Main driver</b><span>${esc(sb.headline_driver)}</span></div>` : ""}
+    ${sb.overnight_fx ? `<div class="nwgrid"><b>Overnight & FX</b><span>${esc(sb.overnight_fx)}</span></div>` : ""}
+    ${sb.what_changed_today ? `<div class="nwgrid"><b>New today</b><span>${esc(sb.what_changed_today)}</span></div>` : ""}
+    ${sb.key_risk ? `<div class="nwgrid"><b>Key risk</b><span>${esc(sb.key_risk)}</span></div>` : ""}
+    ${cats.length ? `<div class="nwcat"><b>Catalysts:</b>${cats.map(c => `<span class="chip"${c.today ? ' style="border-color:var(--warn)"' : ""}>${esc(c.text)}</span>`).join("")}</div>` : ""}
+    ${s && s.watch_tickers && s.watch_tickers.length ? `<div class="nwcat"><b>In play:</b>${s.watch_tickers.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}
+  </div>`;
+
+  const secs = (s && s.sections) || (n.headlines || []);
+  const pill = (k, val, label) => `<button type="button" class="nwpill${F[k] === val ? " on" : ""}" data-nwk="${k}" data-nwv="${esc(val)}">${esc(label)}</button>`;
+  h += `<div class="nwbar" id="nw-bar">
+    <input type="search" id="nw-q" value="${esc(F.q)}" placeholder="Filter ticker, topic, keyword (e.g. NVDA, yen, auction)…" aria-label="Filter news">
+    ${pill("imp", "all", "All")}${pill("imp", "high", "High impact")}${pill("imp", "new", "New today")}
+    ${pill("tone", "bullish", "Bullish")}${pill("tone", "bearish", "Bearish")}
+    <select id="nw-sec" aria-label="Filter section"><option value="all"${F.sec === "all" ? " selected" : ""}>All sections</option>${secs.map(x => `<option value="${esc(x.id)}"${F.sec === x.id ? " selected" : ""}>${esc(x.title)}</option>`).join("")}</select>
+  </div>`;
+  h += `<div id="nw-body">${renderNewsBody(d, n)}</div>`;
+
+  POST.push(() => {
+    const bar = $("#nw-bar"), body = $("#nw-body"), qEl = $("#nw-q"), secEl = $("#nw-sec");
+    if (!bar || !body) return;
+    const sync = () => {
+      bar.querySelectorAll("[data-nwk]").forEach(b => b.classList.toggle("on", window.__nwf[b.dataset.nwk] === b.dataset.nwv));
+      body.innerHTML = renderNewsBody(d, n);
+    };
+    bar.addEventListener("click", e => {
+      const b = e.target.closest("[data-nwk]"); if (!b) return;
+      const k = b.dataset.nwk, v = b.dataset.nwv;
+      window.__nwf[k] = (k === "tone" && window.__nwf.tone === v) ? "all" : v;
+      sync();
+    });
+    if (qEl) qEl.addEventListener("input", () => { window.__nwf.q = qEl.value; body.innerHTML = renderNewsBody(d, n); });
+    if (secEl) secEl.addEventListener("change", () => { window.__nwf.sec = secEl.value; sync(); });
+  });
   return h + `</section>`;
 }
 const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["fomc", "FOMC"], ["fedbs", "Fed balance sheet"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
