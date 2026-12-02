@@ -532,6 +532,21 @@ function howBlock(t) {
 
 const f1 = (x, n = 1) => (x == null || isNaN(x)) ? "n/a" : Number(x).toFixed(n);
 const sgn = x => (x > 0 ? "+" : "") + f1(x, 2);
+function fbsRange(s) {
+  const v = (s && s.v ? s.v : []).filter(x => x != null);
+  if (v.length < 2) return null;
+  const lo = Math.min(...v), hi = Math.max(...v), cur = v[v.length - 1];
+  return { lo, hi, cur, pct: Math.round((cur - lo) / ((hi - lo) || 1) * 100) };
+}
+function fbsDriver(q) {
+  const contribs = [
+    q.fed_chg4_bn != null ? { k: "WALCL", v: q.fed_chg4_bn, txt: q.fed_chg4_bn >= 15 ? `Fed QE (+${nf(q.fed_chg4_bn, 0)} bn)` : q.fed_chg4_bn <= -15 ? `Fed QT (${sg(q.fed_chg4_bn, 0)} bn)` : `WALCL flat (${sg(q.fed_chg4_bn, 0)} bn)` } : null,
+    q.tga_chg4_bn != null ? { k: "TGA", v: -q.tga_chg4_bn, txt: q.tga_chg4_bn <= -15 ? `TGA spend-down (${sg(q.tga_chg4_bn, 0)} bn, adds cash)` : q.tga_chg4_bn >= 15 ? `TGA build (+${nf(q.tga_chg4_bn, 0)} bn, drains cash)` : `TGA flat (${sg(q.tga_chg4_bn, 0)} bn)` } : null,
+    q.rrp_chg4_bn != null ? { k: "RRP", v: -q.rrp_chg4_bn, txt: q.rrp_bn != null && q.rrp_bn < 50 && Math.abs(q.rrp_chg4_bn) < 15 ? `ON RRP empty ($${nf(q.rrp_bn, 0)} bn)` : q.rrp_chg4_bn <= -15 ? `ON RRP drain (${sg(q.rrp_chg4_bn, 0)} bn, adds cash)` : q.rrp_chg4_bn >= 15 ? `ON RRP build (+${nf(q.rrp_chg4_bn, 0)} bn, drains cash)` : `ON RRP flat (${sg(q.rrp_chg4_bn, 0)} bn)` } : null,
+  ].filter(Boolean);
+  contribs.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
+  return contribs;
+}
 const SUMM = {
   "Rates and the Fed": d => { const r = d.rates, o = []; if (!r) return o;
     o.push(`Fed funds sit at ${f1(r.fed.lo, 2)} to ${f1(r.fed.hi, 2)}%. The Fed is in a ${String(r.cycle.phase).toLowerCase()} phase${r.cycle.last_change ? `, last move ${r.cycle.last_change.bp > 0 ? "+" : ""}${r.cycle.last_change.bp} bp on ${r.cycle.last_change.date}` : ""}.`);
@@ -556,11 +571,16 @@ const SUMM = {
   "Liquidity": d => { const q = d.liquidity, o = []; if (!q) return o; o.push(q.read);
     o.push(`Net liquidity is $${f1(q.net_tn, 2)} trillion, ${(q.chg4_bn > 0 ? '+' : '') + f1(q.chg4_bn, 0)} bn over 4 weeks and ${(q.chg13_bn > 0 ? '+' : '') + f1(q.chg13_bn, 0)} bn over 13 weeks.`); return o; },
   "Fed balance sheet": d => { const q = d.liquidity, f = (q && q.funding) || (d.rates && d.rates.fed), o = []; if (!q) return o;
-    o.push(q.one_line || q.read);
-    o.push(`Net liquidity $${f1(q.net_tn, 2)}T (${sg(q.chg4_bn, 0)} bn in 4w). Balance sheet $${f1(q.fed_tn, 2)}T${q.fed_stance ? ` (${q.fed_stance}, ${sg(q.fed_chg4_bn, 0)} bn in 4w)` : ""}.`);
-    if (q.rrp_bn != null) o.push(`ON RRP is $${f1(q.rrp_bn, 0)} bn${q.rrp_cushion === "empty" ? " (cushion used up — almost nothing left to drain)" : q.rrp_cushion === "low" ? " (cushion running low)" : " (cushion still active)"}. TGA is $${f1(q.tga_bn, 0)} bn${q.tga_chg4_bn != null ? ` (${sg(q.tga_chg4_bn, 0)} bn in 4w)` : ""}.`);
-    if (q.reserves_tn != null) o.push(`Bank reserves sit at $${f1(q.reserves_tn, 2)}T (${sg(q.reserves_chg4_bn, 0)} bn in 4w).`);
-    if (f && f.stress) o.push(`Funding stress flagged: SOFR ${f1(f.sofr, 2)}% vs Fed funds upper bound ${f1(f.tar_hi != null ? f.tar_hi : f.hi, 2)}%.`);
+    const rn = fbsRange(q.series), rf = fbsRange(q.fed_series), rr = fbsRange(q.reserves_series), rp = fbsRange(q.rrp_series), rt = fbsRange(q.tga_series);
+    const dr = fbsDriver(q), dirUp = q.direction === "improving" ? "IMPROVING" : q.direction === "tightening" ? "TIGHTENING" : "FLAT";
+    const hi = f && (f.tar_hi != null ? f.tar_hi : f.hi), lo = f && (f.tar_lo != null ? f.tar_lo : f.lo);
+    o.push(`Direction: ${dirUp} — Net liquidity at $${f1(q.net_tn, 2)}T (${sg(q.chg4_bn, 0)} bn 4w, ${sg(q.chg13_bn, 0)} bn 13w${rn ? `, ${rn.pct}th %ile of 2y range $${f1(rn.lo, 2)}T–$${f1(rn.hi, 2)}T` : ""})${f && f.stress ? ", BUT funding plumbing shows stress." : q.direction === "improving" ? " — tailwind for risk & NQ." : q.direction === "tightening" ? " — headwind for risk & NQ." : " — neutral backdrop."}`);
+    if (dr.length) o.push(`4-week driver: ${dr.map(x => x.txt).join(" | ")}.`);
+    o.push(`Fed balance sheet (WALCL): $${f1(q.fed_tn, 2)}T — ${q.fed_stance || "n/a"} (${sg(q.fed_chg4_bn, 0)} bn 4w, ${sg(q.fed_chg13_bn, 0)} bn 13w${rf ? `, ${rf.pct}th %ile of 2y range $${f1(rf.lo, 2)}T–$${f1(rf.hi, 2)}T` : ""}) — ${q.fed_stance === "QE" ? "actively adding cash." : q.fed_stance === "QT" ? "actively draining cash." : "not driving liquidity right now."}`);
+    if (q.reserves_tn != null) o.push(`Bank reserves (WRESBAL): $${f1(q.reserves_tn, 2)}T (${sg(q.reserves_chg4_bn, 0)} bn 4w, ${sg(q.reserves_chg13_bn, 0)} bn 13w${rr ? `, ${rr.pct}th %ile of 2y range $${f1(rr.lo, 2)}T–$${f1(rr.hi, 2)}T` : ""}) — ${q.reserves_chg4_bn <= -150 ? "draining fast, watch for bank hoarding." : q.reserves_chg4_bn >= 25 ? "rising and supporting market liquidity." : "steady, no hoarding signal."}`);
+    if (q.rrp_bn != null) o.push(`ON RRP (RRPONTSYD): $${f1(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w${rp ? `, down from 2y peak $${f1(rp.hi, 0)} bn` : ""}) — ${q.rrp_cushion === "empty" ? "cushion exhausted; future QT or TGA builds drain bank reserves directly." : q.rrp_cushion === "low" ? "cushion running thin." : "buffer still absorbing flows."}`);
+    o.push(`TGA (WTREGEN): $${f1(q.tga_bn, 0)} bn (${sg(q.tga_chg4_bn, 0)} bn 4w, ${sg(q.tga_chg13_bn, 0)} bn 13w${rt ? `, ${rt.pct}th %ile of 2y range $${f1(rt.lo, 0)}–$${f1(rt.hi, 0)} bn` : ""}) — ${q.tga_chg4_bn <= -15 ? "Treasury spending is releasing cash into markets." : q.tga_chg4_bn >= 15 ? "Treasury build is pulling cash out of markets." : "flat cash balance."}`);
+    if (f) o.push(f.stress ? `Funding plumbing STRESS: SOFR ${f1(f.sofr, 2)}% vs ${f1(lo, 2)}–${f1(hi, 2)}% band (${f.sofr_vs_hi_bp != null ? sg(f.sofr_vs_hi_bp, 1) + " bp vs cap" : ""}${f.iorb != null ? `, IORB ${f1(f.iorb, 2)}%` : ""}${f.sofr_d1_bp != null ? `, 1d ${sg(f.sofr_d1_bp, 1)} bp / 5d ${sg(f.sofr_d5_bp, 1)} bp` : ""}) — tight repo can spark sudden vol spikes.` : `Funding plumbing CALM: SOFR ${f1(f.sofr, 2)}% inside ${f1(lo, 2)}–${f1(hi, 2)}% band${f.sofr_d1_bp != null ? ` (1d ${sg(f.sofr_d1_bp, 1)} bp, 5d ${sg(f.sofr_d5_bp, 1)} bp)` : ""}.`);
     return o; },
   "Correlations": d => { const c = d.correlations, o = []; if (!c) return o; o.push(c.read);
     (c.rows || []).filter(r => r.status !== "normal").slice(0, 3).forEach(r => o.push(`${r.label}: ${f1(r.now, 2)} now vs ${f1(r.base, 2)} normally.${r.note ? " " + r.note : ""}`));
@@ -1183,9 +1203,10 @@ function viewFomc(d) {
     <h3 style="margin:22px 0 8px">The dot plot</h3>${dc || `<div class="card"><p class="small">No projection data yet. It needs the FRED key and one workflow run. ${F && F.errors ? esc(F.errors.filter(x => /Dot|FRED/.test(x)).slice(0, 2).join(" ")) : ""}</p></div>`}
     <h3 style="margin:22px 0 8px">The afternoon</h3>${flow}${play}${lesson}</section>`;
 }
-  function viewFedBS(d) {
+
+function viewFedBS(d) {
   const q = d.liquidity;
-  if (!q) return `<section class="block">${secHead("Fed balance sheet", "How the Fed balance sheet, bank reserves, ON RRP, and the TGA move liquidity.")}<div class="card"><p class="muted small">No liquidity data loaded yet. Run the Update macro data workflow.</p></div></section>`;
+  if (!q) return `<section class="block">${secHead("Fed balance sheet", "Live H.4.1 balance sheet, reserves, ON RRP, TGA, and funding plumbing.")}<div class="card"><p class="muted small">No liquidity data loaded yet. Run the Update macro data workflow.</p></div></section>`;
   const fd = q.funding || (d.rates && d.rates.fed ? {
     stress: !!d.rates.fed.stress, sofr: d.rates.fed.sofr, tar_lo: d.rates.fed.lo, tar_hi: d.rates.fed.hi, iorb: d.rates.fed.iorb,
     sofr_above_hi: !!d.rates.fed.stress,
@@ -1195,8 +1216,8 @@ function viewFomc(d) {
   const dirTxt = { improving: "Improving", tightening: "Tightening", flat: "Flat" }[q.direction] || "Unknown";
   const dirIcon = q.direction === "improving" ? ICON.support : q.direction === "tightening" ? ICON.alert : ICON.neutral;
   const oneLine = q.one_line || q.read;
-  const stanceNote = q.fed_stance === "QE" ? "QE (buying bonds, adding cash)" : q.fed_stance === "QT" ? "QT (letting bonds mature, shrinking)" : q.fed_stance === "Flat" ? "Flat (holding steady)" : "Run workflow for 4w pace";
-  const rrpBadge = q.rrp_cushion === "empty" ? "Cushion used up (near zero)" : q.rrp_cushion === "low" ? "Cushion running low" : q.rrp_cushion === "ample" ? "Cushion active" : "RRP status";
+  const stanceNote = q.fed_stance === "QE" ? "QE active — Fed is expanding assets and adding cash" : q.fed_stance === "QT" ? "QT active — Fed is shrinking assets and draining cash" : q.fed_stance === "Flat" ? "Flat — holding steady, neither adding nor draining cash" : "Run workflow for 4w pace";
+  const rrpBadge = q.rrp_cushion === "empty" ? "Cushion exhausted" : q.rrp_cushion === "low" ? "Cushion low" : q.rrp_cushion === "ample" ? "Cushion active" : "RRP status";
   const rrpIc = q.rrp_cushion === "empty" ? ICON.watch : q.rrp_cushion === "low" ? ICON.neutral : ICON.support;
   const flowBadge = (chg, invert) => {
     if (chg == null) return "";
@@ -1206,23 +1227,70 @@ function viewFomc(d) {
   const d4txt = (v, unit = " bn") => v == null ? "Run workflow for 4w change" : `${chipDelta(v, 0, unit)} <span class="muted small">4 weeks</span>`;
   const d13txt = (v, unit = " bn") => v == null ? "" : ` &nbsp; ${chipDelta(v, 0, unit)} <span class="muted small">13 weeks</span>`;
 
-  // Live 4-week combination diagnosis
+  const rn = fbsRange(q.series), rf = fbsRange(q.fed_series), rr = fbsRange(q.reserves_series), rp = fbsRange(q.rrp_series), rt = fbsRange(q.tga_series);
+  const dr = fbsDriver(q), topDr = dr[0];
+
+  // Live current-situation analysis for each card (no textbook prose)
+  const walclStance = q.fed_stance === "QE" ? `Expanding +${nf(q.fed_chg4_bn, 0)} bn over 4w — Fed is adding cash.` : q.fed_stance === "QT" ? `Shrinking ${sg(q.fed_chg4_bn, 0)} bn over 4w — Fed is pulling cash out.` : `Holding steady (${sg(q.fed_chg4_bn, 0)} bn 4w, ${sg(q.fed_chg13_bn, 0)} bn 13w) — not driving liquidity right now.`;
+  const walcl2y = rf ? `At ${rf.pct}th %ile of 2y range ($${nf(rf.lo, 2)}T–$${nf(rf.hi, 2)}T), $${nf(rf.hi - q.fed_tn, 2)}T below 2y peak.` : "2y range pending.";
+  const walclRole = topDr && topDr.k === "WALCL" ? "Currently the main driver of the 4-week liquidity shift." : topDr ? `Secondary right now — ${topDr.txt} is doing the moving.` : "Run workflow for 4w attribution.";
+
+  const netRead = `${q.direction === "improving" ? "Tailwind active." : q.direction === "tightening" ? "Headwind active." : "Neutral flow."}${topDr ? ` Main 4w driver: ${topDr.txt}.` : ""}${rn ? ` Sitting at ${rn.pct}th %ile of 2y range ($${nf(rn.lo, 2)}T–$${nf(rn.hi, 2)}T).` : ""}`;
+  const resRead = q.reserves_tn == null ? "Pending WRESBAL fetch." : `${q.reserves_chg4_bn >= 25 ? `Up ${sg(q.reserves_chg4_bn, 0)} bn in 4w — adding liquidity, no bank hoarding.` : q.reserves_chg4_bn <= -150 ? `Dropping fast (${sg(q.reserves_chg4_bn, 0)} bn 4w) — funding squeeze risk.` : q.reserves_chg4_bn <= -25 ? `Edging lower (${sg(q.reserves_chg4_bn, 0)} bn 4w) — slight liquidity drag.` : `Steady (${sg(q.reserves_chg4_bn, 0)} bn 4w).`}${rr ? ` ${rr.pct}th %ile of 2y range ($${nf(rr.lo, 2)}T–$${nf(rr.hi, 2)}T)${q.rrp_cushion === "empty" ? "; exposed directly to TGA builds with RRP empty." : "."}` : ""}`;
+  const rrpRead = q.rrp_bn == null ? "RRP unavailable." : `${q.rrp_cushion === "empty" ? `Exhausted at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w) — no sideline cushion left to offset QT or TGA builds.` : q.rrp_chg4_bn <= -15 ? `Draining ${sg(q.rrp_chg4_bn, 0)} bn in 4w — releasing cash into markets.` : q.rrp_chg4_bn >= 15 ? `Rising +${nf(q.rrp_chg4_bn, 0)} bn in 4w — absorbing cash out of markets.` : `Flat at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w).`}${rp ? ` Down from $${nf(rp.hi, 0)} bn 2y peak.` : ""}`;
+  const tgaRead = `${q.tga_chg4_bn == null ? `Sitting at $${nf(q.tga_bn, 0)} bn.` : q.tga_chg4_bn <= -15 ? `Down ${sg(q.tga_chg4_bn, 0)} bn in 4w — Treasury spending is releasing cash into markets.` : q.tga_chg4_bn >= 15 ? `Up +${nf(q.tga_chg4_bn, 0)} bn in 4w — Treasury issuance is soaking cash out.` : `Flat (${sg(q.tga_chg4_bn, 0)} bn 4w).`}${rt ? ` ${rt.pct}th %ile of 2y range ($${nf(rt.lo, 0)}–$${nf(rt.hi, 0)} bn)${rt.pct >= 70 ? " — elevated, room to spend down or risk re-spiking." : "."}` : ""}`;
+
+  // Live 4-week summary + watchpoints
   let comboNote = "Run the Update macro data workflow once to populate all four 4-week H.4.1 flows.";
   if (q.fed_chg4_bn != null && q.tga_chg4_bn != null) {
     const parts = [];
-    parts.push(q.fed_chg4_bn <= -15 ? `WALCL shrank ${nf(Math.abs(q.fed_chg4_bn), 0)} bn (QT)` : q.fed_chg4_bn >= 15 ? `WALCL grew ${nf(q.fed_chg4_bn, 0)} bn (QE)` : "WALCL was roughly flat");
-    if (q.rrp_bn != null && q.rrp_bn < 50) parts.push("RRP is near zero with almost nothing left to drain");
-    else if (q.rrp_chg4_bn != null) parts.push(q.rrp_chg4_bn <= -15 ? `RRP drained ${nf(Math.abs(q.rrp_chg4_bn), 0)} bn back into markets` : q.rrp_chg4_bn >= 15 ? `RRP absorbed ${nf(q.rrp_chg4_bn, 0)} bn` : "RRP was flat");
-    parts.push(q.tga_chg4_bn >= 15 ? `TGA built +${nf(q.tga_chg4_bn, 0)} bn (soaking up cash)` : q.tga_chg4_bn <= -15 ? `TGA spent ${nf(Math.abs(q.tga_chg4_bn), 0)} bn back into the system` : "TGA was flat");
-    if (q.reserves_chg4_bn != null) parts.push(`bank reserves moved ${sg(q.reserves_chg4_bn, 0)} bn`);
-    comboNote = parts.join("; ") + `. Net liquidity moved ${sg(q.chg4_bn, 0)} bn over 4 weeks (${dirTxt.toLowerCase()}).`;
+    parts.push(q.fed_chg4_bn <= -15 ? `WALCL shrank ${nf(Math.abs(q.fed_chg4_bn), 0)} bn` : q.fed_chg4_bn >= 15 ? `WALCL grew +${nf(q.fed_chg4_bn, 0)} bn` : `WALCL flat (${sg(q.fed_chg4_bn, 0)} bn)`);
+    if (q.rrp_bn != null && q.rrp_bn < 50 && Math.abs(q.rrp_chg4_bn || 0) < 15) parts.push(`ON RRP empty at $${nf(q.rrp_bn, 0)} bn`);
+    else if (q.rrp_chg4_bn != null) parts.push(`ON RRP ${sg(q.rrp_chg4_bn, 0)} bn`);
+    parts.push(`TGA ${sg(q.tga_chg4_bn, 0)} bn`);
+    if (q.reserves_chg4_bn != null) parts.push(`Reserves ${sg(q.reserves_chg4_bn, 0)} bn`);
+    comboNote = parts.join(", ") + ` → Net liquidity ${sg(q.chg4_bn, 0)} bn (${dirTxt.toLowerCase()}).`;
   }
 
-  // Page 4: 4 weekly H.4.1 questions
+  const supports = [], risks = [];
+  if (q.fed_chg4_bn >= 15) supports.push(`Fed balance sheet expanding (+${nf(q.fed_chg4_bn, 0)} bn 4w).`);
+  if (q.tga_chg4_bn != null && q.tga_chg4_bn <= -15) supports.push(`Treasury spending TGA down (${sg(q.tga_chg4_bn, 0)} bn 4w), injecting cash.`);
+  if (q.rrp_chg4_bn != null && q.rrp_chg4_bn <= -15) supports.push(`ON RRP draining (${sg(q.rrp_chg4_bn, 0)} bn 4w) into T-bills/markets.`);
+  if (q.reserves_chg4_bn != null && q.reserves_chg4_bn >= 25) supports.push(`Bank reserves rising (+${nf(q.reserves_chg4_bn, 0)} bn 4w) to $${nf(q.reserves_tn, 2)}T.`);
+  if (!supports.length) supports.push("No bucket is adding meaningful liquidity right now.");
+
+  if (q.rrp_cushion === "empty") risks.push(`ON RRP is empty ($${nf(q.rrp_bn, 0)} bn) — zero buffer left; any TGA rebuild hits reserves directly.`);
+  if (q.fed_chg4_bn <= -15) risks.push(`QT draining ${nf(Math.abs(q.fed_chg4_bn), 0)} bn over 4w.`);
+  if (q.tga_chg4_bn != null && q.tga_chg4_bn >= 25) risks.push(`Treasury building TGA (+${nf(q.tga_chg4_bn, 0)} bn 4w), pulling cash out.`);
+  else if (rt && rt.pct >= 70) risks.push(`TGA sits high at $${nf(q.tga_bn, 0)} bn (${rt.pct}th %ile) — new Treasury issuance could tighten cash fast.`);
+  if (rr && rr.pct <= 30) risks.push(`Bank reserves sit in the lower third of their 2y range ($${nf(q.reserves_tn, 2)}T, ${rr.pct}th %ile).`);
+  if (fd && fd.stress) risks.push(fd.reasons.join(" "));
+  if (!risks.length) risks.push("No immediate plumbing or drain risks flagged.");
+
+  // Live trading character bullets (Section 4 right card)
+  const charBullets = [];
+  if (fd && fd.stress && q.direction === "improving") {
+    charBullets.push("Dip buys: Liquidity flow (+4w) helps, but SOFR stress caps aggression — demand confirmation first.");
+    charBullets.push("Volatility: Tight repo plumbing can trigger sharp intraday air pockets; vol may stay sticky after spikes.");
+    charBullets.push("Watch: Whether SOFR drops back inside the band and whether bank reserves hold above 2y lows.");
+  } else if (fd && fd.stress || q.direction === "tightening") {
+    charBullets.push("Dip buys: Lower conviction — dips take longer to get bought and bounces can fade faster.");
+    charBullets.push("Volatility: Expect wider swings and slower vol crushes after scares.");
+    charBullets.push("Watch: SOFR vs Fed funds cap, credit spreads, and whether reserves stabilize.");
+  } else if (q.direction === "improving") {
+    charBullets.push("Dip buys: Tailwind active — clean dips get bought faster and NQ benefits most.");
+    charBullets.push("Volatility: Scares tend to fade and vol crushes faster when liquidity is expanding.");
+    charBullets.push("Watch: TGA rebuilding or SOFR breaking above the Fed funds cap.");
+  } else {
+    charBullets.push("Dip buys & vol: Liquidity flow is flat — neither helping nor hurting; trade levels, options, and the active story.");
+    charBullets.push("Watch: Next Thursday H.4.1 release for a break above +50 bn or below -50 bn in 4w net liquidity.");
+  }
+
+  // Weekly 4-question H.4.1 check
   const q1 = [dirIcon, "1. Is liquidity improving, flat, or draining over the last month?", `${dirTxt} (${sg(q.chg4_bn, 0)} bn over 4 weeks, ${sg(q.chg13_bn, 0)} bn over 13 weeks).`];
-  const q2 = [rrpIc, "2. Is the RRP cushion still there, or mostly used up?", q.rrp_bn == null ? "RRP data unavailable." : q.rrp_cushion === "empty" ? `Mostly used up at $${nf(q.rrp_bn, 0)} bn. QT and TGA builds now drain bank reserves directly.` : q.rrp_cushion === "low" ? `Running low at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w).` : `Still active at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w).`];
-  const q3 = [q.tga_chg4_bn != null && q.tga_chg4_bn >= 50 ? ICON.watch : q.tga_chg4_bn != null && q.tga_chg4_bn <= -50 ? ICON.support : ICON.neutral, "3. Is the Treasury building the TGA, usually after big debt issuance?", q.tga_chg4_bn == null ? `TGA sits at $${nf(q.tga_bn, 0)} bn.` : q.tga_chg4_bn >= 25 ? `Yes: TGA rose +${nf(q.tga_chg4_bn, 0)} bn over 4 weeks to $${nf(q.tga_bn, 0)} bn (draining liquidity).` : q.tga_chg4_bn <= -25 ? `No: Treasury spent ${nf(Math.abs(q.tga_chg4_bn), 0)} bn out of the TGA over 4 weeks to $${nf(q.tga_bn, 0)} bn (adding liquidity).` : `Steady at $${nf(q.tga_bn, 0)} bn (${sg(q.tga_chg4_bn, 0)} bn over 4 weeks).`];
-  const q4 = [fd && fd.stress ? ICON.alert : ICON.support, "4. Any sign of funding stress?", fd ? (fd.stress ? fd.reasons.join(" ") : `No funding stress flagged. SOFR is ${nf(fd.sofr, 2)}% inside the ${nf(fd.tar_lo, 2)}–${nf(fd.tar_hi, 2)}% band.`) : "Funding rate data unavailable."];
+  const q2 = [rrpIc, "2. Is the RRP cushion still there, or mostly used up?", q.rrp_bn == null ? "RRP data unavailable." : q.rrp_cushion === "empty" ? `Used up at $${nf(q.rrp_bn, 0)} bn — zero buffer left before bank reserves take the hit.` : q.rrp_cushion === "low" ? `Running low at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w).` : `Active at $${nf(q.rrp_bn, 0)} bn (${sg(q.rrp_chg4_bn, 0)} bn 4w).`];
+  const q3 = [q.tga_chg4_bn != null && q.tga_chg4_bn >= 50 ? ICON.watch : q.tga_chg4_bn != null && q.tga_chg4_bn <= -50 ? ICON.support : ICON.neutral, "3. Is the Treasury building or spending the TGA?", q.tga_chg4_bn == null ? `TGA sits at $${nf(q.tga_bn, 0)} bn.` : q.tga_chg4_bn >= 25 ? `Building: up +${nf(q.tga_chg4_bn, 0)} bn over 4w to $${nf(q.tga_bn, 0)} bn (draining cash).` : q.tga_chg4_bn <= -25 ? `Spending down: ${sg(q.tga_chg4_bn, 0)} bn over 4w to $${nf(q.tga_bn, 0)} bn (adding cash).` : `Steady at $${nf(q.tga_bn, 0)} bn (${sg(q.tga_chg4_bn, 0)} bn over 4w).`];
+  const q4 = [fd && fd.stress ? ICON.alert : ICON.support, "4. Any sign of funding stress?", fd ? (fd.stress ? fd.reasons.join(" ") : `Calm: SOFR ${nf(fd.sofr, 2)}% inside ${nf(fd.tar_lo, 2)}–${nf(fd.tar_hi, 2)}% band.`) : "Funding rate data unavailable."];
 
   POST.push(() => {
     const b = $("#fbs-copy"); if (b) b.addEventListener("click", () => copyText(oneLine, b));
@@ -1234,93 +1302,89 @@ function viewFomc(d) {
     mk("ch-fbs-tga", q.tga_series, "TGA (WTREGEN)", x => "$" + nf(x, 0) + "B");
   });
 
-  return `<section class="block">${secHead("Fed balance sheet", "The Fed balance sheet, bank reserves, ON RRP, and the TGA — and where liquidity actually moves. Updated from Thursday's H.4.1 release.")}
-    ${fd && fd.stress ? `<div class="flag crit2"><div><b>Funding stress warning:</b> ${esc(fd.reasons.join(" "))} Tight plumbing can trigger sudden volatility spikes across every market.</div></div>` : ""}
-    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Weekly liquidity note</h3><span class="chip">${dirIcon} ${dirTxt}${q.as_of ? ` · H.4.1 as of ${esc(q.as_of)}` : ""}</span></div>
+  return `<section class="block">${secHead("Fed balance sheet", "Live H.4.1 balance sheet, reserves, ON RRP, TGA, and funding plumbing.")}
+    ${fd && fd.stress ? `<div class="flag crit2"><div><b>Funding stress active:</b> ${esc(fd.reasons.join(" "))} Tight repo plumbing can trigger sudden volatility spikes.</div></div>` : ""}
+    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Current liquidity call</h3><span class="chip">${dirIcon} ${dirTxt}${q.as_of ? ` · H.4.1 as of ${esc(q.as_of)}` : ""}</span></div>
       <div class="tag-line" id="fbs-line">${esc(oneLine)}</div>
-      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="fbs-copy">Copy line for macro notes</button><span class="muted small">Sits at the top of your macro notes and shapes how much you trust dip buys and how fast you expect volatility to fall after a scare.</span></div></div>
+      <div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="fbs-copy">Copy line for macro notes</button><span class="muted small">Sets your dip-buy trust and vol-crush expectations for the week.</span></div></div>
 
-    <h3 style="margin:22px 0 8px">1. What is the Fed balance sheet?</h3>
+    <h3 style="margin:22px 0 8px">1. Fed balance sheet (WALCL)</h3>
     <div class="grid g2" style="margin-bottom:14px">
       <div class="card"><div class="cardhead"><h3>Total assets (WALCL)</h3><span class="chip">${esc(q.fed_stance || "H.4.1")}</span></div>
         <div class="price num" style="font-size:30px;font-weight:700">$${nf(q.fed_tn, 2)} trillion</div>
         <p style="margin:6px 0">${d4txt(q.fed_chg4_bn)}${d13txt(q.fed_chg13_bn)}</p>
-        <p class="small"><b>Current pace:</b> ${esc(stanceNote)}.</p>
         <div class="rows" style="margin-top:10px">
-          <div class="row" style="padding:6px 0">${ICON.support}<div class="small"><b>QE (quantitative easing):</b> The Fed buys bonds with newly created money, adding cash to the system.</div><span></span></div>
-          <div class="row" style="padding:6px 0">${ICON.watch}<div class="small"><b>QT (quantitative tightening):</b> The Fed lets bonds mature without replacing them, pulling money out of the system.</div><span></span></div>
-        </div>
-        <p class="muted small" style="margin-top:8px">Tracked weekly in FRED series <b>WALCL</b>, released every Thursday at 4:00 PM ET in the <b>H.4.1</b> report.</p></div>
+          <div class="row" style="padding:6px 0">${q.fed_stance === "QE" ? ICON.support : q.fed_stance === "QT" ? ICON.watch : ICON.neutral}<div class="small"><b>Current stance:</b> ${esc(walclStance)}</div><span></span></div>
+          <div class="row" style="padding:6px 0">${ICON.neutral}<div class="small"><b>2-year position:</b> ${esc(walcl2y)}</div><span></span></div>
+          <div class="row" style="padding:6px 0">${ICON.neutral}<div class="small"><b>4-week impact:</b> ${esc(walclRole)}</div><span></span></div>
+        </div></div>
       ${q.fed_series ? chartCard("Fed balance sheet (WALCL), two years", "Weekly, trillions", "ch-fbs-walcl") : `<div class="card"><div class="cardhead"><h3>Fed balance sheet (WALCL)</h3></div><p class="muted small">Run the Update macro data workflow to draw the 2-year WALCL chart.</p></div>`}
     </div>
 
-    <h3 style="margin:22px 0 8px">2. Where does the money actually go? &amp; How those pieces move liquidity</h3>
-    <p class="sec-sub" style="margin-bottom:12px">"Balance sheet up = stocks up" is too simple. Think of liquidity like water moving between buckets: even if WALCL is flat or shrinking, net liquidity changes based on where cash sits.</p>
+    <h3 style="margin:22px 0 8px">2. Where cash is sitting &amp; moving right now</h3>
     <div class="grid g2" style="margin-bottom:14px">
       <div class="card"><div class="cardhead"><h3>Net liquidity (WALCL − TGA − RRP)</h3><span class="chip">${dirIcon} ${dirTxt}</span></div>
         <div class="price num" style="font-size:28px;font-weight:700">$${nf(q.net_tn, 2)} trillion</div>
         <p style="margin:6px 0">${d4txt(q.chg4_bn)}${d13txt(q.chg13_bn)}</p>
-        <p class="small" style="margin-bottom:10px">${esc(q.read)}</p>
+        <p class="small" style="margin-bottom:10px">${esc(netRead)}</p>
         <div class="chart" id="ch-fbs-net"></div></div>
       <div class="card"><div class="cardhead"><h3>Bank reserves (WRESBAL)</h3>${flowBadge(q.reserves_chg4_bn, false)}</div>
         ${q.reserves_tn != null ? `<div class="price num" style="font-size:28px;font-weight:700">$${nf(q.reserves_tn, 2)} trillion</div>
         <p style="margin:6px 0">${d4txt(q.reserves_chg4_bn)}${d13txt(q.reserves_chg13_bn)}</p>` : `<p class="muted small" style="margin:6px 0">Not in data.json yet — run the Update macro data workflow to fetch WRESBAL.</p>`}
-        <p class="small" style="margin-bottom:10px">Cash banks keep at the Fed that supports lending and trading. <b>Reserves up</b> = more liquidity. <b>Reserves falling fast</b> = banks may start hoarding cash.</p>
+        <p class="small" style="margin-bottom:10px">${esc(resRead)}</p>
         ${q.reserves_series ? `<div class="chart" id="ch-fbs-res"></div>` : ""}</div>
       <div class="card"><div class="cardhead"><h3>ON RRP (RRPONTSYD)</h3><span class="chip">${rrpIc} ${esc(rrpBadge)}</span></div>
         <div class="price num" style="font-size:28px;font-weight:700">${q.rrp_bn != null ? "$" + nf(q.rrp_bn, 0) + " billion" : "n/a"}</div>
         <p style="margin:6px 0">${d4txt(q.rrp_chg4_bn)}${d13txt(q.rrp_chg13_bn)}</p>
-        <p class="small" style="margin-bottom:10px">Cash money market funds park overnight at the Fed (sitting on the sidelines). <b>RRP falling</b> puts cash back into T-bills and markets — adding liquidity even during QT. Once near zero, that cushion is gone.</p>
+        <p class="small" style="margin-bottom:10px">${esc(rrpRead)}</p>
         ${q.rrp_series ? `<div class="chart" id="ch-fbs-rrp"></div>` : ""}</div>
       <div class="card"><div class="cardhead"><h3>TGA — Treasury General Account (WTREGEN)</h3>${flowBadge(q.tga_chg4_bn, true)}</div>
         <div class="price num" style="font-size:28px;font-weight:700">$${nf(q.tga_bn, 0)} billion</div>
         <p style="margin:6px 0">${d4txt(q.tga_chg4_bn)}${d13txt(q.tga_chg13_bn)}</p>
-        <p class="small" style="margin-bottom:10px">The government's checking account at the Fed. <b>TGA up</b> = Treasury issuing debt and pulling cash out (drains liquidity). <b>TGA down</b> = Treasury spending cash back out (adds liquidity).</p>
+        <p class="small" style="margin-bottom:10px">${esc(tgaRead)}</p>
         ${q.tga_series ? `<div class="chart" id="ch-fbs-tga"></div>` : ""}</div>
     </div>
 
-    <h3 style="margin:22px 0 8px">3. Let's walk through a combination</h3>
-    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Your live 4-week H.4.1 combination</h3><span class="chip">${dirIcon} ${dirTxt}</span></div>
-      <div class="scroll"><table><tr><th>Bucket</th><th>Current level</th><th>4-week change</th><th>13-week change</th><th style="text-align:left">Effect on liquidity</th></tr>
+    <h3 style="margin:22px 0 8px">3. Live 4-week flow breakdown</h3>
+    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>H.4.1 bucket attribution</h3><span class="chip">${dirIcon} ${dirTxt}</span></div>
+      <div class="scroll"><table><tr><th>Bucket</th><th>Current level</th><th>4-week change</th><th>13-week change</th><th style="text-align:left">Current read</th></tr>
         <tr><td><b>Fed balance sheet (WALCL)</b></td><td>$${nf(q.fed_tn, 2)}T</td><td>${q.fed_chg4_bn != null ? sg(q.fed_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.fed_chg13_bn != null ? sg(q.fed_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${esc(stanceNote)}</td></tr>
-        <tr><td><b>ON RRP (RRPONTSYD)</b></td><td>${q.rrp_bn != null ? "$" + nf(q.rrp_bn, 0) + " bn" : "n/a"}</td><td>${q.rrp_chg4_bn != null ? sg(q.rrp_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.rrp_chg13_bn != null ? sg(q.rrp_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.rrp_cushion === "empty" ? "Cushion near zero — nothing left to drain" : q.rrp_chg4_bn != null && q.rrp_chg4_bn <= -15 ? "Draining RRP adds liquidity" : q.rrp_chg4_bn != null && q.rrp_chg4_bn >= 15 ? "Rising RRP absorbs liquidity" : "Little change"}</td></tr>
-        <tr><td><b>TGA (WTREGEN)</b></td><td>$${nf(q.tga_bn, 0)} bn</td><td>${q.tga_chg4_bn != null ? sg(q.tga_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.tga_chg13_bn != null ? sg(q.tga_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.tga_chg4_bn == null ? "n/a" : q.tga_chg4_bn >= 15 ? "TGA build drains cash from markets" : q.tga_chg4_bn <= -15 ? "TGA spend-down adds cash to markets" : "Little change"}</td></tr>
-        <tr><td><b>Bank reserves (WRESBAL)</b></td><td>${q.reserves_tn != null ? "$" + nf(q.reserves_tn, 2) + "T" : "Run workflow"}</td><td>${q.reserves_chg4_bn != null ? sg(q.reserves_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.reserves_chg13_bn != null ? sg(q.reserves_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.reserves_chg4_bn == null ? "Pending WRESBAL fetch" : q.reserves_chg4_bn >= 25 ? "More reserves supporting banks &amp; markets" : q.reserves_chg4_bn <= -50 ? "Reserves falling" : "Reserves steady"}</td></tr>
+        <tr><td><b>ON RRP (RRPONTSYD)</b></td><td>${q.rrp_bn != null ? "$" + nf(q.rrp_bn, 0) + " bn" : "n/a"}</td><td>${q.rrp_chg4_bn != null ? sg(q.rrp_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.rrp_chg13_bn != null ? sg(q.rrp_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.rrp_cushion === "empty" ? "Cushion exhausted — zero buffer left" : q.rrp_chg4_bn != null && q.rrp_chg4_bn <= -15 ? "Draining RRP adds liquidity" : q.rrp_chg4_bn != null && q.rrp_chg4_bn >= 15 ? "Rising RRP absorbs liquidity" : "Flat"}</td></tr>
+        <tr><td><b>TGA (WTREGEN)</b></td><td>$${nf(q.tga_bn, 0)} bn</td><td>${q.tga_chg4_bn != null ? sg(q.tga_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.tga_chg13_bn != null ? sg(q.tga_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.tga_chg4_bn == null ? "n/a" : q.tga_chg4_bn >= 15 ? "TGA build drains cash from markets" : q.tga_chg4_bn <= -15 ? "TGA spend-down adds cash to markets" : "Flat"}</td></tr>
+        <tr><td><b>Bank reserves (WRESBAL)</b></td><td>${q.reserves_tn != null ? "$" + nf(q.reserves_tn, 2) + "T" : "Run workflow"}</td><td>${q.reserves_chg4_bn != null ? sg(q.reserves_chg4_bn, 0) + " bn" : "n/a"}</td><td>${q.reserves_chg13_bn != null ? sg(q.reserves_chg13_bn, 0) + " bn" : "n/a"}</td><td style="text-align:left">${q.reserves_chg4_bn == null ? "Pending WRESBAL fetch" : q.reserves_chg4_bn >= 25 ? "Rising — supporting banks &amp; markets" : q.reserves_chg4_bn <= -50 ? "Falling — watch hoarding risk" : "Steady"}</td></tr>
         <tr><td><b>Net liquidity (WALCL − TGA − RRP)</b></td><td><b>$${nf(q.net_tn, 2)}T</b></td><td><b>${sg(q.chg4_bn, 0)} bn</b></td><td><b>${sg(q.chg13_bn, 0)} bn</b></td><td style="text-align:left"><b>${dirTxt}</b></td></tr>
       </table></div>
-      <p style="margin-top:10px"><b>What happened over the last 4 weeks:</b> ${esc(comboNote)}</p>
+      <p style="margin-top:10px"><b>Net 4-week flow:</b> ${esc(comboNote)}</p>
       <div class="grid g2" style="margin-top:12px">
-        <div class="now" style="margin:0;border-left-color:var(--good)"><b class="t">Lesson example A: Improving during QT</b><ul><li>WALCL down $60B (QT running), RRP down $150B, TGA flat, Reserves up slightly.</li><li>Even though the Fed is shrinking its balance sheet, <b>liquidity improves</b> because cash leaves the RRP into markets.</li></ul></div>
-        <div class="now" style="margin:0;border-left-color:var(--crit)"><b class="t">Lesson example B: Tightening with no cushion</b><ul><li>WALCL down $60B, RRP near zero (nothing left to drain), TGA up $200B from debt issuance, Reserves down meaningfully.</li><li><b>Liquidity is clearly tightening</b> — no RRP cushion left and Treasury is soaking up cash.</li></ul></div>
+        <div class="now" style="margin:0;border-left-color:var(--good)"><b class="t">What is supporting liquidity right now</b><ul>${supports.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        <div class="now" style="margin:0;border-left-color:var(--crit)"><b class="t">Current liquidity risks</b><ul>${risks.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>
     </div>
 
-    <h3 style="margin:22px 0 8px">4. What tight liquidity feels like &amp; Signs of funding stress</h3>
+    <h3 style="margin:22px 0 8px">4. Funding stress &amp; trading read</h3>
     <div class="grid g2" style="margin-bottom:14px">
       <div class="card"><div class="cardhead"><h3>Funding stress monitor</h3><span class="chip">${fd && fd.stress ? ICON.alert + " Stress flagged" : ICON.support + " Plumbing calm"}</span></div>
         <div class="rows">
-          <div class="row">${fd && fd.sofr_above_hi ? ICON.alert : ICON.support}<div><div>SOFR vs top of Fed funds range</div><div class="why">${fd && fd.sofr != null ? `SOFR ${nf(fd.sofr, 2)}% vs upper bound ${nf(fd.tar_hi, 2)}%${fd.iorb != null ? ` (IORB ${nf(fd.iorb, 2)}%)` : ""}` : "No SOFR data"}</div></div><div class="val">${fd && fd.sofr_vs_hi_bp != null ? sg(fd.sofr_vs_hi_bp, 1) + " bp" : "n/a"}<div class="state">${fd && fd.sofr_above_hi ? "Above band" : "Inside band"}</div></div></div>
-          <div class="row">${fd && fd.sofr_jump ? ICON.watch : ICON.support}<div><div>Sudden jump in repo / SOFR rates</div><div class="why">Watch especially around month-end and quarter-end</div></div><div class="val">${fd && fd.sofr_d1_bp != null ? sg(fd.sofr_d1_bp, 1) + " bp 1d" : "n/a"}<div class="state">${fd && fd.sofr_d5_bp != null ? sg(fd.sofr_d5_bp, 1) + " bp 5d" : ""}</div></div></div>
-          <div class="row">${fd && fd.reserves_drop ? ICON.alert : q.reserves_tn != null ? ICON.support : ICON.na}<div><div>Bank reserves falling quickly</div><div class="why">Risk that banks start hoarding cash</div></div><div class="val">${q.reserves_chg4_bn != null ? sg(q.reserves_chg4_bn, 0) + " bn 4w" : "Pending"}<div class="state">${q.reserves_chg13_bn != null ? sg(q.reserves_chg13_bn, 0) + " bn 13w" : ""}</div></div></div>
+          <div class="row">${fd && fd.sofr_above_hi ? ICON.alert : ICON.support}<div><div>SOFR vs Fed funds upper bound</div><div class="why">${fd && fd.sofr != null ? `SOFR ${nf(fd.sofr, 2)}% vs cap ${nf(fd.tar_hi, 2)}%${fd.iorb != null ? ` (IORB ${nf(fd.iorb, 2)}%)` : ""}` : "No SOFR data"}</div></div><div class="val">${fd && fd.sofr_vs_hi_bp != null ? sg(fd.sofr_vs_hi_bp, 1) + " bp" : "n/a"}<div class="state">${fd && fd.sofr_above_hi ? "Above band" : "Inside band"}</div></div></div>
+          <div class="row">${fd && fd.sofr_jump ? ICON.watch : ICON.support}<div><div>Repo / SOFR rate move</div><div class="why">Month-end / quarter-end spike watch</div></div><div class="val">${fd && fd.sofr_d1_bp != null ? sg(fd.sofr_d1_bp, 1) + " bp 1d" : "n/a"}<div class="state">${fd && fd.sofr_d5_bp != null ? sg(fd.sofr_d5_bp, 1) + " bp 5d" : ""}</div></div></div>
+          <div class="row">${fd && fd.reserves_drop ? ICON.alert : q.reserves_tn != null ? ICON.support : ICON.na}<div><div>Bank reserves pace</div><div class="why">Sharp drops warn of bank cash hoarding</div></div><div class="val">${q.reserves_chg4_bn != null ? sg(q.reserves_chg4_bn, 0) + " bn 4w" : "Pending"}<div class="state">${q.reserves_chg13_bn != null ? sg(q.reserves_chg13_bn, 0) + " bn 13w" : ""}</div></div></div>
         </div>
-        <p class="muted small" style="margin-top:8px">When the plumbing gets tight, it can cause sudden volatility spikes across every market and the Fed usually has to respond.</p>
       </div>
-      <div class="card"><div class="cardhead"><h3>What it feels like in the market</h3><span class="muted small">Change in character, not a one-day crash</span></div>
-        <div class="now" style="border-left-color:var(--serious)"><b class="t">When liquidity is tight</b><ul><li>Dips take longer to get bought</li><li>Bounces are weaker</li><li>Volatility creeps up</li><li>Credit spreads start to widen</li><li>Funding rates like SOFR start to push higher</li></ul></div>
-        <div class="now" style="margin-bottom:0;border-left-color:var(--good)"><b class="t">When liquidity is flooding in</b><ul><li>Dips get bought fast</li><li>Volatility gets crushed</li><li>Markets feel like they can only go up</li></ul></div>
+      <div class="card"><div class="cardhead"><h3>What this means for trading right now</h3><span class="chip">${dirIcon} ${dirTxt}${fd && fd.stress ? " · Stress" : ""}</span></div>
+        <div class="now" style="margin-bottom:0;border-left-color:${fd && fd.stress ? "var(--crit)" : q.direction === "improving" ? "var(--good)" : q.direction === "tightening" ? "var(--serious)" : "var(--axis)"}"><b class="t">Session playbook</b><ul>${charBullets.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       </div>
     </div>
 
-    <h3 style="margin:22px 0 8px">5. How do I use this?</h3>
+    <h3 style="margin:22px 0 8px">5. Weekly H.4.1 checklist</h3>
     <div class="grid g2">
-      <div class="card"><div class="cardhead"><h3>Weekly Thursday H.4.1 / Friday morning check</h3><span class="muted small">Auto-answered live</span></div>
+      <div class="card"><div class="cardhead"><h3>Four live checks</h3><span class="muted small">Auto-answered from current data</span></div>
         <div class="rows">${[q1, q2, q3, q4].map(x => `<div class="row">${x[0]}<div><div><b>${esc(x[1])}</b></div><div class="why">${esc(x[2])}</div></div><span></span></div>`).join("")}</div>
       </div>
-      <div class="card"><div class="cardhead"><h3>Avoid doing this</h3><span class="muted small">Guardrails from Lesson 08</span></div>
+      <div class="card"><div class="cardhead"><h3>Execution rules</h3><span class="muted small">Background filter only</span></div>
         <div class="rows">
-          <div class="row">${ICON.watch}<div><b>Do not trade the balance sheet.</b><div class="why">A weekly series cannot give you a 10 AM entry.</div></div><span></span></div>
-          <div class="row">${ICON.watch}<div><b>Do not assume more liquidity means stocks go up tomorrow.</b><div class="why">Liquidity is a tailwind or headwind, not an engine. Other forces can overwhelm it for weeks.</div></div><span></span></div>
-          <div class="row">${ICON.neutral}<div><b>Remember global liquidity too.</b><div class="why">The Fed is not the only central bank — rate hikes or policy shifts abroad (like Tokyo) can also hit NQ.</div></div><span></span></div>
+          <div class="row">${ICON.neutral}<div><b>Background filter only</b><div class="why">Weekly series — never use for intraday entry timing.</div></div><span></span></div>
+          <div class="row">${ICON.neutral}<div><b>Tailwind or headwind, not an engine</b><div class="why">CPI, FOMC, and credit can overwhelm liquidity for weeks.</div></div><span></span></div>
+          <div class="row">${ICON.neutral}<div><b>Global liquidity still matters</b><div class="why">BOJ / ECB shifts can hit NQ even when US net liquidity is supportive.</div></div><span></span></div>
         </div>
       </div>
     </div>
