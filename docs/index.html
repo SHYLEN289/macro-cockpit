@@ -725,17 +725,31 @@ function dailyBias(d) {
     const top = f.filter(x => dir === "bull" ? x.v > 0 : dir === "bear" ? x.v < 0 : true).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2).map(x => x.t);
     return { id: i.id, dir, n, S, top };
   });
-  const w = [], t = etToday(), c = d.calendar || {};
-  (c.events || []).filter(e => e.date === t && e.kind !== "claims" && e.tier <= 2).forEach(e => w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}. Stay small and flat into the number.`));
+  const w = [], t = etToday(), c = d.calendar || {}, fed = (d.rates && d.rates.fed) || {};
+  const seen = new Set();
+  const evList = [...(c.events || []), ...((c.ff_events || []).map(e => ({
+    date: e.date, name: e.title || e.name, time: e.time,
+    tier: e.impact === "High" ? 1 : e.impact === "Medium" ? 2 : 3,
+    kind: /claim/i.test(e.title || "") ? "claims" : "ff", forecast: e.forecast, previous: e.previous
+  })))];
+  evList.filter(e => e.date === t && e.tier <= 2).forEach(e => {
+    const k = (e.name || "").toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    const meta = e.forecast ? ` (fcst ${e.forecast}${e.previous ? `, prev ${e.previous}` : ""})` : "";
+    w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}${meta}. ${e.tier === 1 ? "Stay small and flat into the number." : "Watch volatility around the release."}`);
+  });
   if (c.blackout && c.blackout.active) w.push("Fed blackout: no Fed speakers, so data and headlines move price.");
+  if (fed.stress) w.push(`Funding stress: SOFR (${nf(fed.sofr, 2)}%) is above the Fed upper bound (${nf(fed.band[1], 2)}%) — watch liquidity tightness.`);
   if (vol.state === "backwardation") w.push("VIX curve is inverted: expect fast reversals. Cut size and trade only confirmed moves.");
+  else if (vol.vrp && vol.vrp.m1 && vol.vrp.m1.vrp <= -5) w.push(`1M realized vol is still running above VIX (VRP ${sg(vol.vrp.m1.vrp, 1)}): daily swings can stay wider than implied.`);
   (d.triggers || []).filter(x => x.status !== "ok" || x.near).slice(0, 2).forEach(x => w.push(`${x.label} (${x.value}): ${x.status !== "ok" ? "active" : "close to firing"}.`));
   if (d.energy && d.energy.scenario && d.energy.scenario !== "none") w.push("Oil stress scenario active: " + d.energy.scenario + ".");
   if (d.correlations && d.correlations.breaks) w.push(d.correlations.breaks + " cross-market relationship(s) broke, so usual reads may fail.");
   if (d.rotation && d.rotation.nq_es && Math.abs(d.rotation.nq_es.w1) >= 1) w.push(d.rotation.nq_es.read);
   const nw = window.__news && window.__news.mode === "summary" && window.__news.summary; if (nw && nw.big_picture) w.push("News: " + nw.big_picture);
   if (!w.length) w.push("Nothing unusual flagged. Normal session, trade your plan.");
-  return { out, w: w.slice(0, 5) };
+  return { out, w: w.slice(0, 6) };
 }
 function biasCard(d) {
   let b; try { b = dailyBias(d); } catch (e) { return ""; }
@@ -801,7 +815,7 @@ function renderInstruments(d) {
         ${spark(i.spark, { w: 110, h: 44 })}</div>
       <div class="lens" role="list" aria-label="Macro lens">${i.lens.map(l => `<span class="chip" role="listitem" title="Sensitivity ${l.weight}">${sym[l.state]} ${esc(l.factor)}: ${l.state}</span>`).join("")}</div>
       <p class="small"><b>Macro tilt: ${esc(i.tilt_label.toLowerCase())}.</b> <span class="muted">${esc(i.note)}</span></p>
-      ${i.warn ? `<div class="warn">${esc(i.warn)}</div>` : ""}
+      ${i.warn ? `<div class="warn">${esc(i.tilt <= -1 && /without macro stress/i.test(i.warn) ? "Selling into active macro headwinds (rates/dollar). Respect resistance on bounces." : i.warn)}</div>` : ""}
     </div>`;
   }).join("");
   const pairs = d.pairs.map(p => `<p class="muted small" style="margin-top:8px">${esc(p.a)} minus ${esc(p.b)}: <b class="${cls(p.d1)} d" style="font-weight:650">${sg(p.d1)}%</b> today, <b class="${cls(p.d5)} d">${sg(p.d5)}%</b> over 5 days. Rates driving the tape usually shows up here first.</p>`).join("");
@@ -824,7 +838,21 @@ function renderFour(d) {
 }
 
 function renderTiles(d) {
-  return `<div class="tiles">${d.tiles.map(t => `<div class="tile"><div class="muted small">${esc(t.label)}</div><div class="tv">${esc(t.value)}</div>
+  let tiles = [...(d.tiles || [])];
+  if (!tiles.some(t => t.id === "y2" || /2Y yield/i.test(t.label)) && d.rates && d.rates.curve) {
+    const y2 = d.rates.curve.find(x => x.m === "2Y");
+    if (y2 && y2.now != null) {
+      const idx = tiles.findIndex(t => /10Y yield/i.test(t.label));
+      const item = { id: "y2", label: "2Y yield", value: nf(y2.now, 2) + "%", chg: y2.wk != null ? +((y2.now - y2.wk) * 100).toFixed(1) : null, unit: "bp", sub: "Fed policy rate anchor (1W chg)" };
+      tiles.splice(idx >= 0 ? idx : 0, 0, item);
+    }
+  }
+  if (!tiles.some(t => /net liq/i.test(t.label)) && d.liquidity && d.liquidity.net_liq != null) {
+    const nl = d.liquidity;
+    const chgB = nl.chg_4w != null ? Math.round(nl.chg_4w) : null;
+    tiles.push({ id: "netliq", label: "Net liquidity", value: "$" + nf(nl.net_liq / 1000, 2) + "T", chg: null, unit: "", sub: (chgB != null ? `${chgB >= 0 ? "+" : ""}$${chgB}B vs 4W ago · ` : "") + "Fed - TGA - RRP" });
+  }
+  return `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="muted small">${esc(t.label)}</div><div class="tv">${esc(t.value)}</div>
     <div>${t.chg != null ? `<span class="d ${cls(t.chg)}">${arrow(t.chg)}${nf(Math.abs(t.chg), t.unit === "%" ? 2 : 1)}${t.unit === "%" ? "%" : " bp"}</span> ` : ""}<span class="muted small">${esc(t.sub || "")}</span></div></div>`).join("")}</div>`;
 }
 
@@ -875,7 +903,7 @@ function renderCredit(d) {
     <p class="muted small" style="margin-top:4px">Equity read: ${esc(c.equity.toLowerCase())}. A move between bands is the event, and above 500 bp is an alert.</p>
     ${c.vs_vix ? `<div class="warn">${esc(c.vs_vix)}</div>` : ""}
     <div class="chart" id="ch-hy" style="margin-top:14px"></div>
-    <details class="tbl"><summary>Show recent values</summary><div class="scroll"><table><tr><th>Date</th><th>Spread (bp)</th></tr>${c.dates.slice(-10).reverse().map((dd, i) => `<tr><td>${dd}</td><td>${nf(c.spark[c.spark.length - 1 - i], 0)}</td></tr>`).join("")}</table></div></details></div>`;
+    <details class="tbl"><summary>Show recent values</summary><div class="scroll"><table><tr><th>Date</th><th>Spread (bp)</th></tr>${c.dates.slice(-10).reverse().map((dd, i) => `<tr><td>${dd}</td><td>${nf(c.spark[c.spark.length - 1 - i] * 100, 0)}</td></tr>`).join("")}</table></div></details></div>`;
   return `<section class="block">${secHead("Credit", "Credit is slower than equities and usually right. When it disagrees with VIX, believe credit.")}<div class="grid g2">${thermo}${tiers}</div></section>`;
 }
 
@@ -954,18 +982,35 @@ const chartCard = (title, sub, id) => `<div class="card"><div class="cardhead"><
 /* ---------- today: calendar flags and daily tag ---------- */
 function calFlags(d) {
   const c = d.calendar; if (!c) return "";
-  const t = etToday(), out = [];
+  const t = etToday(), tomD = addDays(t, 1), out = [];
   const b = c.blackout;
   if (b) {
     const act = t >= b.start && t <= b.end, to = dayDiff(b.start, t);
     if (act) out.push(["warn2", `<b>Fed blackout is on</b> until ${fmtDay(b.end)}. Officials are not speaking, so data carries more weight and the meeting is harder to read.`]);
     else if (to > 0 && to <= 10) out.push(["info2", `Fed blackout starts in ${to} day${to > 1 ? "s" : ""} (${fmtDay(b.start)}).`]);
   }
-  const today = c.events.filter(e => e.date === t && e.kind !== "claims"), tom = c.events.filter(e => e.date === addDays(t, 1) && e.kind !== "claims");
-  today.forEach(e => out.push([e.tier === 1 ? "crit2" : e.tier === 2 ? "warn2" : "info2", `<b>Today:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET (${esc(etLocal(e.date, e.time))} your time)` : ""}.${e.tier === 1 ? " Tier 1: smaller size, no new positions in the last minutes before the number." : ""}`]));
-  tom.filter(e => e.tier <= 2).forEach(e => out.push(["info2", `<b>Tomorrow:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET` : ""}.`]));
-  const n = c.events.find(e => e.tier === 1 && e.date >= t);
-  if (n && n.date !== t) out.push(["info2", `Next Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.date)} (in ${dayDiff(n.date, t)} days).`]);
+  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ff = (c.ff_events || []).map(e => ({
+    date: e.date, name: e.title || e.name || "", time: e.time || "",
+    tier: e.impact === "High" ? 1 : e.impact === "Medium" ? 2 : 3,
+    kind: /claim/i.test(e.title || "") ? "claims" : "ff",
+    forecast: e.forecast || "", previous: e.previous || ""
+  }));
+  const mergeDay = day => {
+    const base = (c.events || []).filter(e => e.date === day).map(e => ({ ...e }));
+    const ffDay = ff.filter(e => e.date === day && e.tier <= 2);
+    ffDay.forEach(fe => {
+      const m = base.find(be => norm(be.name).includes(norm(fe.name).slice(0, 6)) || norm(fe.name).includes(norm(be.name).slice(0, 6)));
+      if (m) { if (!m.forecast && fe.forecast) m.forecast = fe.forecast; if (!m.previous && fe.previous) m.previous = fe.previous; }
+      else base.push(fe);
+    });
+    return base.sort((a, b) => a.tier - b.tier);
+  };
+  const fmtNums = e => (e.forecast || e.previous) ? ` <span class="muted small">(${[e.forecast ? `Fcst ${esc(e.forecast)}` : "", e.previous ? `Prev ${esc(e.previous)}` : ""].filter(Boolean).join(" · ")})</span>` : "";
+  mergeDay(t).forEach(e => out.push([e.tier === 1 ? "crit2" : e.tier === 2 ? "warn2" : "info2", `<b>Today:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET (${esc(etLocal(e.date, e.time))} your time)` : ""}${fmtNums(e)}.${e.tier === 1 ? " Tier 1: smaller size, no new positions in the last minutes before the number." : ""}`]));
+  mergeDay(tomD).filter(e => e.tier <= 2).forEach(e => out.push(["info2", `<b>Tomorrow:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET` : ""}${fmtNums(e)}.`]));
+  const n = (c.events || []).find(e => e.tier === 1 && e.kind !== "claims" && e.date > t);
+  if (n) out.push(["info2", `Next Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.date)} (in ${dayDiff(n.date, t)} days).`]);
   if (!out.length) return "";
   return `<div class="flags">${out.map(([k, h]) => `<div class="flag ${k}"><div>${h}</div></div>`).join("")}</div>`;
 }
@@ -2607,8 +2652,27 @@ function wireStory(d, S, stage) {
 }
 function storyStrip(d) {
   try {
-    const S = stScore(d), stage = stStage(d, S);
-    return `<a href="#story" class="card" style="display:block;text-decoration:none;color:inherit;margin:0 0 14px"><div class="small muted">The story right now</div><div style="font-size:17px;font-weight:650">${esc(stTitle(S.top.id, S.X))}</div><div class="small muted">${S.kind === "clear" ? "Clear story" : S.kind === "mixed" ? "Two stories compete" : "No clear story"}. Stage: ${esc(STAGES[stage.n][0])}. Open the Story page for the evidence.</div></a>`;
+    const S = stScore(d), stage = stStage(d, S), def = STORIES[S.top.id];
+    const nl = d.liquidity, nw = window.__news && window.__news.mode === "summary" && window.__news.summary;
+    const pills = [];
+    if (nl && nl.net_liq != null) {
+      const chg = nl.chg_4w != null ? ` (${nl.chg_4w >= 0 ? "+" : ""}$${Math.round(nl.chg_4w)}B 4W)` : "";
+      pills.push(`<a href="#fedbs" class="chip" style="text-decoration:none;color:inherit">Fed net liquidity: <b>$${nf(nl.net_liq / 1000, 2)}T</b>${chg} →</a>`);
+    }
+    if (nw && nw.big_picture) {
+      pills.push(`<a href="#news" class="chip" style="text-decoration:none;color:inherit">News pulse: ${esc(nw.big_picture.slice(0, 72))}${nw.big_picture.length > 72 ? "…" : ""} →</a>`);
+    } else if (window.__news && window.__news.items && window.__news.items.length) {
+      const top = window.__news.items[0];
+      pills.push(`<a href="#news" class="chip" style="text-decoration:none;color:inherit">Top headline: ${esc((top.title || "").slice(0, 68))} →</a>`);
+    }
+    return `<div class="card" style="margin:0 0 14px">
+      <a href="#story" style="display:block;text-decoration:none;color:inherit">
+        <div class="small muted">The story right now · ${esc(STAGES[stage.n][0])}${ST.pin && ST.pin !== "auto" ? " · pinned" : ""}</div>
+        <div style="font-size:17px;font-weight:650;margin:2px 0">${esc(stTitle(S.top.id, S.X))}</div>
+        <div class="small muted">${def && def.rule ? `<b>Reaction rule:</b> ${esc(def.rule)}` : `${S.kind === "clear" ? "Clear story" : S.kind === "mixed" ? "Two stories compete" : "No clear story"}. Open the Story page for the evidence.`}</div>
+      </a>
+      ${pills.length ? `<div class="lens" style="margin-top:10px">${pills.join("")}</div>` : ""}
+    </div>`;
   } catch (e) { return ""; }
 }
 
@@ -2790,11 +2854,22 @@ const curView = () => { const h = (location.hash || "").replace("#", ""); return
 function viewToday(d) {
   const m = d.meta;
   let html = calFlags(d) + `<div class="hero">${renderPosture(d)}${renderRegime(d)}</div>`;
-  html += storyStrip(d) + tagCard(d);
+  html += storyStrip(d);
   html += `<section class="block" style="margin-top:20px">${secHead("Your instruments", "Which way the macro backdrop is leaning on each one. Add more in config.json.")}${renderInstruments(d)}</section>`;
   html += `<section class="block">${secHead("Before the open", "Read the triggers, then check whether the other markets agree with the move.")}<div class="grid g2">${renderTriggers(d)}${renderFour(d)}</div></section>`;
   html += `<section class="block">${secHead("Snapshot", "Read once before the open and note anything that moved sharply overnight. These change slowly, so do not watch them intraday.")}${renderTiles(d)}</section>`;
-  html += renderRates(d) + renderCredit(d) + renderVol(d) + renderEnergyDollar(d);
+  const r10 = d.rates && d.rates.curve && d.rates.curve.find(x => x.m === "10Y");
+  const cSpread = d.credit && d.credit.bp != null ? `${nf(d.credit.bp, 0)} bp (${d.credit.band || ""})` : "";
+  const vNow = d.vol && d.vol.vix != null ? `VIX ${nf(d.vol.vix, 1)} (${d.vol.state || ""})` : "";
+  const edNow = [d.energy && d.energy.wti != null ? `WTI $${nf(d.energy.wti, 1)}` : "", d.dollar && d.dollar.dxy != null ? `DXY ${nf(d.dollar.dxy, 1)}` : ""].filter(Boolean).join(" · ");
+  const rNow = r10 ? `10Y ${nf(r10.now, 2)}%${d.rates.s210 != null ? ` · 2s10s ${sg(d.rates.s210, 2)}%` : ""}${d.rates.fed && d.rates.fed.stress ? " · SOFR stress" : ""}` : "";
+  html += `<section class="block">${secHead("Deep dives", "Detailed curves, spreads, vol term structure, oil and dollar. Expand only what you need.")}
+    <details class="tbl" style="margin-top:10px"><summary><b>Rates &amp; Fed plumbing</b>${rNow ? ` <span class="muted small">— ${esc(rNow)}</span>` : ""}</summary><div style="padding-top:12px">${renderRates(d)}</div></details>
+    <details class="tbl" style="margin-top:10px"><summary><b>Credit spreads</b>${cSpread ? ` <span class="muted small">— HY ${esc(cSpread)}</span>` : ""}</summary><div style="padding-top:12px">${renderCredit(d)}</div></details>
+    <details class="tbl" style="margin-top:10px"><summary><b>Volatility &amp; VRP</b>${vNow ? ` <span class="muted small">— ${esc(vNow)}</span>` : ""}</summary><div style="padding-top:12px">${renderVol(d)}</div></details>
+    <details class="tbl" style="margin-top:10px"><summary><b>Oil &amp; the dollar</b>${edNow ? ` <span class="muted small">— ${esc(edNow)}</span>` : ""}</summary><div style="padding-top:12px">${renderEnergyDollar(d)}</div></details>
+  </section>`;
+  html += `<section class="block">${tagCard(d)}</section>`;
   POST.push(() => {
     wireTag();
     if (d.rates && d.rates.curve.length && $("#ch-curve")) {
