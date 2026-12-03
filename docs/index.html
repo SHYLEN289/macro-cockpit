@@ -687,7 +687,9 @@ const SUMM = {
     if (st) { const rt = fmRate(st), sn = fmStance(st); o.push(`Latest Fed stance (${st.date}): ${sn.action}${rt ? ` at ${f1(rt[0], 2)}–${f1(rt[1], 2)}%` : ""}, inflation "${sn.inflation}", dissents: ${sn.dissents}.`); }
     if (I.stage) o.push("Stage of the day: " + ({ pre: "before the statement, stay patient", st: "statement, do not trade the first spike", pc: "press conference, watch for acceptance", post: "after the press conference, trade with the drift", next: "next day, the verdict" })[I.stage] + ".");
     return o; },
-  "History": d => { const h = d.history || []; return h.length ? [`${h.length} daily snapshots loaded (${h[0].date} to ${h[h.length - 1].date}). Latest posture: ${h[h.length - 1].posture}.`] : []; },
+  "History": d => { const h = d.history || []; if (!h.length) return [];
+    const cur = h[h.length - 1], base = h[Math.max(0, h.length - 6)], dReg = (cur.regime_avg != null && base.regime_avg != null) ? +cur.regime_avg - +base.regime_avg : null;
+    return [`${h.length} daily snapshots loaded (${h[0].date} to ${cur.date}). Latest: ${cur.posture}${cur.regime_avg != null ? `, regime ${nf(+cur.regime_avg, 0)}${dReg ? ` (${sg(dReg, 0)} vs ${base.date})` : ""}` : ""}${cur.vix_state ? `, VIX ${nf(+cur.vix, 1)} (${cur.vix_state})` : ""}.`]; },
   "Story": d => {
     const S = stScore(d), sg1 = STORIES[S.top.id], stage = stStage(d, S), X = S.X, o = [];
     o.push(`Active story: ${stTitle(S.top.id, X)} (${S.pinned ? "pinned by you" : `${S.top.score}/100 match, ${S.kind}`}), stage: ${STAGES[stage.n][0]}.`);
@@ -2473,25 +2475,83 @@ function wireLog(d) {
 }
 
 /* ---------- history view ---------- */
+function histNum(v) { return v === "" || v == null || isNaN(+v) ? null : +v; }
+function histToCsv(rows) {
+  if (!rows.length) return "";
+  const cols = Object.keys(rows.reduce((a, r) => Object.assign(a, r), {}));
+  const escCsv = v => { const s = v == null ? "" : String(v); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [cols.join(","), ...rows.map(r => cols.map(c => escCsv(r[c])).join(","))].join("\r\n");
+}
 function viewHistory(d) {
   const h = d.history || [];
   if (h.length < 2) return `${secHead("History", "Every run adds one row, so the record builds by itself.")}<div class="card"><p>History starts with the first live run. Come back after a few days.</p></div>`;
-  const cats = h.map(x => x.date), ser = (k, name, color) => ({ name, values: h.map(x => x[k] === "" || x[k] == null ? null : +x[k]), color: css(color), width: 2 });
+  window.__hr = window.__hr || "all";
+  const R = window.__hr;
+  const vis = R === "30" ? h.slice(-30) : R === "90" ? h.slice(-90) : h;
+  const cats = vis.map(x => x.date), ser = (k, name, color) => ({ name, values: vis.map(x => histNum(x[k])), color: css(color), width: 2 });
+  const hasWti = vis.some(x => histNum(x.wti) != null), hasDxy = vis.some(x => histNum(x.dxy) != null), useMk = cats.length <= 25;
   POST.push(() => {
-    const mk = (id, k, name, fmt, ref, color = "s1") => $("#" + id) && lineChart($("#" + id), { cats, xlab: s => fmtDay(s).split(", ")[1] || s, height: 190, aria: name + " over time", yfmt: fmt, tipfmt: fmt, ref, series: [ser(k, name, color)] });
+    const mk = (id, k, name, fmt, ref, color = "s1") => $("#" + id) && lineChart($("#" + id), { cats, xlab: s => fmtDay(s).split(", ")[1] || s, height: 190, markers: useMk, aria: name + " over time", yfmt: fmt, tipfmt: fmt, ref, series: [ser(k, name, color)] });
     mk("hh-reg", "regime_avg", "Regime score", x => nf(x, 0), [{ v: 65, label: "65 risk-on" }, { v: 35, label: "35 risk-off" }]);
     mk("hh-hy", "hy_bp", "HY spread", x => nf(x, 0) + " bp", [{ v: 500, label: "500 alert" }], "s2");
     mk("hh-vix", "vix", "VIX", x => nf(x, 1), [{ v: 30, label: "30 alert" }], "s3");
     mk("hh-y10", "us10y", "10Y yield", x => nf(x, 2) + "%", [{ v: 4.5, label: "4.50" }]);
+    if (hasWti) mk("hh-wti", "wti", "WTI crude", x => "$" + nf(x, 1), [{ v: 70, label: "$70" }, { v: 110, label: "$110" }], "s2");
+    if (hasDxy) mk("hh-dxy", "dxy", "Dollar index", x => nf(x, 1), [{ v: 108, label: "108" }], "ink2");
+    document.querySelectorAll("[data-hr]").forEach(btn => btn.addEventListener("click", () => { window.__hr = btn.dataset.hr; render(window.__d); }));
+    const dl = $("#hh-csv");
+    if (dl) dl.addEventListener("click", () => {
+      const blob = new Blob([histToCsv(h)], { type: "text/csv;charset=utf-8;" });
+      const u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = "macro-cockpit-history.csv"; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    });
   });
-  const rib = h.map(x => `<i class="${x.posture === "Critical" ? "c" : x.posture === "Elevated" ? "e" : "n"}" title="${esc(x.date)}: ${esc(x.posture)}"></i>`).join("");
-  const counts = ["Normal", "Elevated", "Critical"].map(k => h.filter(x => x.posture === k).length);
-  return `${secHead("History", `Each run saves one row. ${h.length} days so far. Use it to see how long the market stays in each posture and what the build-up looked like.`)}
-    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Posture by day</h3><span class="muted small">Hover a block for the date</span></div><div class="ribbon" role="img" aria-label="Posture by day">${rib}</div>
-      <div class="legend"><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--good);display:inline-block"></i>Normal ${counts[0]} days</span><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--warn);display:inline-block"></i>Elevated ${counts[1]}</span><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--crit);display:inline-block"></i>Critical ${counts[2]}</span></div></div>
-    <div class="grid g2">${chartCard("Regime score", "0 to 100, higher is healthier", "hh-reg")}${chartCard("High-yield spread", "Basis points", "hh-hy")}${chartCard("VIX", "Index level", "hh-vix")}${chartCard("10Y yield", "Percent", "hh-y10")}</div>
-    <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Recent days</h3><a class="btn" href="history.csv" download style="text-decoration:none">Download CSV</a></div>
-      <div class="scroll"><table><tr><th>Date</th><th>Posture</th><th>Regime</th><th>VIX</th><th>HY (bp)</th><th>10Y</th></tr>${h.slice(-15).reverse().map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.posture)}</td><td>${esc(x.regime_avg)}</td><td>${nf(+x.vix, 1)}</td><td>${nf(+x.hy_bp, 0)}</td><td>${nf(+x.us10y, 2)}</td></tr>`).join("")}</table></div></div>`;
+
+  const cur = vis[vis.length - 1], base = vis[Math.max(0, vis.length - 6)];
+  const dVal = (k, dec = 1, unit = "", inv = false) => {
+    const a = histNum(cur[k]), b = histNum(base[k]);
+    if (a == null || b == null || cur.date === base.date) return "";
+    const diff = a - b, c = inv ? cls(-diff) : cls(diff);
+    return `<span class="d ${c}">${sg(diff, dec)}${unit}</span> <span class="muted small">vs ${esc(base.date.slice(5))}</span>`;
+  };
+  const scCards = [
+    ["Regime", cur.regime_avg != null ? `${nf(histNum(cur.regime_avg), 0)}/100` : "n/a", dVal("regime_avg", 0, " pts")],
+    ["VIX", cur.vix != null ? `${nf(histNum(cur.vix), 1)}${cur.vix_state ? ` (${cur.vix_state})` : ""}` : "n/a", dVal("vix", 1, "", true)],
+    ["HY spread", cur.hy_bp != null ? `${nf(histNum(cur.hy_bp), 0)} bp` : "n/a", dVal("hy_bp", 0, " bp", true)],
+    ["10Y yield", cur.us10y != null ? `${nf(histNum(cur.us10y), 2)}%` : "n/a", dVal("us10y", 2, "%", true)],
+    ...(hasWti ? [["WTI crude", histNum(cur.wti) != null ? `$${nf(histNum(cur.wti), 2)}` : "n/a", dVal("wti", 2, "")]] : []),
+    ...(hasDxy ? [["Dollar (DXY)", histNum(cur.dxy) != null ? `${nf(histNum(cur.dxy), 2)}` : "n/a", dVal("dxy", 2, "", true)]] : []),
+  ];
+  const scHtml = `<div class="tiles" style="margin:10px 0 14px">${scCards.map(([lab, val, sub]) => `<div class="tile"><div class="muted small">${esc(lab)}</div><div class="tv">${esc(val)}</div><div>${sub || `<span class="muted small">${esc(cur.date)}</span>`}</div></div>`).join("")}</div>`;
+
+  const flips = [];
+  for (let i = 1; i < vis.length; i++) {
+    const p = vis[i - 1], c = vis[i], ch = [];
+    if (p.posture && c.posture && p.posture !== c.posture) ch.push(`Posture: ${p.posture} → ${c.posture}`);
+    if (p.vix_state && c.vix_state && p.vix_state !== c.vix_state) ch.push(`VIX curve: ${p.vix_state} → ${c.vix_state}`);
+    if (p.four_market && c.four_market && p.four_market !== c.four_market) ch.push(`4-market: ${p.four_market.replace(/_/g, " ")} → ${c.four_market.replace(/_/g, " ")}`);
+    if (p.rate_phase && c.rate_phase && p.rate_phase !== c.rate_phase) ch.push(`Fed cycle: ${p.rate_phase} → ${c.rate_phase}`);
+    if (ch.length) flips.push({ date: c.date, text: ch.join(" · "), posture: c.posture });
+  }
+  const rib = vis.map(x => `<i class="${x.posture === "Critical" ? "c" : x.posture === "Elevated" ? "e" : "n"}" title="${esc(x.date)}: ${esc(x.posture)}${x.vix_state ? " (" + esc(x.vix_state) + ")" : ""}"></i>`).join("");
+  const counts = ["Normal", "Elevated", "Critical"].map(k => vis.filter(x => x.posture === k).length);
+  const rangeBar = h.length > 30 ? `<div style="display:flex;gap:6px">${[["30", "30D"], ["90", "90D"], ["all", "All"]].map(([k, l]) => `<button type="button" class="nwpill${R === k ? " on" : ""}" data-hr="${k}">${l}</button>`).join("")}</div>` : "";
+  const pIcon = p => ICON[p === "Critical" ? "alert" : p === "Elevated" ? "watch" : "ok"] || "";
+  const cell = (v, dec) => v == null || v === "" ? `<td class="muted">—</td>` : `<td>${nf(+v, dec)}</td>`;
+
+  return `${secHead("History", `Each run saves one row. ${h.length} days total (${h[0].date} to ${h[h.length - 1].date}). Use it to spot shifts in posture, volatility, and confirmation.`)}
+    ${scHtml}
+    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Posture by day</h3>${rangeBar}<span class="muted small">Hover a block for the date</span></div><div class="ribbon" role="img" aria-label="Posture by day">${rib}</div>
+      <div class="legend"><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--good);display:inline-block"></i>Normal ${counts[0]}</span><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--warn);display:inline-block"></i>Elevated ${counts[1]}</span><span class="lg"><i style="width:12px;height:12px;border-radius:2px;background:var(--crit);display:inline-block"></i>Critical ${counts[2]}</span></div>
+      ${flips.length ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="small" style="font-weight:650;margin-bottom:6px">Key transitions in window</div>${flips.slice(-6).reverse().map(f => `<div class="small" style="margin:3px 0">${pIcon(f.posture)} <b>${esc(f.date)}:</b> <span class="muted">${esc(f.text)}</span></div>`).join("")}</div>` : ""}
+    </div>
+    <div class="grid g2">${chartCard("Regime score", "0 to 100, higher is healthier", "hh-reg")}${chartCard("High-yield spread", "Basis points", "hh-hy")}${chartCard("VIX", "Index level", "hh-vix")}${chartCard("10Y yield", "Percent", "hh-y10")}${hasWti ? chartCard("WTI crude", "Dollars per barrel", "hh-wti") : ""}${hasDxy ? chartCard("Dollar index", "DXY level", "hh-dxy") : ""}</div>
+    <div class="card" style="margin-top:14px"><div class="cardhead"><h3>Recent days (${Math.min(30, vis.length)} latest)</h3><button type="button" class="btn" id="hh-csv">Download CSV</button></div>
+      <div class="scroll"><table><tr><th>Date</th><th>Posture</th><th>Regime</th><th>VIX</th><th>Curve</th><th>HY (bp)</th><th>10Y</th><th>WTI</th><th>DXY</th><th>4-mkt / Cycle</th></tr>
+      ${vis.slice(-30).reverse().map(x => `<tr title="${esc(x.tag || "")}"><td>${esc(x.date)}</td><td>${pIcon(x.posture)} ${esc(x.posture)}</td><td>${x.regime_avg != null ? nf(+x.regime_avg, 0) : "—"}</td>${cell(x.vix, 1)}<td>${esc(x.vix_state || "—")}</td>${cell(x.hy_bp, 0)}${cell(x.us10y, 2)}${cell(x.wti, 2)}${cell(x.dxy, 2)}<td class="muted small">${esc([x.four_market ? x.four_market.replace(/_/g, " ") : "", x.rate_phase || ""].filter(Boolean).join(" · ") || "—")}</td></tr>`).join("")}</table></div>
+      ${vis.some(x => x.tag) ? `<details class="tbl" style="margin-top:10px"><summary>Show daily macro tags</summary><div style="padding-top:8px">${vis.slice(-15).reverse().filter(x => x.tag).map(x => `<div class="small" style="margin:4px 0;font-family:ui-monospace,monospace">${esc(x.tag)}</div>`).join("")}</div></details>` : ""}
+    </div>`;
 }
 
 /* ---------- story page ---------- */
