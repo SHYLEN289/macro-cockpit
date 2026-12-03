@@ -545,7 +545,7 @@ def build_calendar(path, today, back=3, horizon=45):
 
 
 # --------------------------------------------------------------------------
-# Release scoreboard: previous, actual, revision (expected is typed in the page)
+# Release scoreboard: previous, actual, revision, forecast & 18-release history
 # --------------------------------------------------------------------------
 # id, group, label, series key, kind, unit, decimals, in-line band, scale, word if above, word if below, calendar name
 REL = [
@@ -553,6 +553,8 @@ REL = [
     ("unrate", "Jobs", "Unemployment rate", "unrate", "lvl", "%", 1, 0.05, 1, "Weaker jobs", "Stronger jobs", "Jobs report (NFP)"),
     ("claims", "Jobs", "Initial jobless claims", "claims", "lvl", "k", 0, 8, 0.001, "Weaker jobs", "Stronger jobs", "Jobless claims"),
     ("cpi_yoy", "Inflation", "CPI, year over year", "cpi", "yoy", "%", 1, 0.05, 1, "Hotter, hawkish", "Cooler, dovish", "CPI"),
+    ("cpi_mom", "Inflation", "CPI, month over month", "cpi", "mom", "%", 1, 0.05, 1, "Hotter, hawkish", "Cooler, dovish", "CPI"),
+    ("core_cpi_yoy", "Inflation", "Core CPI, year over year", "core_cpi", "yoy", "%", 1, 0.05, 1, "Hotter, hawkish", "Cooler, dovish", "CPI"),
     ("core_cpi_mom", "Inflation", "Core CPI, month over month", "core_cpi", "mom", "%", 1, 0.05, 1, "Hotter, hawkish", "Cooler, dovish", "CPI"),
     ("core_pce_mom", "Inflation", "Core PCE, month over month", "core_pce", "mom", "%", 1, 0.05, 1, "Hotter, hawkish", "Cooler, dovish", "PCE inflation"),
     ("ppi_mom", "Inflation", "PPI, month over month", "ppi", "mom", "%", 1, 0.1, 1, "Hotter, hawkish", "Cooler, dovish", "PPI"),
@@ -560,16 +562,26 @@ REL = [
 ]
 
 
-def fetch_initial(sid, api_key, http_get, start):
-    """First-reported values: take every vintage and keep the earliest one for each date."""
-    q = urllib.parse.urlencode({"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start,
-                                "realtime_start": "1776-07-04", "realtime_end": "9999-12-31", "limit": 100000})
-    data = json.loads(http_get("https://api.stlouisfed.org/fred/series/observations?" + q))
+def fetch_initial(sid, api_key, http_get, start, end=None):
+    """First-reported values from FRED/ALFRED (tries output_type=4 initial-only, then output_type=2)."""
+    end_d = end or dt.date.today().isoformat()
+    base = {"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start,
+            "realtime_start": start, "realtime_end": end_d}
+    data = None
+    for ot in (4, 2):
+        try:
+            q = urllib.parse.urlencode({**base, "output_type": ot})
+            data = json.loads(http_get("https://api.stlouisfed.org/fred/series/observations?" + q))
+            break
+        except Exception:  # noqa: BLE001
+            if ot == 2:
+                raise
     best = {}
-    for o in data["observations"]:
+    for o in (data or {}).get("observations", []):
         if o["value"] in (".", ""):
             continue
-        d, rs = o["date"], o["realtime_start"]
+        d = o["date"]
+        rs = o.get("realtime_start") or ""
         if d not in best or rs < best[d][0]:
             best[d] = (rs, float(o["value"]))
     return {d: v for d, (rs, v) in best.items()}
@@ -581,12 +593,13 @@ def fetch_initials(cfg, today, http_get, errors, api_key):
         errors.append("Revisions: FRED API key not set, so first-reported values are skipped.")
         return out
     start = (today - dt.timedelta(days=3 * 366)).isoformat()
+    end = today.isoformat()
     for key in sorted({r[3] for r in REL}):
         sid = (cfg.get("fred") or {}).get(key)
         if not sid:
             continue
         try:
-            out[key] = fetch_initial(sid, api_key, http_get, start)
+            out[key] = fetch_initial(sid, api_key, http_get, start, end)
         except Exception as e:  # noqa: BLE001
             errors.append(f"Revisions ({sid}): {str(e)[:90]}")
     return out
@@ -594,8 +607,26 @@ def fetch_initials(cfg, today, http_get, errors, api_key):
 
 # Expected (consensus) numbers: the free public Forex Factory weekly JSON feed (unofficial).
 FF_URLS = ["https://nfs.faireconomy.media/ff_calendar_thisweek.json", "https://nfs.faireconomy.media/ff_calendar_nextweek.json"]
-FF_TITLES = {"nfp": "non-farm employment change", "unrate": "unemployment rate", "claims": "unemployment claims", "cpi_yoy": "cpi y/y",
-             "core_cpi_mom": "core cpi m/m", "core_pce_mom": "core pce price index m/m", "ppi_mom": "ppi m/m", "retail_mom": "retail sales m/m"}
+FF_TITLES = {
+    "nfp": ("non-farm employment change", "nonfarm payrolls"),
+    "unrate": ("unemployment rate",),
+    "claims": ("unemployment claims", "initial jobless claims"),
+    "cpi_yoy": ("cpi y/y",),
+    "cpi_mom": ("cpi m/m",),
+    "core_cpi_yoy": ("core cpi y/y",),
+    "core_cpi_mom": ("core cpi m/m",),
+    "core_pce_mom": ("core pce price index m/m", "core pce m/m"),
+    "ppi_mom": ("ppi m/m",),
+    "retail_mom": ("retail sales m/m",),
+}
+
+
+def _ff_match(title):
+    tl = str(title or "").strip().lower()
+    for rid, names in FF_TITLES.items():
+        if tl in names:
+            return rid
+    return None
 
 
 def _num(x):
@@ -616,21 +647,54 @@ def _num(x):
 
 
 def ref_period(rid, event_date):
-    """Which data period a release on this date covers (matches the series dates)."""
+    """Which data period a release on this date covers (matches the FRED series dates)."""
     e = D(event_date)
     if rid == "claims":
-        return (e - dt.timedelta(days=5)).isoformat()
+        # FRED ICSA uses Saturday week-ending; snap back to prior Saturday (even on Wed/Fri holiday releases)
+        back = (e.weekday() + 2) % 7 or 7
+        return (e - dt.timedelta(days=back)).isoformat()
     last = e.replace(day=1) - dt.timedelta(days=1)
     return last.replace(day=1).isoformat()
 
 
+def _to_ny_dt(iso_str):
+    try:
+        dto = dt.datetime.fromisoformat(str(iso_str).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dto.tzinfo is None:
+        return dto
+    utc = dto.astimezone(dt.timezone.utc)
+    yr = utc.year
+    mar1 = dt.datetime(yr, 3, 1, 7, tzinfo=dt.timezone.utc)
+    dst_start = mar1 + dt.timedelta(days=(6 - mar1.weekday()) % 7 + 7)
+    nov1 = dt.datetime(yr, 11, 1, 6, tzinfo=dt.timezone.utc)
+    dst_end = nov1 + dt.timedelta(days=(6 - nov1.weekday()) % 7)
+    off = -4 if dst_start <= utc < dst_end else -5
+    return utc.astimezone(dt.timezone(dt.timedelta(hours=off)))
+
+
+def _fmt_et(dto):
+    if not dto:
+        return ""
+    h, m = dto.hour, dto.minute
+    ampm = "am" if h < 12 else "pm"
+    h12 = h % 12 or 12
+    return f"{h12}:{m:02d} {ampm}"
+
+
 def fetch_consensus(http_get, errors):
-    items = []
+    items, seen = [], set()
     for u in FF_URLS:
         try:
             for it in json.loads(http_get(u)):
-                if str(it.get("country", "")).upper() == "USD":
-                    items.append(it)
+                if str(it.get("country", "")).upper() != "USD":
+                    continue
+                k = (str(it.get("date", ""))[:19], str(it.get("title", "")).strip().lower())
+                if k in seen:
+                    continue
+                seen.add(k)
+                items.append(it)
         except Exception as e:  # noqa: BLE001
             if "404" in str(e) and "nextweek" in u:
                 continue  # next week's file is only published late in the week
@@ -638,23 +702,63 @@ def fetch_consensus(http_get, errors):
     return items
 
 
-def update_store(store, items, today):
-    for rid, title in FF_TITLES.items():
-        for it in items:
-            if str(it.get("title", "")).strip().lower() != title:
-                continue
-            f = _num(it.get("forecast"))
-            ed = str(it.get("date", ""))[:10]
-            if f is None or len(ed) != 10:
-                continue
-            key = f"{rid}|{ref_period(rid, ed)}"
-            old = store.get(key)
-            if old and old["event_date"] <= today.isoformat():
-                continue  # frozen once the release day has passed
-            store[key] = {"forecast": f, "event_date": ed}
-    cutoff = (today - dt.timedelta(days=150)).isoformat()
-    return {k: v for k, v in store.items() if v["event_date"] >= cutoff}
+def build_ff_events(items):
+    out = []
+    for it in items:
+        imp = str(it.get("impact", "Low")).strip().capitalize()
+        if imp == "Holiday" or imp not in ("High", "Medium", "Low"):
+            continue
+        dto = _to_ny_dt(it.get("date", ""))
+        d_str = dto.strftime("%Y-%m-%d") if dto else str(it.get("date", ""))[:10]
+        if len(d_str) != 10:
+            continue
+        title = str(it.get("title", "")).strip()
+        fc = str(it.get("forecast", "") or "").strip()
+        pv = str(it.get("previous", "") or "").strip()
+        ac = str(it.get("actual", "") or "").strip()
+        if not title:
+            continue
+        rid = _ff_match(title)
+        out.append({
+            "date": d_str,
+            "time": _fmt_et(dto),
+            "title": title,
+            "impact": imp,
+            "forecast": fc or None,
+            "previous": pv or None,
+            "ff_actual": ac or None,
+            "rid": rid,
+            "period": ref_period(rid, d_str) if rid else None,
+        })
+    out.sort(key=lambda x: (x["date"], x["time"] or "99:99"))
+    return out
 
+
+def update_store(store, items, today):
+    # Migrate any older Wednesday/holiday claims keys onto exact Saturday ICSA period
+    fixed = {}
+    for k, v in (store or {}).items():
+        if k.startswith("claims|") and isinstance(v, dict) and v.get("event_date"):
+            nk = f"claims|{ref_period('claims', v['event_date'])}"
+            fixed.setdefault(nk, v)
+        else:
+            fixed[k] = v
+    store = fixed
+    for it in items:
+        rid = _ff_match(it.get("title"))
+        if not rid:
+            continue
+        f = _num(it.get("forecast"))
+        ed = str(it.get("date", ""))[:10]
+        if f is None or len(ed) != 10:
+            continue
+        key = f"{rid}|{ref_period(rid, ed)}"
+        old = store.get(key)
+        if old and old["event_date"] < today.isoformat():
+            continue  # frozen once the release day has passed
+        store[key] = {"forecast": f, "event_date": ed}
+    cutoff = (today - dt.timedelta(days=550)).isoformat()
+    return {k: v for k, v in store.items() if v["event_date"] >= cutoff}
 
 
 def _next_period(d, weekly):
@@ -694,6 +798,16 @@ def build_releases(raw, init, cal, store=None):
         pf = metric(i0 - 1, True)
         rev = None if pf is None or prev is None else prev - pf
         weekly = key == "claims"
+        n_hist = 24 if weekly else 18
+        lo_i = max({"yoy": 12, "mom": 1, "chg": 1, "lvl": 0}[kind], i0 - n_hist + 1)
+        series = []
+        for idx in range(lo_i, i0 + 1):
+            a_v = metric(idx)
+            if a_v is None:
+                continue
+            p_d = s[idx][0]
+            e_v = (store.get(f"{rid}|{p_d}") or {}).get("forecast")
+            series.append({"p": p_d, "a": round(a_v, 3), "e": e_v})
         nxt = next((e["date"] for e in evs if e["name"] == evname and e["date"] >= today), None)
         rows.append({"id": rid, "group": grp, "label": label, "unit": unit, "dec": dec, "inline": inline, "up": up, "dn": dn,
                      "period": s[i0][0], "weekly": weekly, "next_period": _next_period(s[i0][0], weekly),
@@ -701,7 +815,8 @@ def build_releases(raw, init, cal, store=None):
                      "prev_first": None if pf is None else round(pf, 3), "revision": None if rev is None else round(rev, 3),
                      "next_date": nxt,
                      "expected": (store.get(f"{rid}|{s[i0][0]}") or {}).get("forecast"),
-                     "next_expected": (store.get(f"{rid}|{_next_period(s[i0][0], weekly)}") or {}).get("forecast")})
+                     "next_expected": (store.get(f"{rid}|{_next_period(s[i0][0], weekly)}") or {}).get("forecast"),
+                     "series": series})
     return rows
 
 
@@ -858,11 +973,23 @@ def build_all(raw, cfg, today, http_get, errors, demo, S, post_level=None, regim
                 continue
             row = next((r for r in build_releases(raw, init, out["calendar"]) if r["id"] == rid), None)
             if row and row["actual"] is not None:
-                off = (cot_demo_rnd.choice([-1, 0, 0, 1, 2])) * row["inline"] * 1.5
-                store[f"{rid}|{row['period']}"] = {"forecast": round(row["actual"] - off, row["dec"]), "event_date": today.isoformat()}
-                store[f"{rid}|{row['next_period']}"] = {"forecast": round(row["actual"], row["dec"]), "event_date": (today + dt.timedelta(days=9)).isoformat()}
+                for pt in row.get("series") or []:
+                    off = (cot_demo_rnd.choice([-1, 0, 0, 1, 2])) * row["inline"] * 1.5
+                    store[f"{rid}|{pt['p']}"] = {"forecast": round(pt["a"] - off, row["dec"]), "event_date": today.isoformat()}
+                store[f"{rid}|{row['next_period']}"] = {"forecast": round(row["actual"], row["dec"]), "event_date": (today + dt.timedelta(days=7)).isoformat()}
+        if out["calendar"] is not None:
+            out["calendar"]["ff_events"] = [
+                {"date": today.isoformat(), "time": "8:30 am", "title": "Unemployment Claims", "impact": "Medium", "forecast": "195K", "previous": "201K", "ff_actual": None, "rid": "claims", "period": ref_period("claims", today.isoformat())},
+                {"date": today.isoformat(), "time": "10:00 am", "title": "ISM Services PMI", "impact": "High", "forecast": "54.6", "previous": "54.5", "ff_actual": None, "rid": None, "period": None},
+                {"date": (today + dt.timedelta(days=1)).isoformat(), "time": "8:30 am", "title": "Non-Farm Employment Change", "impact": "High", "forecast": "165K", "previous": "152K", "ff_actual": None, "rid": "nfp", "period": ref_period("nfp", (today + dt.timedelta(days=1)).isoformat())},
+                {"date": (today + dt.timedelta(days=1)).isoformat(), "time": "8:30 am", "title": "Unemployment Rate", "impact": "High", "forecast": "4.1%", "previous": "4.2%", "ff_actual": None, "rid": "unrate", "period": ref_period("unrate", (today + dt.timedelta(days=1)).isoformat())},
+                {"date": (today + dt.timedelta(days=1)).isoformat(), "time": "10:00 am", "title": "Prelim UoM Consumer Sentiment", "impact": "Medium", "forecast": "53.4", "previous": "51.5", "ff_actual": None, "rid": None, "period": None},
+            ]
     elif not demo:
-        store = update_store(store, fetch_consensus(http_get, errors), today)
+        ff_items = fetch_consensus(http_get, errors)
+        store = update_store(store, ff_items, today)
+        if out["calendar"] is not None:
+            out["calendar"]["ff_events"] = build_ff_events(ff_items)
     out["consensus_store"] = store
     out["releases"] = build_releases(raw, init, out["calendar"], store) if out["calendar"] else []
     return out
