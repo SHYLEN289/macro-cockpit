@@ -376,14 +376,16 @@ function nice(min, max, n = 4) {
   return { lo, hi, ticks: t };
 }
 
-function spark(values, { w = 90, h = 26, color = "var(--s1)" } = {}) {
+function spark(values, { w = 90, h = 26, color = "var(--s1)", zero = false } = {}) {
   const v = (values || []).filter(x => x != null);
   if (v.length < 2) return "";
   const min = Math.min(...v), max = Math.max(...v), r = (max - min) || 1;
-  const pts = v.map((y, i) => [2 + i * (w - 4) / (v.length - 1), 2 + (h - 4) * (1 - (y - min) / r)]);
+  const Y = y => 2 + (h - 4) * (1 - (y - min) / r);
+  const pts = v.map((y, i) => [2 + i * (w - 4) / (v.length - 1), Y(y)]);
   const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
   const last = pts[pts.length - 1];
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trend, from ${nf(v[0])} to ${nf(v[v.length - 1])}"><path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${color}" stroke="var(--surf)" stroke-width="1.5"/></svg>`;
+  const z = zero && min < 0 && max > 0 ? `<line x1="2" x2="${w - 2}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="var(--axis)" stroke-dasharray="2 2" stroke-width="1"/>` : "";
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Trend, from ${nf(v[0])} to ${nf(v[v.length - 1])}">${z}<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="3" fill="${color}" stroke="var(--surf)" stroke-width="1.5"/></svg>`;
 }
 
 /* Responsive line chart with crosshair and tooltip. cfg:
@@ -655,7 +657,11 @@ const SUMM = {
     (c.rows || []).filter(r => r.status !== "normal").slice(0, 3).forEach(r => o.push(`${r.label}: ${f1(r.now, 2)} now vs ${f1(r.base, 2)} normally.${r.note ? " " + r.note : ""}`));
     if (!c.breaks) o.push("No broken relationships, so the usual cross-market reads still work."); return o; },
   "Rotation": d => { const r = d.rotation, o = []; if (!r) return o;
-    o.push(`Leading: ${(r.leaders || []).join(", ")}. Lagging: ${(r.laggards || []).join(", ")}.`); o.push(r.read);
+    const byW = [...(r.sectors || [])].filter(s => s.w1 != null).sort((a, b) => b.w1 - a.w1);
+    const wL = r.leaders_1w || byW.slice(0, 2).map(x => x.name), wG = r.laggards_1w || byW.slice(-2).map(x => x.name);
+    if (wL.length) o.push(`This week: ${wL.join(", ")} led; ${wG.join(", ")} lagged.`);
+    o.push(`Past month vs S&P: ${(r.leaders || []).join(", ")} led; ${(r.laggards || []).join(", ")} lagged.`);
+    o.push(r.read);
     if (r.nq_es && r.nq_es.read) o.push(r.nq_es.read); return o; },
   "Positioning": d => { const p = d.positioning, o = []; if (!p) return o;
     ["NQ", "ES"].forEach(k => { const x = p[k]; if (!x) return; const i = x.lev_index;
@@ -1035,6 +1041,8 @@ function copyText(txt, btn) {
 function fallbackCopy(txt, done) { const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) { /* ignore */ } t.remove(); }
 
 /* ---------- weekly view ---------- */
+function wkLastDate(arr) { return arr && arr.d && arr.d.length ? arr.d[arr.d.length - 1] : null; }
+function wkMon(s) { if (!s) return ""; return new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); }
 function renderLabor(d) {
   const l = d.labor; if (!l) return "";
   POST.push(() => {
@@ -1043,8 +1051,11 @@ function renderLabor(d) {
     mk("ch-cl", l.claims, "Initial jobless claims", x => nf(x / 1000, 0) + "k");
     mk("ch-pr", l.payrolls, "Payroll change", x => nf(x, 0) + "k", [{ v: 0, label: "no growth" }]);
   });
-  return `<section class="block">${secHead("Labor", "Jobs data is slow, but it is what the market starts caring about when the story turns to growth.")}
-    ${tileCards(l.tiles)}<p style="margin:12px 0"><b>${esc(l.read)}</b></p>
+  const tiles = (l.tiles || []).map(t => ({ ...t, sub: String(t.sub || "").replace(/^\+0\.0 pt above its 12-month low$/, "At its 12-month low") }));
+  const mDt = wkMon(wkLastDate(l.unrate) || wkLastDate(l.payrolls)), cDt = wkLastDate(l.claims);
+  const freshness = [mDt ? `Monthly BLS: ${mDt}` : "", cDt ? `Claims: ${cDt}` : ""].filter(Boolean).join(" · ");
+  return `<section class="block" id="wk-labor">${secHead("Labor", "Jobs data is slow, but it is what the market starts caring about when the story turns to growth.")}
+    ${tileCards(tiles)}<p style="margin:12px 0"><b>${esc(l.read)}</b>${freshness ? ` <span class="muted small">(${esc(freshness)})</span>` : ""}</p>
     <div class="grid g3">${chartCard("Unemployment rate", "Monthly", "ch-un")}${chartCard("Jobless claims", "Weekly", "ch-cl")}${chartCard("Payroll change", "Monthly, thousands", "ch-pr")}</div></section>`;
 }
 function renderInflation(d) {
@@ -1055,9 +1066,15 @@ function renderInflation(d) {
     lineChart($("#ch-inf"), { ...dateAxis(s[ks[0][0]].d), height: 230, aria: "Inflation, year over year", yfmt: x => nf(x, 1) + "%", tipfmt: x => nf(x, 2) + "%", ref: [{ v: 2, label: "2% target" }], endLabels: true,
       series: ks.map(k => ({ name: k[1], label: k[1], values: s[k[0]].v, color: css(k[2]), width: 2 })) });
   });
-  const tl = f.tiles.map(t => ({ ...t, state: t.trend === "rising" ? "watch" : "ok", sub: t.sub + (t.trend === "rising" ? ", rising" : t.trend === "falling" ? ", falling" : "") }));
-  return `<section class="block">${secHead("Inflation", "The pace over the last three months matters more than the yearly rate. A pace above the yearly rate means it is heating up.")}
-    ${tileCards(tl)}<p style="margin:12px 0"><b>${esc(f.read || "")}</b>${f.real_yield != null ? ` <span class="muted">10Y real yield ${nf(f.real_yield)}%, breakeven ${nf(f.breakeven)}%.</span>` : ""}</p>
+  const tl = f.tiles.map(t => {
+    const heatUp = t.pace != null && t.yoy != null && (t.pace - t.yoy >= 0.3);
+    const tr = t.trend === "heating" || (t.trend === "flat" && heatUp) ? "heating" : t.trend;
+    const tag = tr === "rising" ? ", YoY rising" : tr === "heating" ? ", pace above YoY" : tr === "falling" ? ", cooling" : "";
+    return { ...t, state: (tr === "rising" || tr === "heating") ? "watch" : "ok", sub: t.sub + tag };
+  });
+  const asOf = wkMon(f.as_of || wkLastDate(f.series && f.series.cpi));
+  return `<section class="block" id="wk-inf">${secHead("Inflation", "The pace over the last three months matters more than the yearly rate. A pace above the yearly rate means it is heating up.")}
+    ${tileCards(tl)}<p style="margin:12px 0"><b>${esc(f.read || "")}</b>${asOf ? ` <span class="muted small">(Latest print: ${esc(asOf)})</span>` : ""}${f.real_yield != null ? ` <span class="muted small">10Y real yield ${nf(f.real_yield)}%, 10Y breakeven ${nf(f.breakeven)}%${f.breakeven <= 2.3 ? " (long-run inflation anchored even as near-term pace runs hot)" : ""}.</span>` : ""}</p>
     <div class="card"><div class="chart" id="ch-inf"></div>
     <div class="legend"><span class="lg"><span class="sw" style="border-color:var(--s1)"></span>CPI</span><span class="lg"><span class="sw" style="border-color:var(--s2)"></span>Core CPI</span><span class="lg"><span class="sw" style="border-color:var(--s3)"></span>Core PCE</span></div></div></section>`;
 }
@@ -1065,28 +1082,48 @@ function renderLiquidity(d) {
   const q = d.liquidity; if (!q) return "";
   POST.push(() => { if ($("#ch-liq")) lineChart($("#ch-liq"), { ...dateAxis(q.series.d), height: 210, aria: "Net liquidity in trillions of dollars", yfmt: x => "$" + nf(x, 1) + "T", tipfmt: x => "$" + nf(x, 2) + "T", series: [{ name: "Net liquidity", values: q.series.v, color: css("s1"), width: 2 }] }); });
   const dir = { improving: "Improving", tightening: "Tightening", flat: "Flat" }[q.direction];
-  return `<section class="block">${secHead("Liquidity", "Fed balance sheet minus the Treasury's cash account minus reverse repo. When it grows, risk assets get a tailwind.")}
-    <div class="grid g2"><div class="card"><div class="cardhead"><h3>Net liquidity</h3><span class="chip">${dir}</span></div>
+  const fund = q.funding || (d.rates && d.rates.fed);
+  const fStress = Boolean(fund && fund.stress);
+  const rrpEmpty = q.rrp_bn != null && q.rrp_bn < 50;
+  const fChg = v => v == null ? "" : ` <span class="muted small">(${sg(v, 0)} bn 4w)</span>`;
+  return `<section class="block" id="wk-liq">${secHead("Liquidity", "Fed balance sheet minus the Treasury's cash account minus reverse repo. When it grows, risk assets get a tailwind.")}
+    <div class="grid g2"><div class="card"><div class="cardhead"><h3>Net liquidity</h3><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${dir}</span>${fStress ? `<span class="chip">${ICON.alert} SOFR stress</span>` : ""}${rrpEmpty ? `<span class="chip">${ICON.watch} RRP empty</span>` : ""}</div></div>
       <div class="price num" style="font-size:30px;font-weight:700">$${nf(q.net_tn, 2)} trillion</div>
       <p style="margin:6px 0">${chipDelta(q.chg4_bn, 0, " bn")} <span class="muted small">4 weeks</span> &nbsp; ${chipDelta(q.chg13_bn, 0, " bn")} <span class="muted small">13 weeks</span></p>
-      <p><b>${esc(q.read)}</b></p>
-      <dl class="kv" style="margin-top:12px"><dt>Fed balance sheet (WALCL)</dt><dd>$${nf(q.fed_tn, 2)} trillion</dd>${q.reserves_tn != null ? `<dt>Bank reserves (WRESBAL)</dt><dd>$${nf(q.reserves_tn, 2)} trillion</dd>` : ""}<dt>Treasury cash account (TGA)</dt><dd>$${nf(q.tga_bn, 0)} billion</dd>${q.rrp_bn != null ? `<dt>Reverse repo (ON RRP)</dt><dd>$${nf(q.rrp_bn, 0)} billion</dd>` : ""}</dl>
+      <p><b>${esc(q.one_line || q.read)}</b></p>
+      ${fStress && fund.sofr != null ? `<div class="warn">Funding plumbing stress: SOFR (${nf(fund.sofr, 2)}%) is above the Fed target cap (${nf(fund.tar_hi != null ? fund.tar_hi : fund.hi, 2)}%).${rrpEmpty ? " ON RRP cushion is depleted ($" + nf(q.rrp_bn, 0) + " bn)." : ""}</div>` : (rrpEmpty ? `<p class="muted small" style="margin-top:6px">ON RRP buffer is nearly empty ($${nf(q.rrp_bn, 0)} bn), so future QT or TGA builds drain bank reserves directly.</p>` : "")}
+      <dl class="kv" style="margin-top:12px"><dt>Fed balance sheet (WALCL)</dt><dd>$${nf(q.fed_tn, 2)}T${fChg(q.fed_chg4_bn)}</dd>${q.reserves_tn != null ? `<dt>Bank reserves (WRESBAL)</dt><dd>$${nf(q.reserves_tn, 2)}T${fChg(q.reserves_chg4_bn)}</dd>` : ""}<dt>Treasury cash account (TGA)</dt><dd>$${nf(q.tga_bn, 0)} bn${fChg(q.tga_chg4_bn)}</dd>${q.rrp_bn != null ? `<dt>Reverse repo (ON RRP)</dt><dd>$${nf(q.rrp_bn, 0)} bn${fChg(q.rrp_chg4_bn)}</dd>` : ""}</dl>
       <div style="margin-top:12px"><a class="btn" href="#fedbs" style="text-decoration:none">Open Fed balance sheet monitor</a></div></div>
       ${chartCard("Net liquidity, two years", "Weekly", "ch-liq")}</div></section>`;
+}
+function wkCorrNote(x) {
+  if (x.note) return x.note;
+  if (x.status === "normal") return "";
+  if (x.id === "nq_y10") return x.now > 0.15 ? "Positive flip: growth/earnings are absorbing higher yields right now." : "Negative flip: rising 10Y yields pressuring tech directly.";
+  if (x.id === "spx_tlt") return "Shifted vs baseline: watch whether bonds act as a hedge or sell off with stocks.";
+  if (x.id === "spx_dxy") return Math.abs(x.now) < 0.15 ? "Decoupled near zero: dollar moves are not driving S&P direction." : "Shifted vs baseline (" + sg(x.delta, 2) + "): watch dollar influence.";
+  return "Changed by " + sg(x.delta, 2) + " against the long-run level.";
 }
 function renderCorr(d) {
   const c = d.correlations; if (!c) return "";
   const st = { normal: "ok", watch: "watch", break: "alert" }, lb = { normal: "Normal", watch: "Shifting", break: "Break" };
-  return `<section class="block">${secHead("Correlations", `Daily moves over the last ${c.window} days compared with the last ${c.baseline}. A break means the old relationship stopped working.`)}
-    <div class="card"><div class="rows">${c.rows.map(x => `<div class="row">${ICON[st[x.status]]}<div><div>${esc(x.label)}</div><div class="why">${esc(x.note || (x.status === "normal" ? "" : "Changed by " + sg(x.delta, 2) + " against the long-run level"))}</div></div>
-      <div class="val">${sg(x.now, 2)}<div class="state">usual ${sg(x.base, 2)}, ${lb[x.status]}</div></div></div>`).join("")}</div>
+  return `<section class="block" id="wk-corr">${secHead("Correlations", `Daily moves over the last ${c.window} days compared with the last ${c.baseline} (rolling sparkline shows 150D path).`)}
+    <div class="card"><div class="rows">${c.rows.map(x => `<div class="row">${ICON[st[x.status]]}<div><div>${esc(x.label)}</div><div class="why">${esc(wkCorrNote(x))}</div></div>
+      <div style="display:flex;align-items:center;gap:12px">${x.spark && x.spark.length > 2 ? spark(x.spark, { w: 86, h: 26, zero: true, color: x.status === "break" ? "var(--serious)" : x.status === "watch" ? "var(--warn)" : "var(--s1)" }) : ""}<div class="val">${sg(x.now, 2)}<div class="state">usual ${sg(x.base, 2)}, ${lb[x.status]}</div></div></div></div>`).join("")}</div>
       <p style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><b>${esc(c.read)}</b></p>
-      ${note("+1 means two things move together, 0 means no link, −1 means they move opposite. A correlation describes one window, not a property of the assets.")}</div></section>`;
+      ${note("+1 means two things move together, 0 means no link, −1 means opposite. Dashed line = 0.0.")}</div></section>`;
 }
 function renderRotation(d) {
   const r = d.rotation; if (!r) return "";
   const cell = v => `<td class="c" ${heat(v)}>${v == null ? "n/a" : sg(v, 1) + "%"}</td>`;
   const vs = { matches: "ok", mixed: "watch", disagrees: "alert", quiet: "neutral" };
+  const byW1 = [...(r.sectors || [])].filter(s => s.w1 != null).sort((a, b) => b.w1 - a.w1);
+  const wLead = r.leaders_1w || byW1.slice(0, 2).map(x => x.name);
+  const wLag = r.laggards_1w || byW1.slice(-2).map(x => x.name);
+  const off = (r.ratios || []).find(x => x.id === "offense");
+  const nqMsg = r.nq_es && r.nq_es.w1 > 0.3 && off && off.m1 <= -3 && /risk appetite is on/i.test(r.nq_es.read || "")
+    ? "NQ bounced vs ES this week, yet 1M Offense vs Defense (" + sg(off.m1, 1) + "%) stays defensive — check if tech follow-through holds."
+    : (r.nq_es && r.nq_es.read) || "";
   const heatTbl = `<div class="card"><div class="cardhead"><h3>Sectors</h3><span class="muted small">Sorted by the last month against the S&amp;P 500</span></div>
     <div class="scroll"><table class="heat"><tr><th>Sector</th><th>1 week</th><th>1 month</th><th>3 months</th><th>1 month vs S&amp;P</th></tr>
     ${r.sectors.map(s => `<tr><td>${esc(s.name)}</td>${cell(s.w1)}${cell(s.m1)}${cell(s.m3)}${cell(s.m1_rel)}</tr>`).join("")}</table></div>
@@ -1094,24 +1131,31 @@ function renderRotation(d) {
   const guide = `<div class="card"><div class="cardhead"><h3>Does rotation match the macro story?</h3><span class="chip">${ICON[vs[r.verdict]]} ${r.verdict[0].toUpperCase() + r.verdict.slice(1)}</span></div>
     <p><b>${esc(r.read)}</b></p>
     ${r.checks.length ? `<div class="rows" style="margin-top:8px">${r.checks.map(c => `<div class="row">${ICON[c.match >= .6 ? "ok" : c.match <= .4 ? "alert" : "watch"]}<div><div>${esc(c.cond)}</div><div class="why">Should lead: ${esc(c.expect_out.join(", "))}. Should lag: ${esc(c.expect_under.join(", "))}.</div></div><div class="val">${c.hit} of ${c.total}<div class="state">as expected</div></div></div>`).join("")}</div>` : ""}
-    <p class="small" style="margin-top:10px"><b>This week:</b> ${esc(r.leaders.join(" and "))} led, ${esc(r.laggards.join(" and "))} lagged.</p>
-    ${r.nq_es ? `<p class="small" style="margin-top:8px"><b>NQ against ES:</b> ${sg(r.nq_es.w1, 2)}% this week, ${sg(r.nq_es.m1, 2)}% this month. ${esc(r.nq_es.read)}</p>` : ""}</div>`;
+    ${wLead.length ? `<p class="small" style="margin-top:10px"><b>This week (1W):</b> ${esc(wLead.join(" and "))} led, ${esc(wLag.join(" and "))} lagged.</p>` : ""}
+    <p class="small" style="margin-top:6px"><b>Past month (1M vs S&amp;P):</b> ${esc(r.leaders.join(" and "))} led, ${esc(r.laggards.join(" and "))} lagged.</p>
+    ${r.nq_es ? `<p class="small" style="margin-top:8px"><b>NQ against ES:</b> ${sg(r.nq_es.w1, 2)}% this week, ${sg(r.nq_es.m1, 2)}% this month. ${esc(nqMsg)}</p>` : ""}</div>`;
   const fac = r.ratios.length ? `<div class="card"><div class="cardhead"><h3>Factors and risk appetite</h3><span class="muted small">Ratios, indexed to 100 three months ago</span></div>
     ${r.ratios.map(x => `<div class="spk-row"><div><div>${esc(x.label)}</div><div class="why muted small">${esc(x.read)}</div></div><div class="num" style="text-align:right"><span class="d ${cls(x.m1)}">${arrow(x.m1)}${nf(Math.abs(x.m1), 1)}%</span> <span class="muted small">1 month</span><br><span class="d ${cls(x.m3)}">${arrow(x.m3)}${nf(Math.abs(x.m3), 1)}%</span> <span class="muted small">3 months</span></div>${spark(x.spark, { w: 90, h: 30 })}</div>`).join("")}</div>` : "";
-  return `<section class="block">${secHead("Rotation", "The market votes with money. When rotation disagrees with the macro story, trust the rotation.")}<div class="grid g2">${heatTbl}<div class="grid">${guide}${fac}</div></div></section>`;
+  return `<section class="block" id="wk-rot">${secHead("Rotation", "The market votes with money. When rotation disagrees with the macro story, trust the rotation.")}<div class="grid g2">${heatTbl}<div class="grid">${guide}${fac}</div></div></section>`;
 }
 function renderPositioning(d) {
-  const p = d.positioning; if (!p) return `<section class="block">${secHead("Positioning", "Where the big futures traders are leaning.")}<div class="card"><p class="muted small">No Commitments of Traders data loaded. Check the data notes at the bottom of the page.</p></div></section>`;
+  const p = d.positioning; if (!p) return `<section class="block" id="wk-pos">${secHead("Positioning", "Where the big futures traders are leaning.")}<div class="card"><p class="muted small">No Commitments of Traders data loaded. Check the data notes at the bottom of the page.</p></div></section>`;
   const cards = Object.entries(p).map(([k, x]) => {
-    const i = x.lev_index;
-    return `<div class="card"><div class="cardhead"><h3>${esc(k)} <span class="muted small" style="font-weight:400">leveraged funds</span></h3>${x.flag ? `<span class="chip">${ICON.alert} ${esc(x.flag[0].toUpperCase() + x.flag.slice(1))}</span>` : `<span class="chip">Not extreme</span>`}</div>
-      <div class="price num" style="font-size:28px;font-weight:700">${nf(i, 0)}<span class="muted small" style="font-weight:400"> of 100</span></div>
+    const i = x.lev_index, negHigh = x.flag === "crowded long" && x.lev_net < 0;
+    const amFlag = x.am_flag || (x.am_index >= 80 ? "crowded long" : x.am_index <= 20 ? "crowded short" : null);
+    const chipTxt = negHigh ? "3Y high (least short)" : x.flag ? (x.flag[0].toUpperCase() + x.flag.slice(1)) : "Not extreme";
+    const chipIc = (x.flag || amFlag) ? ICON.alert : "";
+    const readTxt = negHigh
+      ? `At 3-year high of positioning (${nf(i, 0)}/100, least short — net ${nf(x.lev_net, 0)}). Short-covering fuel is thin, so downside gaps can bite.`
+      : (amFlag && !x.flag ? `${x.read} Asset managers are ${amFlag} (${nf(x.am_index, 0)}/100).` : x.read);
+    return `<div class="card"><div class="cardhead"><h3>${esc(k)} <span class="muted small" style="font-weight:400">leveraged funds</span></h3><span class="chip">${chipIc}${chipIc ? " " : ""}${esc(chipTxt)}</span></div>
+      <div class="price num" style="font-size:28px;font-weight:700">${nf(i, 0)}<span class="muted small" style="font-weight:400"> of 100 (3Y range)</span></div>
       <div class="meter" role="img" aria-label="Positioning index ${nf(i, 0)} out of 100"><div class="zone" style="left:0;width:20%"></div><div class="zone" style="left:80%;width:20%"></div><div class="mk" style="left:${i}%"></div><div class="lb" style="left:20%">20</div><div class="lb" style="left:80%">80</div></div>
-      <p class="small"><b>${esc(x.read)}</b></p>
-      <dl class="kv" style="margin-top:10px"><dt>Net position</dt><dd>${nf(x.lev_net, 0)} contracts</dd>${x.lev_chg_1w != null ? `<dt>Change this week</dt><dd>${sg(x.lev_chg_1w, 0)}</dd>` : ""}${x.am_index != null ? `<dt>Asset managers index</dt><dd>${nf(x.am_index, 0)} of 100</dd>` : ""}<dt>Report date</dt><dd>${esc(x.as_of)}</dd></dl>
-      <div style="margin-top:8px">${spark(x.spark, { w: 260, h: 44 })}</div></div>`;
+      <p class="small"><b>${esc(readTxt)}</b></p>
+      <dl class="kv" style="margin-top:10px"><dt>Leveraged net</dt><dd>${nf(x.lev_net, 0)} contracts</dd>${x.lev_chg_1w != null ? `<dt>Change this week</dt><dd>${sg(x.lev_chg_1w, 0)}</dd>` : ""}${x.am_index != null ? `<dt>Asset managers</dt><dd>${nf(x.am_index, 0)}/100${x.am_net != null ? ` (${sg(x.am_net, 0)} net)` : ""}${amFlag ? ` · <b>${esc(amFlag)}</b>` : ""}</dd>` : ""}<dt>Report date</dt><dd>${esc(x.as_of)}</dd></dl>
+      <div style="margin-top:8px"><div class="muted small" style="margin-bottom:3px">Last 52 weeks (net contracts)</div>${spark(x.spark, { w: 260, h: 44, zero: true })}</div></div>`;
   }).join("");
-  return `<section class="block">${secHead("Positioning", "A position index above 80 or below 20 means one side is crowded. Crowded trades unwind fast. Data is weekly, from the CFTC, and lags by a few days.")}<div class="grid g2">${cards}</div></section>`;
+  return `<section class="block" id="wk-pos">${secHead("Positioning", "A position index above 80 or below 20 means one side is crowded relative to its 3-year range. CFTC data is weekly.")}<div class="grid g2">${cards}</div></section>`;
 }
 
 const CYC = ["HIKING", "PEAK", "CUTTING", "HOLD", "ZERO"];
@@ -1740,9 +1784,54 @@ function viewFedBS(d) {
   </section>`;
 }
 
+function weeklyScorecard(d) {
+  const items = [];
+  if (d.labor) {
+    const l = d.labor, ic = l.state === "cracking" ? "alert" : l.state === "softening" ? "watch" : "ok";
+    items.push(["wk-labor", "Labor", ic, l.state, (l.tiles && l.tiles[0] ? `${l.tiles[0].label} ${l.tiles[0].value}` : l.read)]);
+  }
+  if (d.inflation) {
+    const f = d.inflation, cpi = (f.tiles || []).find(t => t.id === "cpi");
+    items.push(["wk-inf", "Inflation", f.state === "hot" ? "watch" : "ok", f.state || "steady", cpi ? `CPI ${cpi.value} · ${cpi.sub}` : (f.read || "")]);
+  }
+  if (d.liquidity) {
+    const q = d.liquidity, fund = q.funding || (d.rates && d.rates.fed), fs = Boolean(fund && fund.stress);
+    items.push(["wk-liq", "Liquidity", fs ? "alert" : q.direction === "improving" ? "ok" : q.direction === "tightening" ? "watch" : "neutral",
+      fs ? `${q.direction} · SOFR!` : q.direction, `$${nf(q.net_tn, 2)}T (${sg(q.chg4_bn, 0)} bn 4w)`]);
+  }
+  if (d.correlations) {
+    const c = d.correlations, sh = (c.rows || []).filter(r => r.status !== "normal").length;
+    items.push(["wk-corr", "Correlations", c.breaks ? "alert" : sh ? "watch" : "ok",
+      c.breaks ? `${c.breaks} break` : sh ? `${sh} shifting` : "normal", `${c.window}D vs ${c.baseline}D`]);
+  }
+  if (d.rotation) {
+    const r = d.rotation, byW = [...(r.sectors || [])].filter(s => s.w1 != null).sort((a, b) => b.w1 - a.w1);
+    const wTop = (r.leaders_1w && r.leaders_1w[0]) || (byW[0] && byW[0].name) || "";
+    items.push(["wk-rot", "Rotation", r.verdict === "disagrees" ? "alert" : r.verdict === "mixed" ? "watch" : "ok",
+      r.verdict, `${wTop ? `1W top: ${wTop}` : ""}${r.nq_es ? ` · NQ/ES ${sg(r.nq_es.w1, 1)}%` : ""}`]);
+  }
+  if (d.positioning) {
+    const p = d.positioning, es = p.ES, nq = p.NQ;
+    const anyCr = (es && (es.flag || es.lev_index >= 80 || es.lev_index <= 20)) || (nq && (nq.flag || nq.am_index >= 80));
+    items.push(["wk-pos", "Positioning", anyCr ? "watch" : "ok", anyCr ? "crowded" : "balanced",
+      [nq ? `NQ ${nf(nq.lev_index, 0)}/100` : "", es ? `ES ${nf(es.lev_index, 0)}/100` : ""].filter(Boolean).join(" · ")]);
+  }
+  if (!items.length) return "";
+  POST.push(() => {
+    document.querySelectorAll("[data-wkjump]").forEach(el => {
+      el.addEventListener("click", () => { const t = document.getElementById(el.dataset.wkjump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    });
+  });
+  return `<div class="tiles" style="margin:12px 0 6px">${items.map(([id, lab, ic, chip, sub]) =>
+    `<button type="button" class="tile" data-wkjump="${id}" style="text-align:left;cursor:pointer;font:inherit;color:inherit">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="muted small">${esc(lab)}</span><span>${ICON[ic] || ""}</span></div>
+      <div style="font-weight:650;font-size:15px;margin:4px 0 2px;text-transform:capitalize">${esc(chip)}</div>
+      <div class="muted small">${esc(sub)}</div>
+    </button>`).join("")}</div>`;
+}
 function viewWeekly(d) {
-  return `<p class="sec-sub" style="margin-top:4px">Update these once a week, over the weekend. They move slowly, so checking them daily adds noise.</p>` +
-    renderLabor(d) + renderInflation(d) + renderLiquidity(d) + renderCorr(d) + renderRotation(d) + renderPositioning(d);
+  return `<p class="sec-sub" style="margin-top:4px">Update these once a week, over the weekend. Click any scorecard tile to jump straight to that section.</p>` +
+    weeklyScorecard(d) + renderLabor(d) + renderInflation(d) + renderLiquidity(d) + renderCorr(d) + renderRotation(d) + renderPositioning(d);
 }
 
 /* ---------- calendar view (Forex Factory layout + Surprise + Folder guides + Graph) ---------- */
