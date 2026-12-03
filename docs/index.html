@@ -2795,7 +2795,7 @@ function renderNewsBody(d, n) {
         return `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a> <span style="color:var(--ink2)">${esc(x.source)}</span>${a ? `<span class="hts">· ${esc(a.label)}</span>` : ""}</li>`;
       }).join("")}</ul>`;
     }).join("");
-    const open = !n.summary || Boolean(q);
+    const open = !n.summary || Boolean(n.summary_stale) || Boolean(q);
     if (rawHtml) html += `<details style="margin-top:22px"${open ? " open" : ""}><summary>All verified feed headlines${q ? " (filtered)" : ""}</summary>${rawHtml}</details>`;
   }
   return html;
@@ -2809,7 +2809,12 @@ function viewNews(d) {
   if (!n) return h + `<div class="banner"><b>No news file yet.</b> Run the "Update market news" or "Update macro data" workflow once in GitHub Actions, then press Refresh.</div></section>`;
   const builtAge = n.generated_at ? `Built ${esc(n.generated_at)}` : "";
   h += `<p class="sec-sub">${builtAge}${n.model ? ` with ${esc(n.model)}` : ""}.${n.mode === "demo" ? " <b>Sample briefing.</b>" : ""}</p>`;
-  if (n.mode === "headlines") h += `<div class="banner"><b>Headlines only.</b> No AI summary in this run. ${esc((n.errors || []).slice(0, 2).join(" "))}</div>`;
+  if (n.mode === "headlines") {
+    const errTxt = (n.errors || []).slice(0, 2).join(" ");
+    h += n.summary && n.summary_stale
+      ? `<div class="banner"><b>Fresh headlines loaded; AI brief carried over from ${esc(n.summary_at || "last run")}.</b> Gemini was temporarily busy. Click <b>Run fast news refresh</b> shortly for a fresh summary. ${esc(errTxt)}</div>`
+      : `<div class="banner"><b>Headlines only.</b> No AI summary in this run. ${esc(errTxt)}</div>`;
+  }
 
   const tape = nwTapeChips(d, n), cats = nwCatalysts(d, n);
   const s = n.summary, sb = (s && s.session_brief) || {};
