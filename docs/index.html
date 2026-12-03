@@ -251,15 +251,18 @@ table.cal-ff th.c, table.cal-ff td.c { text-align: center; }
 .bnote { font-size: 12px; color: var(--ink2); margin-top: 8px; }
 
 /* rate cycle */
-.cyc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; margin-bottom: 14px; }
-.cyc div { text-align: center; padding: 10px 4px; border-radius: 6px; background: var(--wash); font-size: 13px; font-weight: 600; color: var(--ink2); position: relative; }
+.cyc { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+.cyc div { text-align: center; padding: 10px 4px; border-radius: 6px; background: var(--wash); font-size: 12.5px; font-weight: 600; color: var(--ink2); position: relative; }
 .cyc div.on { background: var(--ink); color: var(--page); }
 .cyc div.nx { outline: 2px dashed var(--axis); outline-offset: -2px; color: var(--ink); }
-.cyc small { display: block; font-weight: 400; font-size: 11.5px; opacity: .85; }
+.cyc small { display: block; font-weight: 400; font-size: 11px; opacity: .85; }
+.cyc-gap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+.cyc-gap > div { background: var(--wash); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.cyc-gap b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .chip.up { border-color: var(--good); } .chip.dn { border-color: var(--crit); }
 .cyc2 h4 { margin: 10px 0 4px; font-size: 14px; }
-@media (max-width: 600px) { .cyc { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .cyc, .cyc-gap { grid-template-columns: repeat(2, 1fr); } }
 
 /* fomc */
 .tl { display: grid; gap: 8px; margin: 8px 0; }
@@ -598,12 +601,27 @@ function fbsDriver(q) {
   contribs.sort((a, b) => Math.abs(b.v) - Math.abs(a.v));
   return contribs;
 }
+function cycPriced(r) {
+  if (!r || !r.priced_cuts) return null;
+  let v = r.priced_cuts.value;
+  if (r.priced_cuts.proxy && v === 0 && r.fed && r.fed.effr != null) {
+    const y2 = (r.curve || []).find(x => x.m === "2Y");
+    if (y2 && y2.now > r.fed.effr + 0.05) v = (r.fed.effr - y2.now) / 0.25;
+  }
+  return v;
+}
+function cutsTxt(r) {
+  const v = cycPriced(r); if (v == null) return "n/a";
+  if (v <= -0.25) return `${f1(-v, 1)} hike${-v >= 1.5 ? "s" : ""} priced`;
+  if (v >= 0.25) return `${f1(v, 1)} cut${v >= 1.5 ? "s" : ""} priced`;
+  return "~0 cuts/hikes (flat)";
+}
 const SUMM = {
   "Rates and the Fed": d => { const r = d.rates, o = []; if (!r) return o;
     o.push(`Fed funds sit at ${f1(r.fed.lo, 2)} to ${f1(r.fed.hi, 2)}%. The Fed is in a ${String(r.cycle.phase).toLowerCase()} phase${r.cycle.last_change ? `, last move ${r.cycle.last_change.bp > 0 ? "+" : ""}${r.cycle.last_change.bp} bp on ${r.cycle.last_change.date}` : ""}.`);
     const sp = r.spreads && r.spreads.s2s10s; if (sp) o.push(`2s10s is ${f1(sp.bp, 0)} bp, ${sp.bp < 0 ? "inverted, which means the bond market expects trouble or cuts" : "positive, a normal curve"}. The curve move is "${r.move}".`);
     if (r.real) o.push(`Real 10Y yield is ${f1(r.real.real, 2)}%. Higher real yields press on NQ more than ES.`);
-    if (r.priced_cuts) o.push(`Roughly ${f1(r.priced_cuts.value, 1)} cuts are priced over the next year (a proxy, not futures data).`); return o; },
+    if (r.priced_cuts) o.push(`Next 12 months: roughly ${cutsTxt(r)} (${r.priced_cuts.proxy ? "2Y vs EFFR proxy" : "manual"}).`); return o; },
   "Credit": d => { const c = d.credit, o = []; if (!c) return o;
     o.push(`High-yield spread is ${c.bp} bp, band: ${c.band}. ${c.action}`);
     o.push(`It moved ${sgn(c.d5_bp)} bp in 5 days and ${sgn(c.mo_bp)} bp in a month, so credit is ${c.d5_bp > 15 ? "widening fast, which is a warning" : c.d5_bp < -15 ? "tightening fast, which is supportive" : "calm"}.`);
@@ -654,7 +672,9 @@ const SUMM = {
     if (near.length) o.push(`Close to firing: ${near.map(x => x.label).join("; ")}.`);
     if (d.four_market) o.push(`Other markets: ${d.four_market.text}`); return o; },
   "Your instruments": d => (d.instruments || []).map(i => `${i.id}: ${i.tilt_label} backdrop. ${sgn(i.d1_pct)}% today, ${sgn(i.d5_pct)}% over 5 days.${i.warn ? " " + i.warn : ""}`),
-  "Rate cycle": d => { const c = d.rates && d.rates.cycle; return c ? [`Phase: ${c.phase}. ${CYCN[c.phase === "HOLD" ? "PEAK" : c.phase]}.`] : []; },
+  "Rate cycle": d => { const r = d.rates, c = r && r.cycle; if (!c) return [];
+    const ph = CYC.includes(c.phase) ? c.phase : "PEAK";
+    return [`Phase: ${ph} (${CYCN[ph]}).`, `Bond market 12m pricing: ${cutsTxt(r)}${r.real ? `, real 10Y ${f1(r.real.real, 2)}%` : ""}.`]; },
   "FOMC": d => { const I = fomcInfo(d), F = window.__fomc, o = [];
     if (I.nx) o.push(`${I.days === 0 ? "FOMC decision is TODAY" : `Next FOMC decision: ${fmtDay(I.nx.date)} at ${I.nx.time} ET (${I.days} days away)`}${I.sep ? " — includes new Dot Plot (SEP)." : "."}`);
     const st = F && F.statements && F.statements[F.statements.length - 1];
@@ -814,10 +834,10 @@ function renderRates(d) {
   const cyc = c ? `<div class="card"><div class="cardhead"><h3>Rate cycle</h3></div><div class="phase">${esc(c.phase[0] + c.phase.slice(1).toLowerCase())}</div>
     <p class="small" style="margin:6px 0 12px">${esc(c.note)}</p>
     <dl class="kv">${c.last_change ? `<dt>Last change</dt><dd>${sg(c.last_change.bp, 0)} bp, ${c.months_since} months ago</dd>` : ""}
-      ${r.priced_cuts ? `<dt>Cuts priced, next 12 months</dt><dd>${nf(r.priced_cuts.value, 1)}${r.priced_cuts.proxy ? " (proxy)" : ""}</dd>` : ""}
+      ${r.priced_cuts ? `<dt>Policy moves priced, 12m</dt><dd>${esc(cutsTxt(r))}${r.priced_cuts.proxy ? " (proxy)" : ""}</dd>` : ""}
       ${r.real ? `<dt>10Y real yield</dt><dd>${nf(r.real.real)}% (${sg(r.real.real_mo_bp, 0)} bp in a month)</dd><dt>10Y breakeven inflation</dt><dd>${nf(r.real.be)}%</dd>` : ""}
       ${r.move ? `<dt>Curve, last month</dt><dd>${esc(r.move)}</dd>` : ""}</dl>
-    ${r.priced_cuts && r.priced_cuts.proxy ? `<p class="muted small" style="margin-top:8px">Cuts priced is a proxy: the gap between the policy rate and the 2Y yield, in 25 bp steps. No free source publishes fed funds futures.</p>` : ""}
+    ${r.priced_cuts && r.priced_cuts.proxy ? `<p class="muted small" style="margin-top:8px">Proxy = (effective Fed funds minus 2Y yield) in 25 bp steps. Positive = cuts priced; 2Y above EFFR = hikes priced.</p>` : ""}
   </div>` : "";
   let cor = "";
   if (fed) {
@@ -1047,81 +1067,129 @@ function renderPositioning(d) {
   return `<section class="block">${secHead("Positioning", "A position index above 80 or below 20 means one side is crowded. Crowded trades unwind fast. Data is weekly, from the CFTC, and lags by a few days.")}<div class="grid g2">${cards}</div></section>`;
 }
 
-const CYC = ["HIKING", "PEAK", "CUTTING", "ZERO"];
-const CYCN = { HIKING: "Fed raising rates to fight inflation", PEAK: "Fed holding rates high and waiting", CUTTING: "Fed lowering rates", ZERO: "Rates pinned near zero, usually after a crisis" };
+const CYC = ["HIKING", "PEAK", "CUTTING", "HOLD", "ZERO"];
+const CYCN = { HIKING: "Fed raising rates to fight inflation", PEAK: "Fed holding rates at restrictive peak and waiting", CUTTING: "Fed lowering rates", HOLD: "Fed paused after cuts to watch incoming data", ZERO: "Rates pinned near zero, usually after a crisis" };
 const PHI = {
-  HIKING: { hurt: [["Nasdaq and growth tech", "XLK"], ["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Small caps", "@size"], ["Long bonds"]],
-    win: [["Financials", "XLF"], ["Cash and T-bills"], ["Energy", "XLE"], ["The dollar"], ["Short-duration bonds"], ["Value over growth"]],
-    vol: "Rates move a lot and bond volatility is high. Rate data days become huge events. Implied volatility tends to stay high and moves are bigger.",
-    nq: "NQ is swimming against the current.", trade: "Expect bigger moves. Respect data days. Do not fight yields." },
-  PEAK: { hurt: null, win: null,
-    vol: "Often the calmest phase. The Fed is on hold and volatility can compress for a long time. Positive gamma and mean reversion can dominate for months.",
-    nq: "Neutral for NQ while the market waits for cuts.", trade: "Data days still matter because the market is working out when cuts start. Away from them, favour mean reversion and respect the walls." },
-  CUTTING: { hurt: [["Financials", "XLF"], ["Cash and T-bills"], ["Short-duration bonds"]],
-    win: [["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Nasdaq and growth tech", "XLK"], ["Long bonds"]],
-    vol: "Depends on the reason. Good cuts can be calm. Bad cuts bring volatility spikes, widening credit and trends.",
-    nq: "The current is behind NQ, if the cuts are good ones.", trade: "Check the reason first. Good cuts support dips being bought. Bad cuts mean rallies are not trustworthy until credit stabilises." },
-  ZERO: { hurt: null, win: null,
-    vol: "Rate volatility is low because rates are stuck, but the Fed usually got here after a crisis, so equity volatility can be very high early on.",
-    nq: "Depends on the crisis.", trade: "Read everything else through the crisis: credit, jobs and volatility come first." },
+  HIKING: { hurt: [["Nasdaq and growth tech", "XLK"], ["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Small caps", "@size"], ["Long bonds", "@longb"]],
+    win: [["Financials", "XLF"], ["Cash and T-bills"], ["Energy", "XLE"], ["The dollar", "@dxy"], ["Short-duration bonds", "@shortb"], ["Consumer staples", "XLP"]],
+    vol: "Rates move a lot and bond volatility is high. CPI/NFP days become huge events. Implied volatility tends to stay high and swings are wider.",
+    nq: "NQ is swimming against the current while yields climb.", trade: "Expect bigger swings. Respect data days and 2Y yields. Do not fight rising yields." },
+  PEAK: { hurt: [["Deep cyclicals / weak balance sheets", "@size"], ["Long bonds (until disinflation sticks)", "@longb"]],
+    win: [["Cash and T-bills"], ["Financials", "XLF"], ["Quality / mega-cap balance sheets", "XLK"], ["Short-duration bonds", "@shortb"]],
+    vol: "Often calmer away from CPI/NFP, as long as growth holds up. Positive gamma and mean reversion can last until cut/re-hike odds break.",
+    nq: "Neutral to choppy for NQ while the market argues whether the next move is a cut or another hike.", trade: "Data days decide cut/hike timing. Between prints, favour mean reversion and respect key levels." },
+  CUTTING: { hurt: [["Financials (net interest compression)", "XLF"], ["Cash and T-bills"], ["The dollar", "@dxy"]],
+    win: [["Utilities", "XLU"], ["REITs", "XLRE"], ["Homebuilders"], ["Nasdaq and growth tech", "XLK"], ["Long bonds", "@longb"]],
+    vol: "Depends on the reason. Good cuts calm volatility. Bad cuts bring VIX spikes, widening credit and sharp trends.",
+    nq: "Strong tailwind behind NQ — if cuts are normalizing rather than recession panic.", trade: "Check credit & jobs first. Good cuts support buying dips. Bad cuts mean fade-prone bounces until credit stabilizes." },
+  HOLD: { hurt: [["Rate-sensitive leverage if inflation flares", "@size"], ["Long bonds if growth re-accelerates", "@longb"]],
+    win: [["Financials", "XLF"], ["Cash and T-bills"], ["Industrials", "XLI"], ["The dollar (if yields firm)", "@dxy"]],
+    vol: "Market watches whether cuts resume or inflation forces a surprise re-tightening cycle.",
+    nq: "Choppy range unless Core PCE steadily cools back toward 2%.", trade: "Watch 2Y vs Fed funds: 2Y drifting above Fed funds warns a re-hike risk is building." },
+  ZERO: { hurt: [["Financials", "XLF"], ["Cash yields"]],
+    win: [["Nasdaq and growth tech", "XLK"], ["Long bonds", "@longb"], ["Utilities", "XLU"]],
+    vol: "Short-end rates are pinned near zero, but equity volatility starts elevated until the crisis clears.",
+    nq: "Depends on whether credit spreads are healing.", trade: "Read everything through credit spreads, jobs and liquidity." },
 };
 function cycChips(list, kind, d) {
   const sec = (d.rotation && d.rotation.sectors) || [], rat = (d.rotation && d.rotation.ratios) || [];
+  const curve = (d.rates && d.rates.curve) || [], y10 = curve.find(c => c.m === "10Y"), y2 = curve.find(c => c.m === "2Y");
+  const dxySp = (d.dollar && d.dollar.spark) || [];
+  const dxy1m = dxySp.length >= 22 ? (dxySp[dxySp.length - 1] / dxySp[dxySp.length - 22] - 1) * 100 : (d.dollar ? d.dollar.d5_pct : null);
   return list.map(([n, k]) => {
     let live = "", ok = null;
-    if (k && k[0] !== "@") { const x = sec.find(y => y.t === k); if (x && x.m1_rel != null) { live = ` ${sg(x.m1_rel, 1)}% vs market, 1 month`; ok = kind === "win" ? x.m1_rel > 0 : x.m1_rel < 0; } }
-    else if (k === "@size") { const x = rat.find(y => y.id === "size"); if (x && x.m1 != null) { live = ` ${sg(x.m1, 1)}% vs large caps, 1 month`; ok = kind === "win" ? x.m1 > 0 : x.m1 < 0; } }
-    return { html: `<span class="chip ${ok === null ? "" : ok ? "up" : "dn"}" title="${ok === null ? "No live check for this one" : ok ? "The tape agrees" : "The tape disagrees"}">${esc(n)}${live ? `<span class="muted small">${esc(live)}</span>` : ""}</span>`, ok };
+    if (k && k[0] !== "@") { const x = sec.find(y => y.t === k); if (x && x.m1_rel != null) { live = ` ${sg(x.m1_rel, 1)}% vs S&P, 1m`; ok = kind === "win" ? x.m1_rel > 0 : x.m1_rel < 0; } }
+    else if (k === "@size") { const x = rat.find(y => y.id === "size"); if (x && x.m1 != null) { live = ` ${sg(x.m1, 1)}% vs large, 1m`; ok = kind === "win" ? x.m1 > 0 : x.m1 < 0; } }
+    else if (k === "@dxy" && dxy1m != null) { live = ` DXY ${sg(dxy1m, 1)}%, 1m`; ok = kind === "win" ? dxy1m > 0 : dxy1m < 0; }
+    else if (k === "@longb" && y10 && y10.mo != null) { const bp = (y10.now - y10.mo) * 100; live = ` 10Y ${sg(bp, 0)} bp, 1m`; ok = kind === "win" ? bp < 0 : bp > 0; }
+    else if (k === "@shortb" && y2 && y2.mo != null) { const bp = (y2.now - y2.mo) * 100; live = ` 2Y ${sg(bp, 0)} bp, 1m`; ok = kind === "win" ? bp < 0 : bp > 0; }
+    return { html: `<span class="chip ${ok === null ? "" : ok ? "up" : "dn"}" title="${ok === null ? "Qualitative guide" : ok ? "Recent 1m tape agrees" : "Recent 1m tape disagrees"}">${esc(n)}${live ? `<span class="muted small">${esc(live)}</span>` : ""}</span>`, ok };
   });
 }
-function cycReason(d) {
-  const f = [], cr = d.credit || {}, lb = d.labor || {}, vl = d.vol || {}, sp = d.rates && d.rates.spreads && d.rates.spreads.s2s10s;
-  f.push([cr.band_idx >= 2 ? "alert" : "ok", `Credit: ${cr.bp} bp, ${cr.band}. ${cr.band_idx >= 2 ? "Stress is building." : "Not stressed."}`]);
+function cycReason(d, ph) {
+  const f = [], cr = d.credit || {}, lb = d.labor || {}, vl = d.vol || {}, sp = d.rates && d.rates.spreads && d.rates.spreads.s2s10s, fed = d.rates && d.rates.fed;
+  f.push([cr.band_idx >= 2 ? "alert" : "ok", `Credit: ${cr.bp} bp (${cr.band}). ${cr.band_idx >= 2 ? "Spreads widening — stress building." : "Tight/normal — no credit stress."}`]);
   f.push([lb.state === "healthy" ? "ok" : "alert", `Jobs: ${lb.state}. ${lb.read || ""}`]);
   f.push([vl.state === "backwardation" ? "alert" : "ok", `Volatility: VIX ${f1(vl.vix)}, curve in ${vl.state}.`]);
-  if (sp) f.push([sp.bp < 0 ? "watch" : "ok", `Curve: 2s10s at ${f1(sp.bp, 0)} bp, ${sp.bp < 0 ? "inverted" : "normal"}.`]);
-  const bad = f.filter(x => x[0] === "alert").length;
-  return { f, bad, verdict: bad >= 2 ? "Looks like BAD cuts: something is breaking." : bad === 1 ? "Mixed. One warning sign, so watch whether it spreads." : "Looks like GOOD cuts: normalising, no stress." };
+  if (sp) f.push([sp.bp < 0 ? "watch" : "ok", `Curve: 2s10s at ${f1(sp.bp, 0)} bp (${sp.bp < 0 ? "inverted" : "normal"}).`]);
+  if (fed && fed.stress) f.push(["watch", `Funding plumbing: SOFR (${f1(fed.sofr, 2)}%) slightly above target cap (${f1(fed.hi, 2)}%).`]);
+  const bad = f.filter(x => x[0] === "alert").length, warn = f.filter(x => x[0] === "watch").length;
+  const isTight = ph === "HIKING" || ph === "PEAK";
+  const title = isTight ? "Is tightening breaking anything yet?" : "Good cuts or bad cuts?";
+  const verdict = isTight
+    ? (bad >= 2 ? "Something is cracking — tightening pressure may soon force a Fed pivot." : bad === 1 || warn >= 1 ? "Early friction, no broad break yet — Fed can stay patient/tight." : "No break in credit or jobs — tightening continues without forcing cuts.")
+    : (bad >= 2 ? "Looks like BAD cuts: something is breaking." : bad === 1 ? "Mixed. One warning sign, so watch whether it spreads." : "Looks like GOOD cuts: normalising, no stress.");
+  return { f, bad, title, verdict };
 }
 function viewCycle(d) {
   const r = d.rates, c = r && r.cycle; if (!c) return secHead("Rate cycle", "No rate data loaded. Check the data notes.");
-  const ph = c.phase === "HOLD" ? "PEAK" : c.phase, i = CYC.indexOf(ph), nx = CYC[(i + 1) % 4], P = PHI[ph] || PHI.PEAK;
-  const cpiT = (d.inflation && d.inflation.tiles || []).find(t => t.id === "cpi"), cpi = cpiT ? cpiT.yoy : null;
-  const ev = [`Last Fed move: ${c.last_change ? `${c.last_change.bp > 0 ? "+" : ""}${c.last_change.bp} bp on ${c.last_change.date}` : "none in the data"}, ${f1(c.months_since, 1)} months ago.`,
-    `Fed funds range: ${f1(r.fed.lo, 2)} to ${f1(r.fed.hi, 2)}%.`,
-    r.priced_cuts ? `Priced for the next 12 months: about ${f1(r.priced_cuts.value, 1)} cuts (a proxy, not futures data).` : "Priced cuts: not available.",
-    r.real ? `Real 10-year yield: ${f1(r.real.real, 2)}%.` : "",
-    cpi != null ? `CPI: ${f1(cpi, 1)}% against the 2% target${cpiT.trend ? `, trend ${cpiT.trend}` : ""}.` : ""].filter(Boolean);
-  const dial = `<div class="cyc" role="img" aria-label="Rate cycle phase: ${ph}">${CYC.map(x => `<div class="${x === ph ? "on" : x === nx ? "nx" : ""}">${x}<small>${x === ph ? "we are here" : x === nx ? "next" : ""}</small></div>`).join("")}</div>`;
-  const nxt = {
-    HIKING: "PEAK arrives when the Fed stops hiking and holds. Watch for hikes pausing and CPI cooling.",
-    PEAK: "CUTTING starts when the Fed begins lowering rates. Watch the priced cuts, CPI falling toward 2%, and any jobs or credit weakness that would speed it up.",
-    CUTTING: "The cycle usually goes to ZERO only after a crisis. More likely is more cuts, then a pause. The key question is whether the cuts are good or bad, which the checks below answer.",
-    ZERO: "HIKING starts again once the Fed begins lifting rates off the floor. That is usually slow and well telegraphed.",
+  const ph = CYC.includes(c.phase) ? c.phase : "PEAK", P = PHI[ph] || PHI.PEAK;
+  const nxMap = { HIKING: "PEAK", PEAK: "CUTTING", CUTTING: "HOLD", HOLD: "CUTTING", ZERO: "HIKING" };
+  const pcVal = cycPriced(r), nx = (ph === "HOLD" || ph === "PEAK") && pcVal != null && pcVal <= -0.5 ? "HIKING" : nxMap[ph];
+  const infT = (d.inflation && d.inflation.tiles) || [];
+  const cpiT = infT.find(t => t.id === "cpi"), pceT = infT.find(t => t.id === "core_pce");
+  const cv = m => (r.curve || []).find(x => x.m === m) || {}, y2 = cv("2Y"), y10 = cv("10Y"), sp210 = r.spreads && r.spreads.s2s10s;
+  const fSep = window.__fomc && window.__fomc.sep && window.__fomc.sep[window.__fomc.sep.length - 1];
+  const fY0 = fSep && fSep.med ? Object.keys(fSep.med)[0] : null;
+  const ev = [`Last Fed move: ${c.last_change ? `${c.last_change.bp > 0 ? "+" : ""}${c.last_change.bp} bp on ${c.last_change.date}` : "none in the data"} (${f1(c.months_since, 1)} months ago).`,
+    `Fed funds range: ${f1(r.fed.lo, 2)} to ${f1(r.fed.hi, 2)}% (effective ${f1(r.fed.effr, 2)}%).`,
+    r.priced_cuts ? `Bond market (12m): ${cutsTxt(r)} (${r.priced_cuts.proxy ? "2Y vs EFFR proxy" : "manual"}).` : "Priced moves: not available.",
+    fSep && fY0 ? `Latest FOMC Dot Plot (${fSep.date}): End ${fY0} median at ${f1(fSep.med[fY0], 1)}%${fSep.lr != null ? `, longer run ${f1(fSep.lr, 1)}%` : ""}.` : "",
+    r.real ? `Real 10-year yield: ${f1(r.real.real, 2)}% (${sg(r.real.real_mo_bp, 0)} bp over 1 month).` : "",
+    pceT ? `Core PCE (Fed target 2%): ${f1(pceT.yoy, 1)}% YoY (${pceT.sub}, ${pceT.trend}).` : "",
+    cpiT ? `Headline CPI: ${f1(cpiT.yoy, 1)}% YoY (${cpiT.sub}, ${cpiT.trend}).` : ""].filter(Boolean);
+  const dial = `<div class="cyc" role="img" aria-label="Rate cycle phase: ${ph}">${CYC.map(x => `<div class="${x === ph ? "on" : x === nx ? "nx" : ""}">${x}<small>${x === ph ? "we are here" : x === nx ? "likely next" : ""}</small></div>`).join("")}</div>`;
+  const gapBp = y2.now != null && r.fed && r.fed.effr != null ? Math.round((y2.now - r.fed.effr) * 100) : null;
+  const gapRead = gapBp == null ? "" : gapBp >= 20 ? `2Y is +${gapBp} bp ABOVE effective Fed funds — bond market is pricing more hikes ahead (hawkish pressure).`
+    : gapBp <= -20 ? `2Y is ${gapBp} bp BELOW effective Fed funds — bond market is pricing rate cuts ahead.`
+    : `2Y sits close to Fed funds (${sg(gapBp, 0)} bp) — market expects rates to stay near current levels.`;
+  const gapCard = `<div class="cyc-gap">
+    <div><span class="small muted">Fed funds (EFFR)</span><b>${f1(r.fed.effr, 2)}%</b></div>
+    <div><span class="small muted">2Y Treasury (leads Fed)</span><b>${y2.now != null ? f1(y2.now, 2) + "%" : "n/a"}</b></div>
+    <div><span class="small muted">10Y Treasury (long yields)</span><b>${y10.now != null ? f1(y10.now, 2) + "%" : "n/a"}</b></div>
+    <div><span class="small muted">2s10s slope</span><b>${sp210 ? sg(sp210.bp, 0) + " bp" : "n/a"}</b></div>
+  </div>${gapRead ? `<p class="small" style="margin:0 0 10px"><b>Policy vs Bond Market:</b> ${esc(gapRead)}</p>` : ""}`;
+  const paths = {
+    HIKING: [`<b>Pause (→ PEAK):</b> Core PCE cools consistently and hikes stop.`, `<b>Tightening risk:</b> Hot inflation keeps 2Y rising and triggers another hike.`],
+    PEAK: [`<b>Cut path (→ CUTTING):</b> Core PCE falls toward 2% or jobs/credit crack.`, `<b>Re-hike path (→ HIKING):</b> Inflation re-accelerates and forces the Fed to tighten again.`],
+    CUTTING: [`<b>Pause (→ HOLD):</b> Cuts stabilize growth without recession.`, `<b>Emergency cuts (→ ZERO):</b> Only if credit spreads blow out or recession hits hard.`],
+    HOLD: [`<b>Resume cuts (→ CUTTING):</b> Inflation cools again or labor weakens.`, `<b>Re-hike risk (→ HIKING):</b> Inflation flares back up (as seen in 2026) and 2Y climbs above Fed funds.`],
+    ZERO: [`<b>Liftoff (→ HIKING):</b> Recovery strengthens and inflation returns above target.`],
   }[ph];
-  const rs = cycReason(d);
+  const rs = cycReason(d, ph);
   const win = P.win ? cycChips(P.win, "win", d) : null, hurt = P.hurt ? cycChips(P.hurt, "hurt", d) : null;
   const all = [].concat(win || [], hurt || []).filter(x => x.ok !== null), agree = all.filter(x => x.ok).length;
   const nP = PHI[nx], nWin = nP.win ? nP.win.map(x => x[0]).join(", ") : null, nHurt = nP.hurt ? nP.hurt.map(x => x[0]).join(", ") : null;
-  return `<section class="block cyc2">${secHead("Rate cycle", "Where the Fed is in its cycle, what is coming next, and who benefits. It sets the season. Everything faster gets read inside it.")}
-    <div class="card">${dial}
-      <p><b>${ph === c.phase ? ph : "HOLD (counted as PEAK)"}.</b> ${esc(CYCN[ph])}. ${esc(c.note || "")}</p>
+  const showGuide = !!window.__cycGuide;
+  const guideHtml = showGuide ? `<div class="cal-drawer guide" style="margin-bottom:14px">
+    <h4><span class="dtitle">${CAL_IC.folder}<span>Beginner guide: Why the Rate Cycle &amp; 2-Year yield matter</span></span><button type="button" class="ibtn" id="cyc-gx">Close</button></h4>
+    <div class="cal-ggrid"><b>What it is</b><span>The slow 5-stage interest rate cycle set by the Federal Reserve (Hiking → Peak → Cutting → Hold → Zero). It sets the "season" for all risk assets.</span></div>
+    <div class="cal-ggrid"><b>Why 2Y leads</b><span>The 2-year Treasury yield anticipates where Fed funds will sit over the next 1–2 years. When 2Y trades above Fed funds, traders expect hikes; when below, cuts.</span></div>
+    <div class="cal-ggrid"><b>Good vs bad cuts</b><span>Not all rate cuts are bullish. Cuts because inflation cooled (good cuts) fuel NQ rallies. Emergency cuts because jobs/credit broke (bad cuts) hurt stocks first.</span></div>
+  </div>` : "";
+  POST.push(() => {
+    const b = $("#cyc-gbtn"); if (b) b.addEventListener("click", () => { window.__cycGuide = !showGuide; const y = window.scrollY; render(d); window.scrollTo(0, y); });
+    const x = $("#cyc-gx"); if (x) x.addEventListener("click", () => { window.__cycGuide = false; const y = window.scrollY; render(d); window.scrollTo(0, y); });
+  });
+  return `<section class="block cyc2"><div class="sec-head"><h2>Rate cycle</h2><button type="button" class="ibtn${showGuide ? " on" : ""}" id="cyc-gbtn">${CAL_IC.folder} What is the Rate Cycle?</button></div>
+    <p class="sec-sub">Where the Fed sits in its cycle, what the 2Y bond market prices next, and which assets win or hurt.</p>${sumBlock("Rate cycle")}${howBlock("Rate cycle")}${guideHtml}
+    <div class="card">${dial}${gapCard}
+      <p><b>${ph}.</b> ${esc(CYCN[ph])}. ${esc(c.note || "")}</p>
       <h4>What points to this phase</h4><ul class="small">${ev.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="grid g2" style="margin-top:14px">
-      <div class="card"><h4 style="margin-top:0">What is coming</h4>
-        <p class="small">Next phase in the cycle: <b>${nx}</b>. ${esc(nxt)}</p>
-        ${nWin || nHurt ? `<p class="small"><b>When ${nx} arrives:</b>${nWin ? ` benefits ${esc(nWin)}.` : ""}${nHurt ? ` Hurts ${esc(nHurt)}.` : ""}</p>` : `<p class="small muted">The lesson lists no sector winners or losers for ${nx}.</p>`}</div>
-      <div class="card"><h4 style="margin-top:0">Volatility in this phase</h4><p class="small">${esc(P.vol)}</p><p class="small"><b>For NQ:</b> ${esc(P.nq)}</p><p class="small"><b>How to trade it:</b> ${esc(P.trade)}</p></div></div>
+      <div class="card"><h4 style="margin-top:0">What could happen next</h4>
+        <ul class="small" style="padding-left:18px;margin:4px 0 8px">${paths.map(x => `<li style="margin:4px 0">${x}</li>`).join("")}</ul>
+        ${nWin || nHurt ? `<p class="small"><b>If ${nx} arrives:</b>${nWin ? ` favours ${esc(nWin)}.` : ""}${nHurt ? ` Hurts ${esc(nHurt)}.` : ""}</p>` : ""}</div>
+      <div class="card"><h4 style="margin-top:0">Volatility &amp; NQ in ${ph}</h4><p class="small">${esc(P.vol)}</p><p class="small"><b>For NQ:</b> ${esc(P.nq)}</p><p class="small"><b>How to trade it:</b> ${esc(P.trade)}</p></div></div>
     <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Who benefits and who is hurt in ${ph}</h4>
-      ${win || hurt ? `${win ? `<p class="small" style="margin-bottom:2px"><b>Tends to benefit</b></p><div class="chips">${win.map(x => x.html).join("")}</div>` : ""}
+      ${win ? `<p class="small" style="margin-bottom:2px"><b>Tends to benefit</b></p><div class="chips">${win.map(x => x.html).join("")}</div>` : ""}
       ${hurt ? `<p class="small" style="margin-bottom:2px"><b>Tends to be hurt</b></p><div class="chips">${hurt.map(x => x.html).join("")}</div>` : ""}
-      <p class="muted small">Green outline: the last month agrees with the cycle. Red outline: it disagrees. No outline: no live check for that one.${all.length ? ` Right now the tape agrees on ${agree} of ${all.length}.` : ""}</p>`
-        : `<p class="small muted">The lesson lists sector winners and losers only for hiking and cutting. For ${ph} it describes the volatility instead (above).</p>`}</div>
-    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">Good cuts or bad cuts?</h4>
-      <p class="small">The same phase can come with a rally or a bear market. Check the reason against credit, jobs, volatility and the curve.</p>
+      <p class="muted small">Green outline: last 1 month agrees with the cycle. Red outline: disagrees.${all.length ? ` Right now the tape agrees on <b>${agree} of ${all.length}</b> checked signals.` : ""}</p></div>
+    <div class="card" style="margin-top:14px"><h4 style="margin-top:0">${esc(rs.title)}</h4>
+      <p class="small">${ph === "HIKING" || ph === "PEAK" ? "Tightening continues smoothly until credit spreads widen, claims spike, or funding breaks." : "Cuts can come with a rally or a selloff depending on whether credit and jobs are cracking."}</p>
       <div class="rows">${rs.f.map(x => `<div class="row">${ICON[x[0]]}<div class="small">${esc(x[1])}</div><span></span></div>`).join("")}</div>
       <p style="margin-top:8px"><b>${esc(rs.verdict)}</b></p></div>
-    <p class="muted small" style="margin-top:10px">Do not trade the rate cycle itself. It moves over months. Use it as the first line of the macro read.</p></section>`;
+    <p class="muted small" style="margin-top:10px">Do not trade the rate cycle itself — it moves over months. Use it to judge how strongly inflation and jobs prints will move 2Y yields and NQ.</p></section>`;
 }
 
 const FOKEY = "mc-fomc-v1";
@@ -1363,7 +1431,8 @@ function dotChart(F, d) {
   const y0 = yrs[0];
   if (mid != null && L.med[y0] != null) {
     const dc = (mid - L.med[y0]) / .25;
-    if (pc != null) rd.push(`Market vs Fed: Fed funds sit at ${mid.toFixed(2)}% (~${f1(pc, 1)} cuts priced proxy). ${dc < pc - .3 ? "Dots sit MORE HAWKISH than market pricing." : dc > pc + .3 ? "Dots lean MORE DOVISH than market pricing." : "Dots and market pricing are closely aligned."}`);
+    const pcLive = cycPriced(d.rates);
+    if (pcLive != null) rd.push(`Market vs Fed: Fed funds sit at ${mid.toFixed(2)}% (~${cutsTxt(d.rates)} proxy). ${dc < pcLive - .3 ? "Dots sit MORE HAWKISH than market pricing." : dc > pcLive + .3 ? "Dots lean MORE DOVISH than market pricing." : "Dots and market pricing are closely aligned."}`);
   }
   const dotCalc = `<div class="now" style="margin-top:10px"><b class="t">Pre-meeting Dot Surprise check</b>
     <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0">
