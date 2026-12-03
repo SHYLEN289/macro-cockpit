@@ -24,7 +24,13 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "news.json"
 DATA_JSON = ROOT / "docs" / "data.json"
 UA = {"User-Agent": "Mozilla/5.0 (macro-cockpit news bot)"}
-MODELS = ["gemini-3.6-flash", "gemini-3.8-flash", "gemini-flash-latest", "gemini-flash-lite-latest"]
+MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-latest",
+    "gemini-flash-lite-latest",
+]
 PER_SECTION = 14
 
 
@@ -407,9 +413,15 @@ def call_gemini(prompt, key, errors):
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.25},
     }).encode()
-    for model in MODELS:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        for attempt in range(3):
+    retryable = list(MODELS)
+    for rnd in (1, 2):
+        if rnd == 2:
+            if not retryable:
+                break
+            time.sleep(15)
+        next_round = []
+        for model in retryable:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
             req = urllib.request.Request(url, data=body, headers={
                 "Content-Type": "application/json", "x-goog-api-key": key})
             try:
@@ -419,14 +431,19 @@ def call_gemini(prompt, key, errors):
                 text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
                 return json.loads(text), model
             except urllib.error.HTTPError as e:
-                errors.append(f"Gemini {model} try {attempt + 1}: HTTP {e.code} {e.read()[:90].decode('utf-8', 'ignore')}")
-                if e.code in (429, 500, 502, 503, 504) and attempt < 2:
-                    time.sleep(20 * (attempt + 1))
-                    continue
-                break
+                raw_err = e.read().decode("utf-8", "ignore")
+                msg = ""
+                try:
+                    msg = json.loads(raw_err).get("error", {}).get("message", "")
+                except Exception:
+                    msg = re.sub(r"\s+", " ", raw_err).strip()
+                errors.append(f"Gemini {model} (pass {rnd}): HTTP {e.code} {msg[:70]}".strip())
+                if e.code in (429, 500, 502, 503, 504):
+                    next_round.append(model)
+                    time.sleep(2)
             except Exception as e:
-                errors.append(f"Gemini {model}: {type(e).__name__} {str(e)[:100]}")
-                break
+                errors.append(f"Gemini {model} (pass {rnd}): {type(e).__name__} {str(e)[:80]}")
+        retryable = next_round
     return None, None
 
 
@@ -628,6 +645,12 @@ def main():
         return
     errors = []
     ctx = load_cockpit_context()
+    old_doc = None
+    if out_path.exists():
+        try:
+            old_doc = json.loads(out_path.read_text(encoding="utf-8"))
+        except Exception:
+            old_doc = None
     prev_brief = load_previous_brief(out_path)
     out = {
         "mode": "headlines",
@@ -636,6 +659,8 @@ def main():
         "errors": errors,
         "cockpit": ctx,
         "summary": None,
+        "summary_stale": False,
+        "summary_at": None,
         "headlines": [],
     }
     try:
@@ -644,13 +669,9 @@ def main():
         total = sum(len(v) for v in secs.values())
         if total == 0:
             errors.append("No headlines were collected, so the previous news was kept.")
-            if out_path.exists():
-                try:
-                    old = json.loads(out_path.read_text(encoding="utf-8"))
-                    old["errors"] = errors
-                    out = old
-                except Exception:
-                    pass
+            if old_doc:
+                old_doc["errors"] = errors
+                out = old_doc
         else:
             key = os.environ.get("GEMINI_API_KEY", "").strip()
             if not key:
@@ -661,9 +682,17 @@ def main():
                 if raw:
                     summ = shape_summary(raw, idx)
                     if summ["sections"]:
-                        out["summary"], out["model"], out["mode"] = summ, model, "summary"
+                        out["summary"] = summ
+                        out["model"] = model
+                        out["mode"] = "summary"
+                        out["summary_at"] = out["generated_at"]
                     else:
                         errors.append("Gemini replied but the summary had no usable sections.")
+            if out["summary"] is None and old_doc and old_doc.get("summary"):
+                out["summary"] = old_doc["summary"]
+                out["model"] = old_doc.get("model")
+                out["summary_stale"] = True
+                out["summary_at"] = old_doc.get("summary_at") or old_doc.get("generated_at")
     except Exception as e:
         errors.append(f"News step failed: {type(e).__name__} {str(e)[:100]}")
     out_path.parent.mkdir(parents=True, exist_ok=True)
