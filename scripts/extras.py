@@ -68,7 +68,8 @@ def build_labor(raw):
     if un:
         lo12 = min(v for _, v in un[-12:])
         up = val(un) - lo12
-        tiles.append({"label": "Unemployment", "value": f"{val(un):.1f}%", "sub": f"{up:+.1f} pt above its 12-month low",
+        sub = "At its 12-month low" if abs(up) < 0.05 else f"{up:+.1f} pt above its 12-month low"
+        tiles.append({"label": "Unemployment", "value": f"{val(un):.1f}%", "sub": sub,
                       "state": "alert" if up >= 0.5 else "watch" if up >= 0.3 else "ok"})
         if up >= 0.3:
             flags.append("Unemployment is climbing")
@@ -99,27 +100,34 @@ def build_labor(raw):
     read = {"healthy": "Labor market is holding. Bad news is not coming from jobs.",
             "softening": "Labor is softening. If the story turns to growth fear, this data gets promoted to Tier 1.",
             "cracking": "Labor is cracking. Expect weak data to matter more than strong data."}[state]
-    return {"state": state, "read": read, "flags": flags, "tiles": tiles,
+    dates = [s[-1][0] for s in (un, cl, pr) if s]
+    return {"state": state, "read": read, "flags": flags, "tiles": tiles, "as_of": max(dates) if dates else None,
             "unrate": pack(un, 48) if un else None, "claims": pack(cl, 104) if cl else None,
             "payrolls": pack(pay, 24) if pay else None}
 
 
 def build_inflation(raw):
-    out = {"tiles": [], "series": {}}
+    out = {"tiles": [], "series": {}, "as_of": None}
     names = [("cpi", "CPI"), ("core_cpi", "Core CPI"), ("core_pce", "Core PCE"), ("pce", "PCE")]
+    dates = []
     for k, lab in names:
         s = raw.get(k)
         if not s or len(s) < 14:
             continue
+        dates.append(s[-1][0])
         ys = yoy_series(s)
         now = ys[-1][1]
         prev = ys[-4][1] if len(ys) > 4 else now
         ann3 = ((s[-1][1] / s[-4][1]) ** 4 - 1) * 100
+        yoy_tr = "rising" if now - prev >= 0.2 else "falling" if now - prev <= -0.2 else "flat"
+        trend = "heating" if (ann3 - now >= 0.3 and yoy_tr == "flat") else yoy_tr
         out["tiles"].append({"id": k, "label": lab + " YoY", "value": f"{now:.1f}%",
-                             "sub": f"3-month pace {ann3:.1f}%", "trend": "rising" if now - prev >= 0.2 else "falling" if now - prev <= -0.2 else "flat",
+                             "sub": f"3-month pace {ann3:.1f}%", "trend": trend,
                              "pace": r(ann3, 1), "yoy": r(now, 2)})
         if k in ("cpi", "core_cpi", "core_pce"):
             out["series"][k] = pack(ys, 36)
+    if dates:
+        out["as_of"] = max(dates)
     core = next((t for t in out["tiles"] if t["id"] == "core_cpi"), None) or next((t for t in out["tiles"] if t["id"] == "core_pce"), None)
     if not core:
         return out if out["tiles"] else None
@@ -274,8 +282,21 @@ def build_correlations(raw, cfg):
         flip = cur * base < 0 and abs(cur) >= 0.25 and abs(base) >= 0.25
         status = "break" if abs(delta) >= bd or flip else "watch" if abs(delta) >= bd * 0.6 else "normal"
         note = ""
-        if p["id"] == "spx_tlt" and cur > 0.2:
-            note = "Positive: stocks and bonds fall together. Inflation and rates are the main fear."
+        if p["id"] == "spx_tlt":
+            if cur > 0.2:
+                note = "Positive: stocks and bonds fall together — inflation and rate fears dominate."
+            elif status != "normal":
+                note = "Near zero/negative: bonds are returning toward acting as a ballast vs equities."
+        elif p["id"] == "nq_y10" and status != "normal":
+            note = ("Shifted positive: growth/earnings are absorbing higher yields short-term."
+                    if cur > 0.15 else
+                    "Shifted negative: rising 10Y yields directly pressure long-duration tech.")
+        elif p["id"] == "spx_dxy" and status != "normal":
+            note = ("Decoupled near zero: dollar swings aren't driving S&P direction right now."
+                    if abs(cur) < 0.15 else
+                    "Positive flip: stocks rising alongside dollar strength (US exceptionalism flow).")
+        elif status != "normal":
+            note = f"Changed by {delta:+.2f} against its {B}-day baseline — watch for a regime shift."
         rows.append({"id": p["id"], "label": p["label"], "now": r(cur, 2), "base": r(base, 2), "delta": r(delta, 2),
                      "status": status, "note": note, "spark": roll})
     if not rows:
@@ -294,10 +315,12 @@ def build_correlations(raw, cfg):
 # For each macro condition: sectors that should outperform / underperform (lesson 22 rotation guide)
 GUIDE = {
     "rates_up": {"label": "Rates rising", "out": ["XLF", "XLE", "XLI"], "under": ["XLU", "XLRE", "XLK"]},
+    "rates_hi": {"label": "Rates restrictive (10Y >= 4.5%)", "out": ["XLF", "XLE", "XLI"], "under": ["XLK", "XLRE", "XLU"]},
     "rates_dn": {"label": "Rates falling", "out": ["XLU", "XLRE"], "under": ["XLF", "XLE"]},
     "credit_wide": {"label": "Credit widening", "out": ["XLP", "XLU", "XLV"], "under": ["XLY"]},
     "credit_tight": {"label": "Credit tightening", "out": ["XLY"], "under": ["XLU", "XLP"]},
     "oil_up": {"label": "Oil spiking", "out": ["XLE"], "under": ["XLY"]},
+    "oil_dn": {"label": "Oil dropping", "out": ["XLY", "XLK"], "under": ["XLE"]},
 }
 
 
@@ -330,8 +353,11 @@ def build_rotation(raw, cfg):
         return pct(val(s), val(s, 21)) if pc else val(s) - val(s, 21)
 
     y, hy, wti = d21("dgs10"), d21("hy"), d21("wti", True)
+    y_now = val(raw.get("dgs10"))
     if y is not None and y >= 0.15:
         conds.append("rates_up")
+    elif y_now is not None and y_now >= 4.5 and (y is None or y > -0.15):
+        conds.append("rates_hi")
     if y is not None and y <= -0.15:
         conds.append("rates_dn")
     if hy is not None and hy >= 0.25:
@@ -340,6 +366,8 @@ def build_rotation(raw, cfg):
         conds.append("credit_tight")
     if wti is not None and wti >= 10:
         conds.append("oil_up")
+    if wti is not None and wti <= -10:
+        conds.append("oil_dn")
     checks = []
     for c in conds:
         g = GUIDE[c]
@@ -373,13 +401,20 @@ def build_rotation(raw, cfg):
                        "m3": r(pct(rs[-1], rs[-64]), 2), "spark": [round(x / rs[-64] * 100, 2) for x in rs[-64:]]})
     nq, es = raw.get("inst_NQ"), raw.get("inst_ES")
     nqes = None
+    offense = next((x for x in ratios if x["id"] == "offense"), None)
     if nq and es and len(nq) > 22 and len(es) > 22:
         nqes = {"w1": r(pct(val(nq), val(nq, 5)) - pct(val(es), val(es, 5)), 2),
                 "m1": r(pct(val(nq), val(nq, 21)) - pct(val(es), val(es, 21)), 2)}
-        nqes["read"] = ("NQ is leading ES: growth and duration are favoured, risk appetite is on." if nqes["w1"] > 0.3 else
-                        "ES is leading NQ: investors are leaning defensive or rates are weighing on growth." if nqes["w1"] < -0.3 else
-                        "NQ and ES are moving together. No rotation signal.")
-    return {"sectors": rows, "leaders": [x["name"] for x in rows[:2]], "laggards": [x["name"] for x in rows[-2:]],
+        if nqes["w1"] > 0.3 and offense and offense["m1"] is not None and offense["m1"] <= -3:
+            nqes["read"] = "NQ bounced vs ES this week, yet 1-month Offense vs Defense remains deeply defensive — watch whether tech strength fades into resistance."
+        else:
+            nqes["read"] = ("NQ is leading ES: growth and duration are favoured, risk appetite is on." if nqes["w1"] > 0.3 else
+                            "ES is leading NQ: investors are leaning defensive or rates are weighing on growth." if nqes["w1"] < -0.3 else
+                            "NQ and ES are moving together. No rotation signal.")
+    by_w1 = sorted(rows, key=lambda x: x.get("w1_rel", x["w1"]) if x.get("w1") is not None else -999, reverse=True)
+    return {"sectors": rows,
+            "leaders": [x["name"] for x in rows[:2]], "laggards": [x["name"] for x in rows[-2:]],
+            "leaders_1w": [x["name"] for x in by_w1[:2]], "laggards_1w": [x["name"] for x in by_w1[-2:]],
             "checks": checks, "verdict": verdict, "read": read, "ratios": ratios, "nq_es": nqes}
 
 
@@ -442,13 +477,24 @@ def build_positioning(cot):
     for inst, c in cot.items():
         lev, am = c["lev"], c.get("am") or []
         idx = cot_index(lev)
+        l_net = lev[-1][1]
         flag = "crowded long" if idx >= 80 else "crowded short" if idx <= 20 else None
-        res[inst] = {"market": c["market"], "as_of": lev[-1][0], "lev_net": lev[-1][1], "lev_chg_1w": lev[-1][1] - lev[-2][1] if len(lev) > 1 else None,
-                     "lev_index": r(idx, 0), "am_net": am[-1][1] if am else None, "am_index": r(cot_index(am), 0) if am else None,
-                     "flag": flag, "weeks": len(lev), "spark": [v for _, v in lev[-52:]],
-                     "read": ("Leveraged funds are at an extreme long. One more buyer is hard to find, so downside gaps get bigger." if flag == "crowded long" else
-                              "Leveraged funds are at an extreme short. A squeeze higher is possible if news turns." if flag == "crowded short" else
-                              "Positioning is not at an extreme.")}
+        am_idx = r(cot_index(am), 0) if am else None
+        am_net = am[-1][1] if am else None
+        am_flag = ("crowded long" if am_idx >= 80 else "crowded short" if am_idx <= 20 else None) if am_idx is not None else None
+        if flag == "crowded long" and l_net < 0:
+            read = f"At 3-year high of positioning ({idx:.0f}/100, least short — net {l_net:,}). Heavy short-covering is already spent, so downside gaps can accelerate if sellers step back in."
+        elif flag == "crowded long":
+            read = "Leveraged funds are at an extreme long. One more buyer is hard to find, so downside gaps get bigger."
+        elif flag == "crowded short":
+            read = "Leveraged funds are at an extreme short. A squeeze higher is possible if news turns."
+        elif am_flag:
+            read = f"Leveraged funds are neutral, but asset managers are {am_flag} ({am_idx:.0f}/100)."
+        else:
+            read = "Positioning is not at an extreme."
+        res[inst] = {"market": c["market"], "as_of": lev[-1][0], "lev_net": l_net, "lev_chg_1w": l_net - lev[-2][1] if len(lev) > 1 else None,
+                     "lev_index": r(idx, 0), "am_net": am_net, "am_index": am_idx, "am_flag": am_flag,
+                     "flag": flag, "weeks": len(lev), "spark": [v for _, v in lev[-52:]], "read": read}
     return res
 
 
