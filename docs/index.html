@@ -204,7 +204,21 @@ footer summary { cursor: pointer; }
 .how dt { font-weight: 600; } .how dd { margin: 0; color: var(--ink2); }
 @media (max-width: 600px) { .how dl { grid-template-columns: 1fr; gap: 0; } .how dd { margin-bottom: 8px; } }
 .fcin { width: 76px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--card, transparent); color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
-table.rel td, table.rel th { vertical-align: top; text-align: left; } table.rel td .ic { vertical-align: -2px; }
+table.rel td, table.rel th { vertical-align: middle; text-align: right; } table.rel td:first-child, table.rel th:first-child, table.rel td.tal, table.rel th.tal { text-align: left; } table.rel td .ic { vertical-align: -2px; }
+.calbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.ibtn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; background: var(--wash); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit; font-size: 11.5px; color: var(--ink2); vertical-align: middle; }
+.ibtn:hover, .ibtn.on { border-color: var(--ink); color: var(--ink); background: var(--surf); }
+.ibtn svg { width: 15px; height: 15px; display: block; }
+.imp-sq { display: inline-block; width: 13px; height: 13px; border-radius: 3px; vertical-align: -2px; }
+.imp-sq.hi { background: var(--crit); } .imp-sq.med { background: var(--warn); } .imp-sq.lo { background: var(--axis); opacity: .75; }
+.cal-drawer { margin: 8px 0 4px; padding: 12px 14px; background: var(--wash); border: 1px solid var(--line); border-left: 4px solid var(--s1); border-radius: 8px; text-align: left; font-size: 13.5px; }
+.cal-drawer.guide { border-left-color: var(--warn); }
+.cal-drawer h4 { margin: 0 0 6px; font-size: 14.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cal-ggrid { display: grid; grid-template-columns: 115px 1fr; gap: 5px 12px; margin-top: 6px; }
+.cal-ggrid b { color: var(--ink2); font-size: 12.5px; font-weight: 600; }
+.ff-row-today { background: var(--wash); }
+.ff-beat { color: var(--up); font-weight: 700; } .ff-miss { color: var(--down); font-weight: 700; }
+@media (max-width: 600px) { .cal-ggrid { grid-template-columns: 1fr; gap: 2px; } }
 .stage { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
 .stage div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 6px; font-size: 12.5px; text-align: center; background: var(--wash); opacity: .55; }
 .stage div.on { opacity: 1; background: var(--surf); border-color: var(--ink); }
@@ -1421,14 +1435,245 @@ function viewWeekly(d) {
     renderLabor(d) + renderInflation(d) + renderLiquidity(d) + renderCorr(d) + renderRotation(d) + renderPositioning(d);
 }
 
-/* ---------- calendar view ---------- */
-/* ---------- release scoreboard ---------- */
+/* ---------- calendar view & release scoreboard ---------- */
 const FKEY = "mc-fc-v1";
 const FC = (() => { try { return JSON.parse(localStorage.getItem(FKEY)) || {}; } catch (e) { return {}; } })();
 const fcSave = () => { try { localStorage.setItem(FKEY, JSON.stringify(FC)); } catch (e) { /* ignore */ } };
 const perLab = r => { const x = new Date(r.period + "T00:00:00Z"); return r.weekly ? "Week ending " + x.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }) : x.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); };
 const uStr = (v, r) => v == null ? "n/a" : nf(v, r.dec) + (r.unit === "%" ? "%" : "k");
 const toNum = v => { const n = parseFloat(String(v == null ? "" : v).replace(/[%k,\s]/gi, "")); return isNaN(n) ? null : n; };
+
+const CAL_IC = {
+  folder: `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5A1 1 0 0 1 2.5 2.5h4l1.3 1.4H13.5a1 1 0 0 1 1 1v7.6a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V3.5z" fill="#e5a93c" stroke="currentColor" stroke-opacity=".28" stroke-width=".8"/></svg>`,
+  graph: `<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="8" width="3" height="6" rx=".7" fill="#3b82f6"/><rect x="6.5" y="3" width="3" height="11" rx=".7" fill="#ef4444"/><rect x="11" y="6" width="3" height="8" rx=".7" fill="#10b981"/></svg>`,
+};
+
+const CAL_GUIDE = {
+  nfp: {
+    name: "Non-Farm Payrolls (NFP / Jobs Report)",
+    what: "Counts total new jobs added (or lost) across the US economy last month, excluding farm workers. Published by the BLS on the first Friday of each month.",
+    why: "The Fed has two mandates: price stability and maximum employment. A big jobs surprise instantly moves rate-cut/hike odds, Treasury yields, DXY, NQ, and ES.",
+    how: "Higher than Expected = strong labor market (raises yields; hurts NQ if the Fed is worried about inflation, or helps in a growth scare). Lower than Expected = cooling labor market (yields drop; supports cuts unless it collapses toward recession).",
+    sched: "Monthly (1st Friday) · 8:30 AM ET · Source: BLS",
+  },
+  unrate: {
+    name: "Unemployment Rate",
+    what: "The percentage of people actively looking for work who do not have a job.",
+    why: "Unlike noisy payroll counts, a rising unemployment rate is the clearest warning that the economy may be sliding from a soft landing toward recession (used by the Sahm Rule).",
+    how: "Higher than Expected = weaker jobs / loosening labor market (yields fall; dovish for Fed, though big spikes spark recession fear). Lower = tight jobs market, keeps Fed hawkish longer.",
+    sched: "Monthly (1st Friday alongside NFP) · 8:30 AM ET · Source: BLS",
+  },
+  ahe: {
+    name: "Average Hourly Earnings (Wage Growth)",
+    what: "How fast worker wages grew compared to the prior month.",
+    why: "Wages feed directly into service-sector inflation. Even if payrolls look calm, hot wages make the Fed stay tight.",
+    why_short: "Wage inflation gauge",
+    how: "Higher than Expected = sticky inflation risk (yields jump, NQ pressures lower). Lower than Expected = cooling wage pressure (relief for bonds and NQ).",
+    sched: "Monthly (1st Friday alongside NFP) · 8:30 AM ET · Source: BLS",
+  },
+  claims: {
+    name: "Initial Jobless Claims",
+    what: "Weekly count of Americans filing for unemployment benefits for the very first time.",
+    why: "It comes out every single Thursday instead of waiting a month, making it the fastest real-time pulse of layoffs.",
+    how: "Higher than Expected (spiking upward) = layoffs rising, cooling economy. Lower than Expected = workers keeping jobs, tight labor market.",
+    sched: "Weekly (Thursdays) · 8:30 AM ET · Source: US Dept. of Labor",
+  },
+  cpi_yoy: {
+    name: "CPI (Consumer Price Index, YoY)",
+    what: "Measures how much a basket of everyday goods and services (food, gas, rent, healthcare) cost compared to one year ago.",
+    why: "One of the biggest market-moving events of the month. The Fed watches CPI closely to decide whether interest rates must stay high or can come down.",
+    how: "Higher than Expected (Hot) = inflation is sticky -> 10Y yields & USD jump, NQ usually drops sharply. Lower than Expected (Cool) = yields fall, NQ often rallies hard.",
+    sched: "Monthly (~10th–15th) · 8:30 AM ET · Source: BLS",
+  },
+  cpi_mom: {
+    name: "CPI (Month over Month)",
+    what: "Price change of the full consumer basket just from last month to this month (shows current momentum rather than last year's base effects).",
+    why: "Wall Street reacts first to the monthly pace because annual numbers lag by 12 months.",
+    how: "Higher than Expected = inflation accelerating right now (bearish bonds & NQ). Lower than Expected = disinflation on track (bullish NQ/ES).",
+    sched: "Monthly (~10th–15th) · 8:30 AM ET · Source: BLS",
+  },
+  core_cpi_yoy: {
+    name: "Core CPI (Year over Year, ex-Food & Energy)",
+    what: "Annual CPI inflation stripping out volatile food and gasoline prices.",
+    why: "Oil swings can whipsaw headline CPI, so the Fed treats Core inflation as the true underlying trend.",
+    how: "Even a 0.1% surprise above forecast hits rate-cut expectations and shakes Nasdaq futures immediately.",
+    sched: "Monthly (~10th–15th) · 8:30 AM ET · Source: BLS",
+  },
+  core_cpi_mom: {
+    name: "Core CPI (Month over Month, ex-Food & Energy)",
+    what: "Monthly change in consumer prices excluding food and energy. Often the single most-watched number at 8:30 AM ET on CPI day.",
+    why: "Because 0.2% vs 0.4% monthly compounds to very different yearly inflation, this tiny decimal often decides the entire week's trend for NQ and ES.",
+    how: "Higher than Expected = hawkish shock -> yields spike, NQ leads down. Lower than Expected = dovish relief -> yields drop, NQ leads up.",
+    sched: "Monthly (~10th–15th) · 8:30 AM ET · Source: BLS",
+  },
+  core_pce_mom: {
+    name: "Core PCE Price Index",
+    what: "Personal Consumption Expenditures inflation (ex-food & energy). Similar to Core CPI, but adjusts as shoppers switch to cheaper substitutes.",
+    why: "This is the Federal Reserve's official favorite inflation gauge — Fed officials use Core PCE for their 2.0% inflation target.",
+    how: "Higher than Expected = Fed stays tight longer (yields up, NQ weighed down). Lower than Expected = supports rate cuts / soft landing.",
+    sched: "Monthly (late month) · 8:30 AM ET · Source: BEA",
+  },
+  ppi_mom: {
+    name: "PPI (Producer Price Index)",
+    what: "Tracks wholesale prices paid by businesses and factories before goods reach regular consumers.",
+    why: "Rising producer costs often pass through to consumer CPI later, and several PPI components (airfares, healthcare) feed directly into Core PCE.",
+    how: "Higher than Expected = pipeline inflation heating up (mildly hawkish / lifts yields). Lower than Expected = easing cost pressures.",
+    sched: "Monthly (~1 day after CPI) · 8:30 AM ET · Source: BLS",
+  },
+  retail_mom: {
+    name: "Retail Sales (Month over Month)",
+    what: "Measures total dollars spent at stores, restaurants, and online retailers last month.",
+    why: "Consumer spending makes up roughly 70% of the US economy. Strong spending means growth isn't cracking.",
+    how: "Higher than Expected = strong consumer (good for corporate profits, though very hot numbers can push yields higher). Big miss = growth slowdown fear.",
+    sched: "Monthly (mid-month) · 8:30 AM ET · Source: Census Bureau",
+  },
+  ism_mfg: {
+    name: "ISM Manufacturing PMI",
+    what: "Monthly survey of US factory purchasing managers asking if orders, production, and prices are expanding (>50) or shrinking (<50).",
+    why: "50 is the dividing line between growth and contraction. Traders also watch the Prices Paid and Employment sub-indexes closely.",
+    how: "Above 50 & beating Forecast = stronger industrial economy. Below 50 & missing = factory slowdown; big misses spark growth scares.",
+    sched: "Monthly (1st business day) · 10:00 AM ET · Source: ISM",
+  },
+  ism_svc: {
+    name: "ISM Services PMI",
+    what: "Monthly survey of US service businesses (tech, finance, retail, healthcare, hospitality). Above 50 = expansion; below 50 = contraction.",
+    why: "Services make up ~80% of the US economy, so this often moves markets even more than Manufacturing PMI.",
+    how: "Above Forecast = resilient economy (watch Prices component for inflation). Big drop below 50 = serious growth warning.",
+    sched: "Monthly (3rd business day) · 10:00 AM ET · Source: ISM",
+  },
+  uom: {
+    name: "Univ. of Michigan Consumer Sentiment & Inflation Expectations",
+    what: "Survey of everyday US households asking how confident they feel about finances AND what inflation rate they expect over the next 1 and 5 years.",
+    why: "The Fed hates when household inflation expectations rise, because people start demanding higher wages and spending faster.",
+    how: "Sentiment higher = confident consumers. Inflation Expectations jumping higher = hawkish warning that often pushes yields up and NQ down.",
+    sched: "Twice monthly (Prelim ~2nd Friday, Final late month) · 10:00 AM ET",
+  },
+  fomc: {
+    name: "FOMC Rate Decision, Statement, Dots & Press Conference",
+    what: "The Federal Reserve's policy meeting where they set the benchmark interest rate, issue their policy statement, sometimes release the 'Dot Plot' forecasts, and Chair Powell answers questions live.",
+    why: "Sets the cost of money for the entire world. Usually the biggest intraday volatility event on the calendar.",
+    how: "Read the Surprise (rate change + wording changes vs last meeting + Dot Plot median), wait for Powell's 2:30 PM ET press conference, and avoid trading the first whip-saw spike at 2:00 PM.",
+    sched: "8 times a year · 2:00 PM ET decision / 2:30 PM ET press conf",
+  },
+  jolts: {
+    name: "JOLTS Job Openings",
+    what: "Counts how many unfilled job postings US companies have open at month-end plus how fast workers are quitting.",
+    why: "Shows underlying labor demand before layoffs happen. The Fed watches the ratio of open jobs per unemployed worker.",
+    how: "Higher than Expected = companies still hungry to hire (tight labor, mildly hawkish). Falling steadily = labor demand cooling nicely.",
+    sched: "Monthly (~1st Tue/Wed) · 10:00 AM ET · Source: BLS",
+  },
+  gdp: {
+    name: "GDP (Gross Domestic Product)",
+    what: "Total dollar value of everything produced across the US economy during the quarter (annualized % growth rate).",
+    why: "The broadest scorecard for recession vs expansion, released in Advance (biggest impact), Second, and Third estimates.",
+    how: "Higher than Expected = healthy economic expansion. Negative or sharp miss = recession alarm bells.",
+    sched: "Quarterly (late month) · 8:30 AM ET · Source: BEA",
+  },
+  adp: {
+    name: "ADP Non-Farm Employment Change",
+    what: "Private-sector payroll estimate published two days before the official government NFP jobs report.",
+    why: "Acts as an early warm-up clue for Friday's NFP, though it doesn't always match government payrolls.",
+    how: "Big surprise moves 10Y yields and ES/NQ briefly at 8:15 AM ET as traders adjust NFP bets.",
+    sched: "Monthly (Wednesday before NFP) · 8:15 AM ET · Source: ADP",
+  },
+  opex: {
+    name: "Monthly Options Expiry (OPEX)",
+    what: "The third Friday of every month when monthly stock and index options contracts expire.",
+    why: "Market makers hold huge hedging positions around big strike prices ('walls'). Right after expiry, those hedges unwind and price often breaks free into next week.",
+    how: "Expect 'pinning' or choppy range-bound action near major open-interest levels into the afternoon, followed by cleaner directional movement early next week.",
+    sched: "Monthly (3rd Friday) · Full session",
+  },
+  holiday: {
+    name: "US Market Holiday / Early Close",
+    what: "US stock exchanges (and sometimes bond/futures sessions) are closed or shut early.",
+    why: "Liquidity dries up dramatically around holidays, making sudden empty-book spikes and fake breakouts far more common.",
+    how: "Cut size or stay flat during thin pre-holiday hours; wait for normal institutional volume to return.",
+    sched: "Scheduled exchange holiday",
+  },
+};
+
+function calGuideFor(name, rid) {
+  if (rid && CAL_GUIDE[rid]) return CAL_GUIDE[rid];
+  const s = String(name || "").toLowerCase();
+  if (/non-?farm|payrolls|\bnfp\b/.test(s)) return CAL_GUIDE.nfp;
+  if (/unemployment rate/.test(s)) return CAL_GUIDE.unrate;
+  if (/hourly earnings|wage/.test(s)) return CAL_GUIDE.ahe;
+  if (/claims/.test(s)) return CAL_GUIDE.claims;
+  if (/core cpi.*y\/y|core cpi.*year/.test(s)) return CAL_GUIDE.core_cpi_yoy;
+  if (/core cpi/.test(s)) return CAL_GUIDE.core_cpi_mom;
+  if (/cpi.*m\/m|cpi.*month/.test(s)) return CAL_GUIDE.cpi_mom;
+  if (/\bcpi\b/.test(s)) return CAL_GUIDE.cpi_yoy;
+  if (/pce/.test(s)) return CAL_GUIDE.core_pce_mom;
+  if (/\bppi\b/.test(s)) return CAL_GUIDE.ppi_mom;
+  if (/retail/.test(s)) return CAL_GUIDE.retail_mom;
+  if (/ism.*manuf/.test(s)) return CAL_GUIDE.ism_mfg;
+  if (/ism.*serv|non-manuf/.test(s)) return CAL_GUIDE.ism_svc;
+  if (/uom|michigan|consumer sentiment|inflation expect/.test(s)) return CAL_GUIDE.uom;
+  if (/fomc|federal funds|fed decision|press conference|projections|minutes/.test(s)) return CAL_GUIDE.fomc;
+  if (/jolts/.test(s)) return CAL_GUIDE.jolts;
+  if (/\bgdp\b/.test(s)) return CAL_GUIDE.gdp;
+  if (/\badp\b/.test(s)) return CAL_GUIDE.adp;
+  if (/opex|options expiry/.test(s)) return CAL_GUIDE.opex;
+  if (/closed|early close|holiday/.test(s)) return CAL_GUIDE.holiday;
+  return {
+    name: String(name || "Macro release"),
+    what: "Scheduled US economic or policy release that traders watch for clues on growth, inflation, or Federal Reserve interest rates.",
+    why: "Surprises against the Forecast move Treasury yields first, which directly reprices NQ and ES futures.",
+    how: "Compare Actual vs Expected (Forecast). The bigger the Surprise, the stronger the initial move — avoid chasing the first spike.",
+    sched: "Check the Forex Factory / BLS / Fed calendar for release timing",
+  };
+}
+
+function relGraphDrawer(r, d) {
+  if (!r || !(r.series && r.series.length)) {
+    return `<div class="cal-drawer"><h4><span>Historical graph</span><button type="button" class="ibtn" data-calx="1">Close</button></h4><p class="muted small">Historical series is not available for this feed-only release yet. Reload after the next scheduled macro update.</p></div>`;
+  }
+  const ser = r.series;
+  const vals = ser.flatMap(x => x.e != null ? [x.a, x.e] : [x.a]);
+  const lo = Math.min(...vals, 0), hi = Math.max(...vals);
+  const span = Math.max(hi - lo, 0.1), padT = 18, padB = 22, H = 148, W = Math.max(460, ser.length * 24), chH = H - padT - padB;
+  const yOf = v => padT + chH - ((v - lo) / span) * chH;
+  const y0 = yOf(0);
+  const bw = Math.max(8, Math.floor((W - 44) / ser.length) - 4);
+  const xOf = i => 36 + i * ((W - 44) / ser.length);
+  const bars = ser.map((pt, i) => {
+    const x = xOf(i), yA = yOf(pt.a), yTop = Math.min(yA, y0), h = Math.max(2, Math.abs(y0 - yA));
+    const col = pt.e != null ? (Math.abs(pt.a - pt.e) < r.inline ? "var(--s1)" : pt.a > pt.e ? "var(--good)" : "var(--crit)") : "var(--s1)";
+    const expDot = pt.e != null ? `<circle cx="${(x + bw / 2).toFixed(1)}" cy="${yOf(pt.e).toFixed(1)}" r="3.2" fill="var(--warn)" stroke="var(--surf)" stroke-width="1.2"><title>Expected: ${esc(uStr(pt.e, r))}</title></circle>` : "";
+    const lbl = i === 0 || i === ser.length - 1 || i % Math.max(2, Math.floor(ser.length / 5)) === 0
+      ? `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 5}" text-anchor="middle">${esc(pt.p.slice(2, 7))}</text>` : "";
+    return `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="${col}" opacity=".85"><title>${esc(pt.p)}: Actual ${esc(uStr(pt.a, r))}${pt.e != null ? ` (Est ${esc(uStr(pt.e, r))})` : ""}</title></rect>${expDot}${lbl}`;
+  }).join("");
+  const recentRows = ser.slice(-6).reverse().map((pt, idx, arr) => {
+    const prevPt = ser[ser.length - 1 - idx - 1];
+    const exp = pt.e != null ? pt.e : toNum(FC[r.id + "|" + pt.p]);
+    const sur = exp != null ? sg(pt.a - exp, r.dec) + (r.unit === "%" ? " pp" : "k") : "—";
+    return `<tr><td class="tal">${esc(pt.p)}</td><td>${prevPt ? esc(uStr(prevPt.a, r)) : "—"}</td><td>${exp != null ? esc(uStr(exp, r)) : "—"}</td><td><b>${esc(uStr(pt.a, r))}</b></td><td>${esc(sur)}</td></tr>`;
+  }).join("");
+  return `<div class="cal-drawer">
+    <h4><span>${esc(r.label)} — Last ${ser.length} releases</span><button type="button" class="ibtn" data-calx="1">Close</button></h4>
+    <div class="muted small" style="margin-bottom:6px">Bars = Actual &nbsp;·&nbsp; Amber dots = Forecast (where captured) &nbsp;·&nbsp; Latest: <b>${uStr(r.actual, r)}</b> (Previous: ${uStr(r.prev, r)})</div>
+    <div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;height:auto;display:block">
+      <line x1="34" y1="${y0.toFixed(1)}" x2="${W}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="30" y="${padT + 4}" text-anchor="end">${nf(hi, r.dec)}</text>
+      <text x="30" y="${padT + chH}" text-anchor="end">${nf(lo, r.dec)}</text>
+      ${bars}
+    </svg></div>
+    <details class="tbl"><summary>Recent release table (${Math.min(6, ser.length)} periods)</summary><div class="scroll"><table class="rel"><tr><th class="tal">Period</th><th>Previous</th><th>Forecast</th><th>Actual</th><th>Surprise</th></tr>${recentRows}</table></div></details>
+  </div>`;
+}
+
+function calGuideDrawer(name, rid) {
+  const g = calGuideFor(name, rid);
+  return `<div class="cal-drawer guide">
+    <h4><span>${CAL_IC.folder} ${esc(g.name)}</span><button type="button" class="ibtn" data-calx="1">Close</button></h4>
+    <div class="cal-ggrid"><b>What it is</b><span>${esc(g.what)}</span></div>
+    <div class="cal-ggrid"><b>Why traders care</b><span>${esc(g.why)}</span></div>
+    <div class="cal-ggrid"><b>How to read it</b><span>${esc(g.how)}</span></div>
+    <div class="cal-ggrid"><b>Schedule</b><span class="muted">${esc(g.sched)}</span></div>
+  </div>`;
+}
+
 function surpriseCell(r, exp) {
   if (exp == null || r.actual == null) return `<span class="muted small">Starts with the next release</span>`;
   const a = +r.actual.toFixed(r.dec), s = a - exp, mag = Math.abs(s) / r.inline;
@@ -1442,6 +1687,7 @@ function revCell(r) {
 }
 function relCard(d) {
   const R = d.releases || []; if (!R.length) return "";
+  const open = window.__calOpen || null;
   const inp = (r, key) => `<input class="fcin" type="text" inputmode="decimal" data-fc="${esc(r.id + "|" + key)}" value="${esc(FC[r.id + "|" + key] || "")}" placeholder="${r.unit === "%" ? "e.g. 3.1" : "e.g. 150"}" aria-label="Expected ${esc(r.label)}">`;
   POST.push(() => document.querySelectorAll("[data-fc]").forEach(el => el.addEventListener("change", () => {
     const v = el.value.trim(); if (v) FC[el.dataset.fc] = v; else delete FC[el.dataset.fc]; fcSave(); render(d);
@@ -1450,18 +1696,93 @@ function relCard(d) {
   const expCell = (r, auto, key) => auto != null ? `<div class="num"><b>${uStr(auto, r)}</b></div><div class="small muted">auto</div>` : manual(r, key) != null ? `<div class="num"><b>${uStr(manual(r, key), r)}</b></div><div class="small muted">typed</div>` : `<span class="muted small">Not captured</span>`;
   const groups = ["Jobs", "Inflation", "Spending"].map(g => {
     const rows = R.filter(r => r.group === g); if (!rows.length) return "";
-    return `<div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>${g}</h3><span class="muted small">Latest release, and the next one</span></div><div class="scroll"><table class="rel"><tr><th style="text-align:left">Release</th><th>Previous</th><th>Expected</th><th>Actual</th><th>Surprise</th><th>Previous revised</th><th>Next release</th></tr>
-      ${rows.map(r => `<tr><td style="text-align:left"><b>${esc(r.label)}</b><div class="small muted">${esc(perLab(r))}</div></td><td class="num">${uStr(r.prev, r)}</td><td>${expCell(r, r.expected, r.period)}</td><td class="num"><b>${uStr(r.actual, r)}</b></td><td>${surpriseCell(r, r.expected != null ? r.expected : manual(r, r.period))}</td><td>${revCell(r)}</td>
-        <td>${r.next_date ? `<div class="small"><b>${fmtDay(r.next_date)}</b></div>` : `<div class="small muted">Date not in calendar</div>`}${r.next_expected != null ? `<div class="small">Expected <b>${uStr(r.next_expected, r)}</b></div>` : manual(r, r.next_period) != null ? `<div class="small">Expected <b>${uStr(manual(r, r.next_period), r)}</b> (typed)</div>` : `<div class="small muted">Expected number appears in release week</div>`}</td></tr>`).join("")}</table></div></div>`;
+    return `<div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>${g}</h3><span class="muted small">Click 📁 to learn what it means · Click 📊 for 18-release chart</span></div><div class="scroll"><table class="rel"><tr><th class="tal">Release</th><th>Previous</th><th>Forecast</th><th>Actual</th><th>Surprise</th><th>Revised</th><th>Graph</th><th>Next release</th></tr>
+      ${rows.map(r => {
+        const gk = "guide:rel:" + r.id, ck = "graph:rel:" + r.id;
+        const isG = open === gk, isC = open === ck;
+        const expVal = r.expected != null ? r.expected : manual(r, r.period);
+        const acCls = (expVal != null && r.actual != null && Math.abs(r.actual - expVal) >= r.inline) ? (r.actual > expVal ? "ff-beat" : "ff-miss") : "";
+        let drawer = "";
+        if (isG) drawer = `<tr><td colspan="8" style="padding:0 0 8px;border-top:0">${calGuideDrawer(r.label, r.id)}</td></tr>`;
+        else if (isC) drawer = `<tr><td colspan="8" style="padding:0 0 8px;border-top:0">${relGraphDrawer(r, d)}</td></tr>`;
+        return `<tr>
+          <td class="tal"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><button type="button" class="ibtn${isG ? " on" : ""}" data-calbtn="${esc(gk)}" title="What is ${esc(r.label)}?">${CAL_IC.folder}</button><b>${esc(r.label)}</b></div><div class="small muted">${esc(perLab(r))}</div></td>
+          <td class="num">${uStr(r.prev, r)}</td>
+          <td>${expCell(r, r.expected, r.period)}</td>
+          <td class="num ${acCls}"><b>${uStr(r.actual, r)}</b></td>
+          <td>${surpriseCell(r, expVal)}</td>
+          <td>${revCell(r)}</td>
+          <td><button type="button" class="ibtn${isC ? " on" : ""}" data-calbtn="${esc(ck)}" title="View history graph">${CAL_IC.graph}</button></td>
+          <td>${r.next_date ? `<div class="small"><b>${fmtDay(r.next_date)}</b></div>` : `<div class="small muted">Date not in calendar</div>`}${r.next_expected != null ? `<div class="small">Forecast <b>${uStr(r.next_expected, r)}</b></div>` : manual(r, r.next_period) != null ? `<div class="small">Forecast <b>${uStr(manual(r, r.next_period), r)}</b> (typed)</div>` : `<div class="small muted">Forecast appears in release week</div>`}</td>
+        </tr>${drawer}`;
+      }).join("")}</table></div></div>`;
   }).join("");
-  const typed = `<details class="tbl" style="margin-bottom:14px"><summary>Optional: type an expected number yourself</summary><div class="scroll"><table class="rel"><tr><th style="text-align:left">Release</th><th>Last release</th><th>Next release</th></tr>${R.map(r => `<tr><td style="text-align:left">${esc(r.label)}</td><td>${inp(r, r.period)}</td><td>${inp(r, r.next_period)}</td></tr>`).join("")}</table></div></details>`;
-  return `<section class="block">${secHead("Release scoreboard", "What came out, what was expected, and how big the surprise was. The surprise matters more than the number.")}${groups}${typed}
-    <p class="muted small" style="margin:-4px 0 14px;max-width:80ch">Expected numbers (consensus) are collected automatically each week from a free public calendar feed and kept for the surprise calculation. This feed is unofficial, so it can miss a release. Numbers can only be captured for releases that happen after the dashboard starts collecting, so older releases show Not captured. You never have to type, but the optional box above lets you. Actual, previous and revisions come from FRED and appear after the next data update, usually within a few hours of the release. Surprise is actual minus expected. A revision is how much last month's number changed after it was first reported.</p></section>`;
+  const typed = `<details class="tbl" style="margin-bottom:14px"><summary>Optional: type an expected number yourself</summary><div class="scroll"><table class="rel"><tr><th class="tal">Release</th><th>Last release</th><th>Next release</th></tr>${R.map(r => `<tr><td class="tal">${esc(r.label)}</td><td>${inp(r, r.period)}</td><td>${inp(r, r.next_period)}</td></tr>`).join("")}</table></div></details>`;
+  return `<section class="block">${secHead("Release scoreboard", "Actual vs Forecast and the Surprise — click any folder for a plain-English beginner guide, or the chart icon for release history.")}${groups}${typed}
+    <p class="muted small" style="margin:-4px 0 14px;max-width:80ch">Forecasts are captured automatically each week from the Forex Factory public USD calendar and stored for future Surprise & Chart tracking. Actuals, previous readings, and revisions come from FRED shortly after release.</p></section>`;
+}
+
+function ffWeeklyCard(d, c) {
+  const ff = c.ff_events || [];
+  if (!ff.length) return "";
+  const R = new Map((d.releases || []).map(r => [r.id, r]));
+  const F = window.__calf || "all";
+  const open = window.__calOpen || null;
+  const t = etToday();
+  const list = ff.filter(e => F === "all" || (F === "hm" && (e.impact === "High" || e.impact === "Medium")) || (F === "hi" && e.impact === "High"));
+  const rows = list.map((e, idx) => {
+    const r = e.rid ? R.get(e.rid) : null;
+    const pt = r && e.period ? (r.series || []).find(x => x.p === e.period) : null;
+    const manualExp = r && e.period ? toNum(FC[r.id + "|" + e.period]) : null;
+    const fcNum = e.forecast ? toNum(e.forecast) : (pt && pt.e != null ? pt.e : manualExp);
+    const acNum = pt ? pt.a : (e.ff_actual ? toNum(e.ff_actual) : null);
+    const acText = pt ? uStr(pt.a, r) : (e.ff_actual || "—");
+    const fcText = e.forecast || (fcNum != null && r ? uStr(fcNum, r) : "—");
+    const pvText = e.previous || (pt && r ? (() => { const i = r.series.indexOf(pt); return i > 0 ? uStr(r.series[i - 1].a, r) : "—"; })() : "—");
+    let surHtml = `<span class="muted small">—</span>`;
+    let acCls = "";
+    if (acNum != null && fcNum != null) {
+      const dec = r ? r.dec : (String(e.forecast || "").includes(".") ? 1 : 0);
+      const unit = r ? (r.unit === "%" ? " pp" : "k") : (String(e.forecast || "").includes("%") ? " pp" : "");
+      const diff = acNum - fcNum;
+      const inl = r ? r.inline : Math.max(0.1, Math.abs(fcNum) * 0.02);
+      const mag = Math.abs(diff) / inl;
+      const ic = mag < 1 ? ICON.neutral : mag < 2 ? ICON.watch : ICON.alert;
+      const word = mag < 1 ? "In line" : r ? (diff > 0 ? r.up : r.dn) : (diff > 0 ? "Above est" : "Below est");
+      acCls = mag >= 1 ? (diff > 0 ? "ff-beat" : "ff-miss") : "";
+      surHtml = `<div>${ic} <b>${sg(diff, dec)}${unit}</b></div><div class="small muted">${esc(word)}</div>`;
+    }
+    const sqCls = e.impact === "High" ? "hi" : e.impact === "Medium" ? "med" : "lo";
+    const gk = "guide:ff:" + idx, ck = "graph:ff:" + idx;
+    const isG = open === gk, isC = open === ck;
+    let drawer = "";
+    if (isG) drawer = `<tr class="${e.date === t ? "ff-row-today" : ""}"><td colspan="8" style="padding:0 0 8px;border-top:0">${calGuideDrawer(e.title, e.rid)}</td></tr>`;
+    else if (isC) drawer = `<tr class="${e.date === t ? "ff-row-today" : ""}"><td colspan="8" style="padding:0 0 8px;border-top:0">${relGraphDrawer(r, d)}</td></tr>`;
+    const loc = e.time ? `${e.time} ET (${etLocal(e.date, e.time)})` : "All day";
+    return `<tr class="${e.date === t ? "ff-row-today" : ""}${e.date < t ? " past" : ""}">
+      <td class="tal" style="white-space:nowrap"><b>${fmtDay(e.date)}</b><div class="small muted">${esc(loc)}</div></td>
+      <td style="text-align:center"><span class="imp-sq ${sqCls}" title="${esc(e.impact)} impact"></span></td>
+      <td class="tal"><div style="display:flex;align-items:center;gap:6px"><button type="button" class="ibtn${isG ? " on" : ""}" data-calbtn="${esc(gk)}" title="What is ${esc(e.title)}?">${CAL_IC.folder}</button><span>${esc(e.title)}</span></div></td>
+      <td class="num ${acCls}"><b>${esc(acText)}</b></td>
+      <td class="num">${esc(fcText)}</td>
+      <td class="num muted">${esc(pvText)}</td>
+      <td>${surHtml}</td>
+      <td>${r ? `<button type="button" class="ibtn${isC ? " on" : ""}" data-calbtn="${esc(ck)}" title="View history graph">${CAL_IC.graph}</button>` : `<span class="muted small">—</span>`}</td>
+    </tr>${drawer}`;
+  }).join("");
+  const pill = (k, label) => `<button type="button" class="nwpill${F === k ? " on" : ""}" data-calf="${k}">${label}</button>`;
+  return `<section class="block"><div class="sec-head"><h2>This & next week (Forex Factory + Surprise)</h2></div>
+    <p class="sec-sub">Live USD calendar with Forecast & Previous from Forex Factory, automatic Actual & Surprise once FRED updates, and beginner folder guides.</p>
+    <div class="calbar">${pill("all", "All impact")}${pill("hm", "High + Medium")}${pill("hi", "High only")}</div>
+    <div class="card"><div class="scroll"><table class="rel">
+      <tr><th class="tal">Date & Time</th><th style="text-align:center">Imp</th><th class="tal">Event (📁 Guide)</th><th>Actual</th><th>Forecast</th><th>Previous</th><th>Surprise</th><th>Graph</th></tr>
+      ${rows || `<tr><td colspan="8" class="tal muted">No events match this impact filter.</td></tr>`}
+    </table></div></div></section>`;
 }
 
 function viewCalendar(d) {
   const c = d.calendar; if (!c) return `<div class="card"><p>No calendar loaded. Make sure calendar.json is in the repo root.</p></div>`;
-  const t = etToday(), b = c.blackout;
+  const t = etToday(), b = c.blackout, open = window.__calOpen || null;
   const mondayOf = s => { const x = new Date(s + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
   const weeks = {};
   c.events.forEach(e => { (weeks[mondayOf(e.date)] ||= []).push(e); });
@@ -1469,14 +1790,41 @@ function viewCalendar(d) {
   const blk = b ? (t >= b.start && t <= b.end
     ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Fed blackout is on until ${fmtDay(b.end)}.</b> Officials have gone quiet for the meeting on ${esc(b.meeting)}. Data carries more weight, and the decision is harder to read.</div></div>`
     : `<div class="flag info2" style="margin-bottom:14px"><div><b>Next Fed blackout:</b> ${fmtDay(b.start)} to ${fmtDay(b.end)}, around the meeting on ${esc(b.meeting)}.</div></div>`) : "";
+  let evIdx = 0;
   const wk = Object.keys(weeks).sort().map(w => `<div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Week of ${fmtDay(w)}</h3>${(w <= t && t < addDays(w, 7)) ? `<span class="chip">This week</span>` : ""}</div>
-    ${weeks[w].map(e => `<div class="ev ${e.date < t ? "past" : ""} ${e.date === t ? "today" : ""}"><div><b>${fmtDay(e.date)}</b></div>
-      <div class="ntag"><span class="chip">${tierIc[e.tier]} Tier ${e.tier}</span></div>
-      <div>${esc(e.name)}${e.approx ? ` <span class="tag">Date approximate</span>` : ""}${e.note ? `<div class="why muted small">${esc(e.note)}</div>` : ""}</div>
-      <div class="lt num">${e.time ? esc(e.time) + " ET<br>" + esc(etLocal(e.date, e.time)) + " your time" : ""}</div></div>`).join("")}</div>`).join("");
+    ${weeks[w].map(e => {
+      const gk = "guide:ev:" + (evIdx++), isG = open === gk;
+      return `<div class="ev ${e.date < t ? "past" : ""} ${e.date === t ? "today" : ""}"><div><b>${fmtDay(e.date)}</b></div>
+        <div class="ntag"><span class="chip">${tierIc[e.tier]} Tier ${e.tier}</span></div>
+        <div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><button type="button" class="ibtn${isG ? " on" : ""}" data-calbtn="${esc(gk)}" title="What is ${esc(e.name)}?">${CAL_IC.folder}</button><span>${esc(e.name)}</span>${e.approx ? ` <span class="tag">Date approximate</span>` : ""}</div>${e.note ? `<div class="why muted small">${esc(e.note)}</div>` : ""}${isG ? calGuideDrawer(e.name, null) : ""}</div>
+        <div class="lt num">${e.time ? esc(e.time) + " ET<br>" + esc(etLocal(e.date, e.time)) + " your time" : ""}</div></div>`;
+    }).join("")}</div>`).join("");
   const prep = `<div class="card"><div class="cardhead"><h3>Before a Tier 1 release</h3></div>
     <div class="rows">${["Write down the exact time. People still get caught holding a position at 8:30 by accident.", "Write the consensus, and what a hot or cool number would mean for the current story.", "Note which side is crowded. The surprise against the crowd causes the bigger move.", "Mark where the range is. The release usually tests one side of it.", "No new positions in the last minutes before the number. Spreads widen and the book thins.", "Trade smaller. The first move can be two or three times a normal move, and the first spike often fades."].map(x => `<div class="row"><span></span><div class="small">${esc(x)}</div><span></span></div>`).join("")}</div></div>`;
-  return `${secHead("Economic calendar", "Tier 1 can change the story. Tier 2 confirms or dents it. Tier 3 is context, unless it lands on the current story.")}${blk}${relCard(d)}
+  POST.push(() => {
+    const app = $("#app"); if (!app) return;
+    app.querySelectorAll("[data-calbtn]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.dataset.calbtn;
+      window.__calOpen = (window.__calOpen === k) ? null : k;
+      const y = window.scrollY;
+      render(d);
+      window.scrollTo(0, y);
+    }));
+    app.querySelectorAll("[data-calx]").forEach(btn => btn.addEventListener("click", () => {
+      window.__calOpen = null;
+      const y = window.scrollY;
+      render(d);
+      window.scrollTo(0, y);
+    }));
+    app.querySelectorAll("[data-calf]").forEach(btn => btn.addEventListener("click", () => {
+      window.__calf = btn.dataset.calf;
+      const y = window.scrollY;
+      render(d);
+      window.scrollTo(0, y);
+    }));
+  });
+  return `${secHead("Economic calendar", "Tier 1 can change the story. Tier 2 confirms or dents it. Tier 3 is context, unless it lands on the current story.")}${blk}${ffWeeklyCard(d, c)}${relCard(d)}
+    <div class="sec-head" style="margin-top:8px"><h2>Upcoming schedule (next 12 months)</h2></div>
     <div class="grid g2" style="align-items:start"><div>${wk}</div><div>${prep}${note(c.note)}${note("Whatever the story is about, the data for that story gets promoted a tier.")}</div></div>`;
 }
 
