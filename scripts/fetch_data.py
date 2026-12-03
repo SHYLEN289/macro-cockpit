@@ -622,9 +622,15 @@ def build_vol(raw, cfg):
                             "n": len(xs), "spark": spark(series, 90)}
     regime = None
     if "m1" in vrp:
-        m1 = vrp["m1"]["vrp"]
-        regime = ("Stress: the market is moving more than options priced." if m1 < 0 else
-                  "Options are rich against realized movement." if m1 > 5 else "Ordinary premium.")
+        m1, w1 = vrp["m1"]["vrp"], (vrp.get("w1") or {}).get("vrp")
+        if m1 < 0 and w1 is not None and w1 >= 2:
+            regime = "1M realized is above VIX (past swings), though 1W options calmed."
+        elif m1 < 0:
+            regime = "Stress: the market is moving more than options priced."
+        elif m1 > 5:
+            regime = "Options are rich against realized movement."
+        else:
+            regime = "Ordinary premium."
     event = bool("w1" in vrp and "m1" in vrp and vrp["w1"]["vrp"] - vrp["m1"]["vrp"] >= 4)
     return {"vix": r(v30, 2), "d1": r(chg(vix), 2), "d5": r(d5, 2), "level": level, "state": state,
             "slope": r(slope, 2), "curve": [{"t": a, "v": r(b, 2)} for a, b in pts],
@@ -693,13 +699,13 @@ def four_market(raw, vals, vol, credit, cfg):
     if len(rows) < 3:
         verdict, vtxt = "unknown", "Not enough markets available."
     elif support == len(rows):
-        verdict, vtxt = "confirms", "All markets back the move. Hold runners longer and do not fade it."
+        verdict, vtxt = "confirms", "All four markets are calm — no cross-market stress blocking trades."
     elif stress >= 3:
         verdict, vtxt = "stress", "Stress confirmed across markets. Do not fight a four-market move."
     elif stress >= 2:
         verdict, vtxt = "diverging", "Two or more markets flag stress. Somebody is wrong, often the stock market."
     elif stress == 0 and support >= 2:
-        verdict, vtxt = "mostly_confirms", "Mostly confirming. No stress flags."
+        verdict, vtxt = "mostly_confirms", "Mostly supportive. No stress flags."
     else:
         verdict, vtxt = "mixed", "Mixed signals. Wait for the picture to resolve."
     return {"rows": rows, "verdict": verdict, "text": vtxt, "stress": stress, "support": support}
@@ -745,8 +751,10 @@ def build_instruments(raw, cfg, fm, vol, credit, rates, dollar):
         if fm["verdict"] != "unknown" and c1 is not None:
             if c1 >= 0.5 and fm["stress"] >= 2:
                 warn = "Rallying while other markets flag stress. Do not chase it."
-            elif c1 <= -0.5 and fm["stress"] == 0:
-                warn = "Selling off without macro stress. Dips often get bought."
+            elif c1 <= -0.5 and fm["stress"] == 0 and tilt > -1.0:
+                warn = "Selling off without macro headwinds or cross-market stress. Dips often get bought."
+            elif c1 <= -0.5 and tilt <= -1.0:
+                warn = "Selling into active macro headwinds (rates/dollar). Respect resistance on bounces."
         out.append({"id": inst["id"], "name": inst["name"], "note": inst.get("note", ""), "price": r(val(s), 2),
                     "d1_pct": r(c1, 2), "d5_pct": r(pchg(s, 5), 2), "spark": spark(s, 60), "lens": lens,
                     "tilt": r(tilt, 2),
@@ -797,6 +805,8 @@ def posture(regime, triggers, vol):
             elev.append("VIX is rising or the curve is flattening")
     level = "Critical" if crit else "Elevated" if elev else "Normal"
     reasons = crit + elev if level != "Normal" else ["Regime stable or improving, no alert triggers, VIX curve in contango"]
+    if level == "Normal" and vol and ((vol.get("vrp") or {}).get("m1") or {}).get("vrp", 0) <= -5:
+        reasons.append(f"Caution: 1M realized vol is still running above VIX (VRP {vol['vrp']['m1']['vrp']:+.1f}) — watch sudden swings.")
     return {"level": level, "reasons": reasons, "guidance": GUIDE[level],
             "counts": {"alert": len(alerts), "watch": len(watches), "crisis": len(crises)}}
 
@@ -809,6 +819,10 @@ def build_tiles(raw, vals, rates, wti_s, dxy_s):
     fed = rates.get("fed")
     if fed:
         t.append({"id": "ffr", "label": "Fed funds", "value": f"{fed['lo']:.2f} to {fed['hi']:.2f}%", "sub": f"Effective {fed['effr']:.2f}%"})
+    if raw.get("dgs2"):
+        c2 = chg(raw["dgs2"])
+        t.append({"id": "y2", "label": "2Y yield", "value": f"{val(raw['dgs2']):.2f}%", "chg": r(None if c2 is None else c2 * 100, 1), "unit": "bp",
+                  "sub": "Leads Fed policy"})
     if raw.get("dgs10"):
         c = chg(raw["dgs10"])
         t.append({"id": "y10", "label": "10Y yield", "value": f"{val(raw['dgs10']):.2f}%", "chg": r(None if c is None else c * 100, 1), "unit": "bp",
