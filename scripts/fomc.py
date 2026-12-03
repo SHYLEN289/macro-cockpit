@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Builds docs/fomc.json: past FOMC statements, a sentence/phrase comparison of each
-statement against the one before, and the Fed's rate projections (the dot plot medians).
+"""Builds docs/fomc.json: past FOMC statements, sentence/phrase comparison of each
+statement against the one before, clean Fed stance evolution, and dot plot medians.
 
 Sources (all free and official):
   - Fed statements: federalreserve.gov press releases (public domain)
-  - Dot plot medians: FRED series FEDTARMD / FEDTARMDLR, read as they stood on each meeting day
-  - Dot distribution (the actual dots): the Fed's projection tables page, parsed if the layout allows
+  - Dot plot medians: FRED series FEDTARMD / FEDTARMDLR
+  - Dot distribution (the actual dots): the Fed's projection tables page
 
 Never raises. Writes what it has plus a list of errors. Standard library only.
 
   python scripts/fomc.py            full refresh
-  python scripts/fomc.py --watch    only runs on an FOMC decision day (for the 2pm checks)
+  python scripts/fomc.py --watch    only runs on an FOMC decision day (for 2pm checks)
   python scripts/fomc.py --demo     sample content, no network
 """
 import datetime as dt
@@ -35,24 +35,35 @@ PAST = ["2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2
 SEP_MONTHS = (3, 6, 9, 12)
 KEEP = 9  # statements kept on the page
 
-HAWK = {"remains elevated": 1, "somewhat elevated": .6, "inflation has moved up": 1, "firming": 1.5, "higher for longer": 1.5,
-        "remains tight": 1, "upside risks": 1, "strong": .4, "solid": .4, "robust": .4, "raise the target range": 2,
-        "increase the target range": 2, "accumulation of more information": .0}
-DOVE = {"has eased": 1.5, "roughly in balance": 1, "attentive to risks": 1, "downside risks": 1,
-        "reduce the target range": 2, "reduce the policy rate": 1.5, "lower the target range": 2, "cooled": 1, "softened": 1,
-        "slowed": .7, "moderated": .7, "weakened": 1, "additional adjustments": 1, "may soon be appropriate": 1.5,
-       }
-# The lesson's own phrases, tracked across statements. (label, kind, substrings to look for)
+HAWK = {
+    "inflation remains elevated": 1.2, "somewhat elevated": .6, "inflation has moved up": 1,
+    "firming": 1.5, "higher for longer": 1.5, "remains tight": 1, "upside risks": 1,
+    "strong": .4, "solid": .4, "robust": .4, "raise the target range": 2,
+    "increase the target range": 2, "timelier return": 1.2, "deliver price stability": 1.2,
+    "preferred to raise": 1.8, "did not support inclusion of an easing bias": 1.4,
+    "accumulation of more information": .4,
+}
+DOVE = {
+    "has eased": 1.5, "roughly in balance": 1, "attentive to risks": .7, "downside risks": 1,
+    "reduce the target range": 2, "reduce the policy rate": 1.5, "lower the target range": 2,
+    "cooled": 1, "softened": 1, "slowed": .7, "moderated": .7, "weakened": 1,
+    "additional adjustments": 1, "may soon be appropriate": 1.5, "preferred to lower": 1.8,
+}
+
+# Context-aware regex phrase tracker across statements: (label, kind, regex_patterns)
 TRACK = [
-    ("Inflation remains elevated", "hawk", ["remains elevated"]),
-    ("Further policy firming may be appropriate", "hawk", ["policy firming"]),
-    ("Keep rates higher for longer", "hawk", ["higher for longer"]),
-    ("Labor market remains tight", "hawk", ["remains tight", "labor market is tight"]),
-    ("Inflation has eased", "dove", ["has eased", "eased substantially"]),
-    ("Risks roughly in balance", "dove", ["roughly in balance"]),
-    ("Attentive to risks to the labor market", "dove", ["attentive to risks to the labor", "risks to the labor market"]),
-    ("May soon be appropriate to reduce the rate", "dove", ["may soon be appropriate", "additional adjustments", "reduce the target range"]),
+    ("Inflation remains elevated", "hawk", [r"inflation\b[^.;]{0,45}(?:remains|somewhat)\s+elevated", r"elevated relative to[^.;]{0,30}2 percent"]),
+    ("Hike or hawkish urgency", "hawk", [r"decided to (?:raise|increase)", r"policy firming", r"preferred to raise", r"timel(?:y|ier) return[^.;]{0,40}2 percent"]),
+    ("Deliver price stability / supply shocks", "hawk", [r"deliver price stability", r"supply shocks", r"higher for longer"]),
+    ("Strong / resilient activity", "hawk", [r"expanding at a (?:strong|solid) pace", r"spending has been resilient", r"remains tight"]),
+    ("Inflation has eased", "dove", [r"inflation has eased", r"eased substantially", r"further progress on inflation"]),
+    ("Labor downside / balanced risks", "dove", [r"roughly in balance", r"downside risks to employment", r"attentive to the risks to both sides"]),
+    ("Cut or easing bias", "dove", [r"decided to (?:lower|reduce)", r"additional adjustments", r"may soon be appropriate", r"preferred to lower"]),
+    ("Ample reserves / reserve purchases", "dove", [r"conclude the reduction", r"initiate purchases of shorter-term", r"maintaining ample reserves"]),
 ]
+
+FOOTER_FRAG = ("media inquiries", "implementation note", "last update", "for release at",
+               "board of governors of the federal reserve", "20th street and constitution")
 
 
 def get(url, timeout=30):
@@ -61,8 +72,12 @@ def get(url, timeout=30):
         return r.read().decode("utf-8", "ignore")
 
 
+def norm_dash(s):
+    return re.sub(r"[\u2010-\u2015\u2212]", "-", s or "")
+
+
 def frac(s):
-    s = s.strip().replace(" ", "")
+    s = norm_dash(s).strip().replace(" ", "")
     if "-" in s and "/" in s:
         w, f = s.split("-", 1)
         n, d = f.split("/")
@@ -77,25 +92,30 @@ def tag_strip(s):
     return re.sub(r"\s+", " ", htmlmod.unescape(re.sub(r"<[^>]+>", " ", s))).strip()
 
 
-def statement_paras(page):
-    i = page.find('id="article"')
-    body = page[i:] if i >= 0 else page
-    paras = []
-    for m in re.finditer(r"<p[^>]*>(.*?)</p>", body, re.S | re.I):
-        t = tag_strip(m.group(1))
+def clean_paras(paras):
+    out = []
+    for t in paras or []:
+        t = re.sub(r"\s+", " ", t).strip()
         low = t.lower()
         if not t or len(t) < 25:
             continue
-        if any(k in low for k in ("media inquiries", "implementation note", "last update", "for release at", "board of governors of the federal reserve system, 20th")):
+        if any(k in low for k in FOOTER_FRAG):
             continue
-        paras.append(t)
-    return paras
+        out.append(t)
+    return out
+
+
+def statement_paras(page):
+    i = page.find('id="article"')
+    body = page[i:] if i >= 0 else page
+    return clean_paras([tag_strip(m.group(1)) for m in re.finditer(r"<p[^>]*>(.*?)</p>", body, re.S | re.I)])
 
 
 def sentences(paras):
     out = []
     for p in paras:
-        for s in re.split(r"(?<=[.;])\s+(?=[A-Z])", p):
+        # Require a lowercase char, digit, or ')' before '.' so middle initials ("Beth M. Hammack") never split
+        for s in re.split(r"(?<=[a-z0-9)][.;])\s+(?=[A-Z])", p):
             s = s.strip()
             if s:
                 out.append(s)
@@ -104,19 +124,18 @@ def sentences(paras):
 
 def _found(t, table):
     ks = [k for k in table if k in t]
-    # drop a phrase if a longer matched phrase already contains it, or it overlaps in meaning
     return [k for k in ks if not any(k != o and k in o for o in ks)]
 
 
 def score_text(t):
-    t = t.lower()
+    t = norm_dash(t).lower()
     h = sum(HAWK[k] for k in _found(t, HAWK))
     d = sum(DOVE[k] for k in _found(t, DOVE))
     return h, d
 
 
 def hits(t):
-    t = t.lower()
+    t = norm_dash(t).lower()
     return [("hawk", k) for k in _found(t, HAWK) if HAWK[k] > 0] + [("dove", k) for k in _found(t, DOVE)]
 
 
@@ -142,25 +161,136 @@ def word_diff(a, b):
     return toks
 
 
-def parse_statement(date, page, url):
-    paras = statement_paras(page)
+def _count_names(seg):
+    cleaned = re.sub(r",?\s*(?:Vice\s+)?Chair\b", "", seg)
+    parts = [p.strip() for p in re.split(r"\s*;\s*|\s*,\s*(?:and\s+)?|\s+\band\b\s+", cleaned) if len(p.strip()) > 3]
+    return len(parts)
+
+
+def _count_dissents(text):
+    ma = re.search(r"Voting against (?:this|the monetary policy) action (?:was|were)\s+(.+)$", text)
+    if not ma:
+        return 0
+    ag_cnt = 0
+    segs = re.split(r"\s*;\s*(?:and\s+)?|\s+at this meeting,\s*(?:and\s+)?", ma.group(1))
+    for c in segs:
+        head = c.split(", who ", 1)[0].strip()
+        if head:
+            ag_cnt += max(1, _count_names(head))
+    return ag_cnt
+
+
+def parse_vote(text):
+    m = re.search(r"by an?\s+(\d+)\s*[–\-]\s*(\d+)\s+vote", norm_dash(text))
+    if m:
+        return [int(m.group(1)), int(m.group(2))]
+    mf = re.search(r"Voting for the monetary policy action (?:was|were)\s+(.+?)(?=\s+Voting against|\s*$)", text)
+    if not mf:
+        return None
+    for_cnt = _count_names(mf.group(1).rstrip("."))
+    ag_cnt = _count_dissents(text)
+    return [for_cnt, ag_cnt] if for_cnt else None
+
+
+def parse_stance(text, rate, dh, dd, dc=0):
+    low = norm_dash(text).lower()
+    if "decided to raise" in low or "decided to increase" in low:
+        action = "Hike +25bp"
+    elif "decided to lower" in low or "decided to reduce" in low:
+        action = "Cut -25bp"
+    elif "decided to maintain" in low:
+        action = "Hold"
+    else:
+        action = "Unclear"
+
+    if "strong pace" in low:
+        growth = "Strong pace"
+    elif "solid pace" in low:
+        growth = "Solid pace"
+    elif "moderate pace" in low:
+        growth = "Moderate pace"
+    elif "downside risks to employment rose" in low:
+        growth = "Job downside risk"
+    else:
+        growth = "Steady"
+
+    if "supply shocks" in low:
+        infl = "Elevated · supply shocks"
+    elif "deliver price stability" in low or "timelier return" in low:
+        infl = "Elevated · firm on 2%"
+    elif re.search(r"inflation\b[^.;]{0,45}elevated", low):
+        infl = "Elevated"
+    elif "has eased" in low:
+        infl = "Easing"
+    else:
+        infl = "Elevated uncertainty" if "uncertainty" in low else "2% target"
+
+    if "accumulation of more information" in low:
+        guid = "Data-dependent hold"
+    elif "extent and timing of additional adjustments" in low:
+        guid = "Evaluating cut pace"
+    elif "additional adjustments" in low:
+        guid = "Easing bias"
+    elif "timely return" in low or "timelier return" in low:
+        guid = "Restrictive urgency"
+    elif "deliver price stability" in low:
+        guid = "Price-stability commitment"
+    else:
+        guid = "Watch incoming data"
+
+    if "conclude the reduction" in low:
+        bs = "Ending QT Dec 1"
+    elif "initiate purchases of shorter-term" in low:
+        bs = "T-bill buys (ample reserves)"
+    elif "ample reserves" in low:
+        bs = "Ample reserves policy"
+    else:
+        bs = "—"
+
+    ag = []
+    if dh or "preferred to raise" in low or "did not support inclusion of an easing bias" in low:
+        ag.append("hawk dissents")
+    if dd or "preferred to lower" in low:
+        ag.append("dove dissents")
+    if ag:
+        diss = f"{dc} " + ", ".join(ag) if dc else ", ".join(ag)
+    else:
+        diss = "None" if "voting for" in low else "Unanimous / omitted"
+
+    tone = "hawk" if (action.startswith("Hike") or dh or "deliver price stability" in low or "timelier return" in low) else ("dove" if (action.startswith("Cut") or dd) else "neutral")
+    return {"action": action, "growth": growth, "inflation": infl, "guidance": guid, "bs": bs, "dissents": diss, "tone": tone}
+
+
+def build_stmt_obj(date, paras, url):
+    paras = clean_paras(paras)
     text = " ".join(paras)
+    norm_txt = norm_dash(text)
     rate = None
-    m = re.search(r"target range for the federal funds rate (?:at|to) ([\d\-/ ]+?) to ([\d\-/ ]+?) percent", text)
+    m = re.search(
+        r"target range for the federal funds rate(?:\s+by\s+[\d\-/ ]+\s+percentage\s+points?)?\s+(?:at|to)\s+([\d\-/ ]+?)\s+to\s+([\d\-/ ]+?)\s+percent",
+        norm_txt,
+        re.I,
+    )
     if m:
         try:
             rate = [frac(m.group(1)), frac(m.group(2))]
         except Exception:
             rate = None
-    vote = None
-    m = re.search(r"by an? (\d+)\s*[–\-]\s*(\d+) vote", text)
-    if m:
-        vote = [int(m.group(1)), int(m.group(2))]
-    low = text.lower()
-    return {"date": date, "url": url, "paras": paras, "rate": rate, "vote": vote,
-            "dissent_hawk": "preferred to raise" in low or "preferred to increase" in low,
-            "dissent_dove": "preferred to lower" in low or "preferred to reduce" in low or "preferred a" in low and "cut" in low,
-            "phr": [any(s in low for s in subs) for _, _, subs in TRACK]}
+    vote = parse_vote(text)
+    dc = vote[1] if vote else _count_dissents(text)
+    low = norm_txt.lower()
+    dh = "preferred to raise" in low or "preferred to increase" in low or "did not support inclusion of an easing bias" in low
+    dd = "preferred to lower" in low or "preferred to reduce" in low or ("preferred a" in low and "cut" in low)
+    phr = [any(re.search(pat, low) for pat in pats) for _, _, pats in TRACK]
+    return {
+        "date": date, "url": url, "paras": paras, "rate": rate, "vote": vote,
+        "dissent_hawk": dh, "dissent_dove": dd, "phr": phr,
+        "stance": parse_stance(text, rate, dh, dd, dc),
+    }
+
+
+def parse_statement(date, page, url):
+    return build_stmt_obj(date, statement_paras(page), url)
 
 
 def compare(prev, cur):
@@ -173,7 +303,7 @@ def compare(prev, cur):
             continue
         old, new = A[i1:i2], B[j1:j2]
         used = set()
-        for o in old:  # pair each old sentence with its most similar new one, if they are alike enough
+        for o in old:
             best, bj = 0.0, None
             for j, n in enumerate(new):
                 if j in used:
@@ -211,7 +341,7 @@ def compare(prev, cur):
 # ---- dot plot ----------------------------------------------------------------------------
 def fred_vintages(sid, key, start):
     q = urllib.parse.urlencode({"series_id": sid, "api_key": key, "file_type": "json", "observation_start": start,
-                                "realtime_start": "2024-01-01", "realtime_end": "9999-12-31", "limit": 100000})
+                                "realtime_start": "2024-01-01", "realtime_end": dt.date.today().isoformat()})
     data = json.loads(get("https://api.stlouisfed.org/fred/series/observations?" + q))
     return [o for o in data["observations"] if o["value"] not in (".", "")]
 
@@ -306,12 +436,22 @@ def et_today():
         from zoneinfo import ZoneInfo
         return dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     except Exception:
-        return (dt.datetime.utcnow() - dt.timedelta(hours=5)).date().isoformat()
+        now_utc = dt.datetime.now(dt.timezone.utc)
+        return (now_utc - dt.timedelta(hours=5)).date().isoformat()
+
+
+def resolve_out():
+    if "--out" in sys.argv:
+        i = sys.argv.index("--out")
+        if i + 1 < len(sys.argv):
+            return Path(sys.argv[i + 1])
+    return OUT
 
 
 def main():
+    out_path = resolve_out()
     if "--demo" in sys.argv:
-        demo()
+        demo(out_path)
         return
     today = et_today()
     dates = decision_dates()
@@ -322,7 +462,7 @@ def main():
     old = None
     if OUT.exists():
         try:
-            old = json.loads(OUT.read_text())
+            old = json.loads(OUT.read_text(encoding="utf-8"))
         except Exception:
             old = None
     have = {s["date"]: s for s in (old or {}).get("statements", [])}
@@ -330,7 +470,8 @@ def main():
     stm = []
     for d in wanted:
         if d in have and have[d].get("paras"):
-            stm.append(have[d])
+            # Re-parse cached paragraphs cleanly so parser upgrades apply immediately without extra Fed requests
+            stm.append(build_stmt_obj(d, have[d]["paras"], have[d].get("url", "")))
             continue
         url = "https://www.federalreserve.gov/newsevents/pressreleases/monetary%sa.htm" % d.replace("-", "")
         try:
@@ -345,10 +486,9 @@ def main():
     diffs = {}
     for a, b in zip(stm, stm[1:]):
         diffs[b["date"]] = compare(a, b)
-    sep = []
     key = os.environ.get("FRED_API_KEY", "").strip()
     if key:
-        sep = build_sep(key, [d for d in dates if d <= today] , errors)
+        sep = build_sep(key, [d for d in dates if d <= today], errors)
         add_dots(sep, old, errors)
     else:
         errors.append("FRED_API_KEY not set, so the dot plot medians are skipped.")
@@ -356,29 +496,31 @@ def main():
     nxt = next((d for d in dates if d >= today), None)
     out = {"mode": "live", "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "next_decision": nxt,
            "statements": stm, "diffs": diffs, "sep": sep, "track": [[l, k] for l, k, _ in TRACK], "errors": errors}
-    if not stm and old:  # keep what we had if the Fed site could not be reached
+    if not stm and old:
         out["statements"], out["diffs"] = old.get("statements", []), old.get("diffs", {})
         errors.append("No statements could be loaded, so the previous ones were kept.")
-    OUT.write_text(json.dumps(out, indent=1))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(f"fomc.json: {len(stm)} statements, {len(sep)} projections, {len(errors)} errors")
 
 
-def demo():
+def demo(out_path=None):
+    out_path = out_path or OUT
     base = ["The Committee decided to maintain the target range for the federal funds rate at 4 to 4-1/4 percent.",
             "Economic activity has been expanding at a solid pace.", "Inflation remains elevated.",
             "The Committee judges that the risks to achieving its employment and inflation goals are roughly in balance."]
     news = ["The Committee decided to maintain the target range for the federal funds rate at 4 to 4-1/4 percent.",
             "Economic activity has been expanding at a moderate pace.", "Inflation has eased substantially but remains somewhat above target.",
-            "The Committee is attentive to risks to the labor market. It may soon be appropriate to reduce the policy rate."]
-    mk = lambda d, s: {"date": d, "url": "#", "paras": s, "rate": [4.0, 4.25], "vote": [12, 0], "dissent_hawk": False, "dissent_dove": False,
-                       "phr": [any(x in " ".join(s).lower() for x in subs) for _, _, subs in TRACK]}
-    a, b = mk("2026-09-16", base), mk("2026-10-28", news)
+            "The Committee is attentive to the risks to both sides of its dual mandate. It may soon be appropriate to reduce the policy rate."]
+    a = build_stmt_obj("2026-09-16", base, "#")
+    b = build_stmt_obj("2026-10-28", news, "#")
     out = {"mode": "demo", "generated_at": "DEMO", "next_decision": "2026-12-09", "statements": [a, b], "diffs": {b["date"]: compare(a, b)},
            "sep": [{"date": "2026-06-17", "med": {"2026": 3.6, "2027": 3.4, "2028": 3.1}, "lr": 3.0, "dots": {"2026": {"3.375": 4, "3.625": 9, "3.875": 5, "4.125": 1}, "2027": {"3.125": 3, "3.375": 6, "3.625": 5, "3.875": 3, "4.125": 2}, "2028": {"2.875": 4, "3.125": 6, "3.375": 5, "3.625": 3, "3.875": 1}, "LR": {"2.875": 3, "3.0": 9, "3.125": 3, "3.375": 2, "3.625": 2}}},
                    {"date": "2026-09-16", "med": {"2026": 3.9, "2027": 3.6, "2028": 3.1}, "lr": 3.0, "dots": {"2026": {"3.625": 3, "3.875": 10, "4.125": 5, "4.375": 1}, "2027": {"3.125": 2, "3.375": 3, "3.625": 7, "3.875": 5, "4.125": 2}, "2028": {"2.875": 3, "3.125": 6, "3.375": 6, "3.625": 3, "3.875": 1}, "LR": {"2.875": 3, "3.0": 8, "3.125": 4, "3.375": 2, "3.625": 2}}}],
            "track": [[l, k] for l, k, _ in TRACK], "errors": []}
-    OUT.write_text(json.dumps(out, indent=1))
-    print("wrote demo fomc.json")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=1), encoding="utf-8")
+    print(f"wrote demo fomc.json -> {out_path}")
 
 
 if __name__ == "__main__":
