@@ -564,20 +564,23 @@ REL = [
 
 def fetch_initial(sid, api_key, http_get, start, end=None):
     """First-reported values from FRED/ALFRED (tries output_type=4 initial-only, then output_type=2)."""
-    end_d = end or dt.date.today().isoformat()
     base = {"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start,
-            "realtime_start": start, "realtime_end": end_d}
+            "realtime_start": start, "realtime_end": "9999-12-31"}
     data = None
-    for ot in (4, 2):
+    for params in (
+        {**base, "output_type": 4},
+        {"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start, "realtime_start": start, "output_type": 4},
+        {**base, "output_type": 2, "limit": 100000},
+    ):
         try:
-            q = urllib.parse.urlencode({**base, "output_type": ot})
-            data = json.loads(http_get("https://api.stlouisfed.org/fred/series/observations?" + q))
+            data = json.loads(http_get("https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(params)))
             break
         except Exception:  # noqa: BLE001
-            if ot == 2:
-                raise
+            data = None
+    if data is None:
+        raise RuntimeError("HTTP 400/request failed for initial vintages")
     best = {}
-    for o in (data or {}).get("observations", []):
+    for o in data.get("observations", []):
         if o["value"] in (".", ""):
             continue
         d = o["date"]

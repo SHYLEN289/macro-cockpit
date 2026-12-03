@@ -341,7 +341,7 @@ def compare(prev, cur):
 # ---- dot plot ----------------------------------------------------------------------------
 def fred_vintages(sid, key, start):
     q = urllib.parse.urlencode({"series_id": sid, "api_key": key, "file_type": "json", "observation_start": start,
-                                "realtime_start": "2024-01-01", "realtime_end": dt.date.today().isoformat()})
+                                "realtime_start": "2024-01-01", "realtime_end": "9999-12-31", "limit": 100000})
     data = json.loads(get("https://api.stlouisfed.org/fred/series/observations?" + q))
     return [o for o in data["observations"] if o["value"] not in (".", "")]
 
@@ -489,7 +489,10 @@ def main():
     key = os.environ.get("FRED_API_KEY", "").strip()
     if key:
         sep = build_sep(key, [d for d in dates if d <= today], errors)
-        add_dots(sep, old, errors)
+        if sep:
+            add_dots(sep, old, errors)
+        elif old and old.get("sep"):
+            sep = old["sep"]
     else:
         errors.append("FRED_API_KEY not set, so the dot plot medians are skipped.")
         sep = (old or {}).get("sep", [])
