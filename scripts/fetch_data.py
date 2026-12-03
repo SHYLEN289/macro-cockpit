@@ -508,7 +508,8 @@ def build_rates(raw, cfg):
     cuts = cfg["manual"].get("priced_cuts_12m")
     proxy = False
     if cuts is None and g("effr") and g("dgs2"):
-        cuts, proxy = max(0.0, (val(g("effr")) - val(g("dgs2"))) / 0.25), True
+        # Positive = cuts priced (2Y below EFFR); negative = hikes priced (2Y above EFFR)
+        cuts, proxy = (val(g("effr")) - val(g("dgs2"))) / 0.25, True
     return {"cycle": rate_cycle(raw), "curve": curve, "spreads": sp, "move": move, "real": real, "fed": fed,
             "priced_cuts": None if cuts is None else {"value": r(cuts, 1), "proxy": proxy}}
 
