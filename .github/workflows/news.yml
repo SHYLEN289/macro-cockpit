@@ -1,0 +1,35 @@
+name: Update market news
+on:
+  schedule:
+    - cron: "30 0 * * 1-5"    # Asia session / Tokyo open
+    - cron: "0 7 * * 1-5"     # London open / Europe prep
+    - cron: "0 12 * * 1-5"    # Pre-market New York (~7-8am ET)
+    - cron: "0 15 * * 1-5"    # Post US open & 10am data (~10-11am ET)
+    - cron: "0 18 * * 1-5"    # NY afternoon / Treasury auctions (~1-2pm ET)
+    - cron: "0 22 * * 0"      # Sunday futures open
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build market news brief
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/news.py
+      - name: Commit changes
+        run: |
+          git config user.name "macro-bot"
+          git config user.email "macro-bot@users.noreply.github.com"
+          git add docs/news.json
+          git diff --staged --quiet || git commit -m "Update market news"
+          git pull --rebase || true
+          git push
