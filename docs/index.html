@@ -740,7 +740,7 @@ function dailyBias(d) {
     w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}${meta}. ${e.tier === 1 ? "Stay small and flat into the number." : "Watch volatility around the release."}`);
   });
   if (c.blackout && c.blackout.active) w.push("Fed blackout: no Fed speakers, so data and headlines move price.");
-  if (fed.stress) w.push(`Funding stress: SOFR (${nf(fed.sofr, 2)}%) is above the Fed upper bound (${nf(fed.band[1], 2)}%) — watch liquidity tightness.`);
+  if (fed.stress && fed.sofr != null) w.push(`Funding stress: SOFR (${nf(fed.sofr, 2)}%) is above the Fed upper bound${fed.hi != null ? ` (${nf(fed.hi, 2)}%)` : ""} — watch liquidity tightness.`);
   if (vol.state === "backwardation") w.push("VIX curve is inverted: expect fast reversals. Cut size and trade only confirmed moves.");
   else if (vol.vrp && vol.vrp.m1 && vol.vrp.m1.vrp <= -5) w.push(`1M realized vol is still running above VIX (VRP ${sg(vol.vrp.m1.vrp, 1)}): daily swings can stay wider than implied.`);
   (d.triggers || []).filter(x => x.status !== "ok" || x.near).slice(0, 2).forEach(x => w.push(`${x.label} (${x.value}): ${x.status !== "ok" ? "active" : "close to firing"}.`));
@@ -847,10 +847,12 @@ function renderTiles(d) {
       tiles.splice(idx >= 0 ? idx : 0, 0, item);
     }
   }
-  if (!tiles.some(t => /net liq/i.test(t.label)) && d.liquidity && d.liquidity.net_liq != null) {
+  if (!tiles.some(t => /net liq/i.test(t.label)) && d.liquidity && (d.liquidity.net_tn != null || d.liquidity.net_liq != null)) {
     const nl = d.liquidity;
-    const chgB = nl.chg_4w != null ? Math.round(nl.chg_4w) : null;
-    tiles.push({ id: "netliq", label: "Net liquidity", value: "$" + nf(nl.net_liq / 1000, 2) + "T", chg: null, unit: "", sub: (chgB != null ? `${chgB >= 0 ? "+" : ""}$${chgB}B vs 4W ago · ` : "") + "Fed - TGA - RRP" });
+    const tn = nl.net_tn != null ? nl.net_tn : nl.net_liq / 1000;
+    const raw4 = nl.chg4_bn != null ? nl.chg4_bn : nl.chg_4w;
+    const chgB = raw4 != null ? Math.round(raw4) : null;
+    tiles.push({ id: "netliq", label: "Net liquidity", value: "$" + nf(tn, 2) + "T", chg: null, unit: "", sub: (chgB != null ? `${chgB >= 0 ? "+" : "-"}$${Math.abs(chgB)}B 4W · ` : "") + "Fed - TGA - RRP" });
   }
   return `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="muted small">${esc(t.label)}</div><div class="tv">${esc(t.value)}</div>
     <div>${t.chg != null ? `<span class="d ${cls(t.chg)}">${arrow(t.chg)}${nf(Math.abs(t.chg), t.unit === "%" ? 2 : 1)}${t.unit === "%" ? "%" : " bp"}</span> ` : ""}<span class="muted small">${esc(t.sub || "")}</span></div></div>`).join("")}</div>`;
@@ -2655,9 +2657,11 @@ function storyStrip(d) {
     const S = stScore(d), stage = stStage(d, S), def = STORIES[S.top.id];
     const nl = d.liquidity, nw = window.__news && window.__news.mode === "summary" && window.__news.summary;
     const pills = [];
-    if (nl && nl.net_liq != null) {
-      const chg = nl.chg_4w != null ? ` (${nl.chg_4w >= 0 ? "+" : ""}$${Math.round(nl.chg_4w)}B 4W)` : "";
-      pills.push(`<a href="#fedbs" class="chip" style="text-decoration:none;color:inherit">Fed net liquidity: <b>$${nf(nl.net_liq / 1000, 2)}T</b>${chg} →</a>`);
+    if (nl && (nl.net_tn != null || nl.net_liq != null)) {
+      const tn = nl.net_tn != null ? nl.net_tn : nl.net_liq / 1000;
+      const raw4 = nl.chg4_bn != null ? nl.chg4_bn : nl.chg_4w;
+      const chg = raw4 != null ? ` (${raw4 >= 0 ? "+" : "-"}$${Math.abs(Math.round(raw4))}B 4W)` : "";
+      pills.push(`<a href="#fedbs" class="chip" style="text-decoration:none;color:inherit">Fed net liquidity: <b>$${nf(tn, 2)}T</b>${chg} →</a>`);
     }
     if (nw && nw.big_picture) {
       pills.push(`<a href="#news" class="chip" style="text-decoration:none;color:inherit">News pulse: ${esc(nw.big_picture.slice(0, 72))}${nw.big_picture.length > 72 ? "…" : ""} →</a>`);
@@ -2859,10 +2863,11 @@ function viewToday(d) {
   html += `<section class="block">${secHead("Before the open", "Read the triggers, then check whether the other markets agree with the move.")}<div class="grid g2">${renderTriggers(d)}${renderFour(d)}</div></section>`;
   html += `<section class="block">${secHead("Snapshot", "Read once before the open and note anything that moved sharply overnight. These change slowly, so do not watch them intraday.")}${renderTiles(d)}</section>`;
   const r10 = d.rates && d.rates.curve && d.rates.curve.find(x => x.m === "10Y");
+  const s210 = d.rates && d.rates.spreads && d.rates.spreads.s2s10s && d.rates.spreads.s2s10s.bp;
   const cSpread = d.credit && d.credit.bp != null ? `${nf(d.credit.bp, 0)} bp (${d.credit.band || ""})` : "";
   const vNow = d.vol && d.vol.vix != null ? `VIX ${nf(d.vol.vix, 1)} (${d.vol.state || ""})` : "";
   const edNow = [d.energy && d.energy.wti != null ? `WTI $${nf(d.energy.wti, 1)}` : "", d.dollar && d.dollar.dxy != null ? `DXY ${nf(d.dollar.dxy, 1)}` : ""].filter(Boolean).join(" · ");
-  const rNow = r10 ? `10Y ${nf(r10.now, 2)}%${d.rates.s210 != null ? ` · 2s10s ${sg(d.rates.s210, 2)}%` : ""}${d.rates.fed && d.rates.fed.stress ? " · SOFR stress" : ""}` : "";
+  const rNow = r10 ? `10Y ${nf(r10.now, 2)}%${s210 != null ? ` · 2s10s ${sg(s210, 0)} bp` : ""}${d.rates.fed && d.rates.fed.stress ? " · SOFR stress" : ""}` : "";
   html += `<section class="block">${secHead("Deep dives", "Detailed curves, spreads, vol term structure, oil and dollar. Expand only what you need.")}
     <details class="tbl" style="margin-top:10px"><summary><b>Rates &amp; Fed plumbing</b>${rNow ? ` <span class="muted small">— ${esc(rNow)}</span>` : ""}</summary><div style="padding-top:12px">${renderRates(d)}</div></details>
     <details class="tbl" style="margin-top:10px"><summary><b>Credit spreads</b>${cSpread ? ` <span class="muted small">— HY ${esc(cSpread)}</span>` : ""}</summary><div style="padding-top:12px">${renderCredit(d)}</div></details>
