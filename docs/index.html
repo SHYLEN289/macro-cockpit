@@ -651,6 +651,15 @@ const SUMM = {
   "Your instruments": d => (d.instruments || []).map(i => `${i.id}: ${i.tilt_label} backdrop. ${sgn(i.d1_pct)}% today, ${sgn(i.d5_pct)}% over 5 days.${i.warn ? " " + i.warn : ""}`),
   "Rate cycle": d => { const c = d.rates && d.rates.cycle; return c ? [`Phase: ${c.phase}. ${CYCN[c.phase === "HOLD" ? "PEAK" : c.phase]}.`] : []; },
   "FOMC": d => { const I = fomcInfo(d), o = []; if (I.nx) o.push(I.days === 0 ? "FOMC decision is today." : `Next FOMC decision: ${I.nx.date} at ${I.nx.time} ET, ${I.days} days away.`); if (I.stage) o.push("Stage of the day: " + ({ pre: "before the statement, stay patient", st: "statement, do not trade the first spike", pc: "press conference, watch for acceptance", post: "after the press conference, trade with the drift", next: "next day, the verdict" })[I.stage] + "."); return o; },
+  "History": d => { const h = d.history || []; return h.length ? [`${h.length} daily snapshots loaded (${h[0].date} to ${h[h.length - 1].date}). Latest posture: ${h[h.length - 1].posture}.`] : []; },
+  "Story": d => {
+    const S = stScore(d), sg1 = STORIES[S.top.id], stage = stStage(d, S), X = S.X, o = [];
+    o.push(`Active story: ${stTitle(S.top.id, X)} (${S.pinned ? "pinned by you" : `${S.top.score}/100 match, ${S.kind}`}), stage: ${STAGES[stage.n][0]}.`);
+    o.push(`Data rule: ${sg1.rule || sg1.why}`);
+    if (S.top.id === "higher" && fin(X.nqy) && X.nqy >= 0.25) o.push(`Cross-current: Macro scores Higher-for-longer, yet 60d NQ vs 10Y corr is ${sg(X.nqy, 2)} — watch 2Y yields on releases to see if the story is shifting.`);
+    const nx = d.calendar && d.calendar.next_tier1; if (nx) o.push(`Next Tier 1 test: ${nx.name} on ${fmtDay(nx.date)}${nx.time ? ` (${nx.time} ET)` : ""}.`);
+    return o;
+  },
   "Posture": d => d.posture ? [`${d.posture.level}. ${d.posture.guidance}`] : [],
 };
 function sumBlock(t) {
@@ -2104,7 +2113,7 @@ function viewHistory(d) {
 
 /* ---------- story page ---------- */
 const SKEY = "mc-story-v1";
-const ST = Object.assign({ sentence: "", headline: "", log: [] }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
+const ST = Object.assign({ sentence: "", headline: "", pin: "auto", log: [] }, (() => { try { return JSON.parse(localStorage.getItem(SKEY)) || {}; } catch (e) { return {}; } })());
 const stSave = () => { try { localStorage.setItem(SKEY, JSON.stringify(ST)); } catch (e) { /* ignore */ } };
 const fin = v => typeof v === "number" && isFinite(v);
 
@@ -2115,24 +2124,30 @@ const STAGES = [
   ["Exhaustion", "Confirming news stops moving price. The thing everyone wanted happens and the market barely reacts.", "Do not add. Watch for the shift."],
   ["Shift", "A new story takes over, and everyone positioned for the old one exits at once.", "Violent. Act only on confirmation: a catalyst, a broken level, and order flow."],
 ];
-const RXL = [["hot", "CPI comes in hot"], ["cool", "CPI comes in cool"], ["strong", "Jobs come in strong"], ["weak", "Jobs come in weak"], ["hawk", "The Fed sounds hawkish"], ["dove", "The Fed sounds dovish"]];
+const RXL = [["hot", "CPI / inflation comes in hot"], ["cool", "CPI / inflation comes in cool"], ["strong", "Jobs / growth come in strong"], ["weak", "Jobs / growth come in weak"], ["hawk", "The Fed sounds hawkish"], ["dove", "The Fed sounds dovish"]];
 const STORIES = {
   soft: { title: "Soft landing: the Fed can cut", sentence: "Inflation is easing, jobs are holding, and the Fed can keep cutting.",
+    rule: "GOOD NEWS = GOOD NEWS — healthy growth + cooling inflation supports cuts and lifts NQ/ES.",
     why: "Good news is good news. The economy is fine and cuts support valuations, so dips get bought.",
     rx: { hot: "Dents the story. Yields rise and NQ sells, and it hurts more if everyone is long.", cool: "Confirms it, but the gain is smaller because cuts are already priced.", strong: "Good news. The economy is fine, so NQ rallies.", weak: "Fine if it is mild. A big miss turns this into a growth scare.", hawk: "Hurts. The story needs cuts, so NQ sells more than ES.", dove: "Confirms, but mostly priced already. Expect a small move." } },
   higher: { title: "Higher for longer: sticky inflation", sentence: "Inflation is sticky, so the Fed stays tight and yields stay high.",
+    rule: "GOOD NEWS = BAD NEWS — strong jobs/growth keeps the Fed tight, pushes yields up, and hurts NQ.",
     why: "Good news is bad news. Strong data keeps the Fed tight, yields rise, and growth stocks pay for it.",
     rx: { hot: "Confirms the story. Yields jump and NQ drops more than ES.", cool: "Relief, and possibly the first sign of a new story. Watch whether it holds through the open.", strong: "Bad news. A hot labor market keeps the Fed tight, so yields rise and NQ sells.", weak: "Relief rally, because it gives the Fed room to ease.", hawk: "Confirms it. NQ underperforms ES.", dove: "Breaks the story. A big move, in the other direction, for anyone positioned for higher rates." } },
   growth: { title: "Growth scare: the economy is cracking", sentence: "The economy is weakening, so bad news is bad news and the Fed is behind.",
+    rule: "BAD NEWS = BAD NEWS — weak data confirms recession risk; stocks drop and bonds catch a bid.",
     why: "Weak data hurts. Money moves toward bonds and defensives, and cyclicals lag.",
     rx: { hot: "Awkward. It blocks the cuts the market wants, so stocks sell.", cool: "Helpful, because it lets the Fed respond to weak growth.", strong: "Relief. It eases the fear, so cyclicals and NQ bounce.", weak: "Bad news is bad news. Stocks fall and bonds rally.", hawk: "Policy-mistake fear. Stocks sell.", dove: "Helps only if growth fears are easing. Otherwise the market reads it as a worse backdrop." } },
   risk: { title: "Risk-off: stress is spreading", sentence: "Stress is spreading across credit, volatility and the dollar, and the market is protecting itself.",
+    rule: "STRESS OWNS THE TAPE — good news fades fast and bad news hits hard across all risk assets.",
     why: "Everything is read through fear. Correlations rise, good news fades fast, and bad news hits hard.",
     rx: { hot: "Hits hard. Selling extends and dip-buying fails.", cool: "A bounce that often fades. Do not trust the first move.", strong: "Fades quickly. Stress is in charge, not the data.", weak: "Hits hard. It confirms the fear.", hawk: "Adds to the stress. Expect wide ranges.", dove: "A short relief rally. Wait for credit and the VIX curve to confirm." } },
   oil: { title: "Oil shock: energy is driving inflation fears", sentence: "Oil is driving inflation fears and lifting the headline numbers.",
+    rule: "ENERGY & HEADLINE INFLATION RULE — watch Core vs Headline; oil spikes squeeze growth stocks.",
     why: "Energy leads while consumers and growth stocks lag. Watch core, because the Fed looks through energy.",
     rx: { hot: "Check core first. If only the headline is hot because of energy, the first spike usually fades.", cool: "Relief, if core cooled too. Otherwise the market looks through it.", strong: "Mixed. It adds to the rate worry while oil already squeezes consumers.", weak: "Raises growth fear. Oil and stocks can fall together.", hawk: "Hurts growth stocks. Energy holds up better.", dove: "Helps, but oil limits how far the Fed can go." } },
   liquidity: { title: "Liquidity is the driver", sentence: "Money in the system is driving the market, more than the data.",
+    rule: "LIQUIDITY > DATA — Fed balance sheet, TGA, and RRP plumbing flows overpower single prints.",
     why: "The tide matters more than any single release. Improving liquidity lifts risk assets, tightening drains them.",
     rx: { hot: "Matters less than liquidity. Watch whether funding conditions change.", cool: "Helps at the margin. Liquidity is still the main driver.", strong: "Little reaction unless it changes liquidity or Fed policy.", weak: "Little reaction unless it changes liquidity or Fed policy.", hawk: "Matters if it means a faster drain of the balance sheet.", dove: "Matters if it means more liquidity." } },
 };
@@ -2165,9 +2180,10 @@ function stScore(d) {
     const tot = L[id].reduce((n, e) => n + e[1], 0), got = L[id].reduce((n, e) => n + (e[2] ? e[1] : 0), 0);
     return { id, score: Math.round(got / tot * 100), ev: L[id].map(e => ({ t: e[0], met: !!e[2] })) };
   }).sort((a, b) => b.score - a.score);
-  const t = out[0], u = out[1];
-  const kind = t.score >= 55 && t.score - u.score >= 12 ? "clear" : t.score >= 40 ? "mixed" : "none";
-  return { list: out, top: t, next: u, kind, X };
+  const auto = out[0], pin = ST.pin && STORIES[ST.pin] ? out.find(x => x.id === ST.pin) : null;
+  const t = pin || auto, u = out.find(x => x.id !== t.id) || out[1];
+  const kind = pin ? "clear" : (t.score >= 55 && t.score - u.score >= 12 ? "clear" : t.score >= 40 ? "mixed" : "none");
+  return { list: out, top: t, auto, next: u, kind, X, pinned: !!pin };
 }
 function stTitle(id, X) { return id === "liquidity" ? (X.liq.direction === "improving" ? "Liquidity tailwind: money is flowing in" : X.liq.direction === "tightening" ? "Liquidity drain: money is flowing out" : STORIES.liquidity.title) : STORIES[id].title; }
 
@@ -2188,11 +2204,19 @@ function stStage(d, S) {
   return { n, crowd, exh, lad };
 }
 
-function stTest(d, X) {
-  const q = [];
-  if (fin(X.nqy)) q.push(X.nqy <= -0.25 ? ["watch", `Nasdaq and yields move opposite (${sg(X.nqy, 2)}). When yields rise, NQ falls. The market is worried about the Fed, not the economy, so good news is bad news.`]
-    : X.nqy >= 0.25 ? ["ok", `Nasdaq and yields move together (${sg(X.nqy, 2)}). The market is worried about growth, so good news is good news.`]
-    : ["neutral", `Nasdaq and yields have no clear link (${sg(X.nqy, 2)}). Rates are not the driver right now.`]);
+function stTest(d, X, S) {
+  const q = [], sid = S && S.top ? S.top.id : "";
+  if (fin(X.nqy)) {
+    if (sid === "higher" && X.nqy >= 0.25) {
+      q.push(["watch", `Cross-current: Macro points to Higher for longer, yet 60d Nasdaq vs 10Y correlation is ${sg(X.nqy, 2)} (moving together). Either NQ is temporarily ignoring yields (fragile) or the market is shifting stories — watch 2Y yields on data prints.`]);
+    } else if (sid === "soft" && X.nqy <= -0.25) {
+      q.push(["watch", `Cross-current: Macro points to Soft landing, yet Nasdaq falls when 10Y yields rise (${sg(X.nqy, 2)}). Bond yields are still biting tech multiples on hot prints.`]);
+    } else {
+      q.push(X.nqy <= -0.25 ? ["watch", `Nasdaq and yields move opposite (${sg(X.nqy, 2)}). When yields rise, NQ falls — the market is worried about the Fed, so good news acts like bad news.`]
+        : X.nqy >= 0.25 ? ["ok", `Nasdaq and yields move together (${sg(X.nqy, 2)}). The market is tolerant of yields or growth-focused, so good news helps.`]
+        : ["neutral", `Nasdaq and yields have no clear link (${sg(X.nqy, 2)}). Rates are not the sole driver right now.`]);
+    }
+  }
   if (fin(X.stb)) q.push(X.stb >= 0.3 ? ["alert", `Stocks and bonds move together (${sg(X.stb, 2)}). Inflation, not growth, is the worry, and bonds stop hedging stocks.`]
     : X.stb <= -0.3 ? ["ok", `Stocks and bonds move opposite (${sg(X.stb, 2)}). That is the normal pattern, and bonds still hedge stocks.`]
     : ["neutral", `Stocks and bonds are loosely linked (${sg(X.stb, 2)}).`]);
@@ -2205,27 +2229,53 @@ function stThree(d) {
   A.push(["Is the environment calm or stressed?", d.posture.level === "Normal" ? "ok" : d.posture.level === "Elevated" ? "watch" : "crisis", `${d.posture.level} posture. ${d.posture.reasons[0] || ""}`]);
   const worse = (g && g.direction === "deteriorating") || (c && c.mo_bp >= 25) || (v && v.d5 >= 2), better = (g && g.direction === "improving") || (c && c.mo_bp <= -25);
   A.push(["Is it getting better or worse?", worse ? "watch" : better ? "ok" : "neutral", worse ? "Getting worse. The regime, credit or the VIX has turned the wrong way." : better ? "Getting better. The regime or credit is improving." : "No clear change this week."]);
-  const evs = d.calendar ? d.calendar.events.filter(e => e.tier <= 2 && e.date >= today).sort((a, b) => a.date.localeCompare(b.date)) : [], e0 = evs[0];
-  A.push(["Is there an event today that can change it?", e0 && e0.date === today ? "alert" : e0 && dayDiff(e0.date, today) <= 2 ? "watch" : "ok", !e0 ? "Nothing scheduled." : e0.date === today ? `Yes. ${e0.name}${e0.time ? " at " + e0.time + " ET" : ""}.` : `Not today. Next is ${e0.name} on ${fmtDay(e0.date)}.`]);
+  const ff = (d.calendar && d.calendar.ff_events || []).filter(e => e.date >= today && (e.impact === "High" || e.impact === "Medium")).map(e => ({ date: e.date, time: e.time, name: e.title, tier: e.impact === "High" ? 1 : 2 }));
+  const evs = (ff.length ? ff : (d.calendar ? d.calendar.events.filter(e => e.tier <= 2 && e.date >= today) : [])).sort((a, b) => a.date.localeCompare(b.date));
+  const e0 = evs[0];
+  A.push(["Is there an event today that can change it?", e0 && e0.date === today ? "alert" : e0 && dayDiff(e0.date, today) <= 2 ? "watch" : "ok", !e0 ? "Nothing scheduled." : e0.date === today ? `Yes. ${e0.name}${e0.time ? " at " + e0.time + " ET (" + etLocal(e0.date, e0.time) + " yours)" : ""}.` : `Not today. Next is ${e0.name} on ${fmtDay(e0.date)}.`]);
   return A;
 }
 
-function stRxRow(ev, id) { // which story row an event maps to
-  const n = ev.name;
-  if (/CPI|PCE|PPI/i.test(n)) return ["hot", "cool", "Hot", "Cool"];
-  if (/Jobs|NFP|payroll/i.test(n)) return ["strong", "weak", "Strong", "Weak"];
-  if (/FOMC (decision|minutes)/i.test(n)) return ["hawk", "dove", "Hawkish", "Dovish"];
+function stRxRow(name) {
+  const n = String(name || "");
+  if (/inflation expect|cpi|pce|ppi/i.test(n)) return ["hot", "cool", "Hot / higher", "Cool / lower"];
+  if (/claims/i.test(n)) return ["weak", "strong", "Higher claims (weaker jobs)", "Lower claims (tighter jobs)"];
+  if (/unemployment rate/i.test(n)) return ["weak", "strong", "Higher rate (weaker jobs)", "Lower rate (tighter jobs)"];
+  if (/jobs|nfp|non-?farm|payroll|ism|gdp|retail|adp|jolts|earnings|sentiment/i.test(n)) return ["strong", "weak", "Beat (stronger)", "Miss (weaker)"];
+  if (/fomc|federal funds|rate|projections|minutes/i.test(n)) return ["hawk", "dove", "Hawkish surprise", "Dovish surprise"];
   return null;
 }
+
+function stThisWeekDecode(d, S) {
+  const today = etToday(), st = STORIES[S.top.id], c = d.calendar || {};
+  const ff = (c.ff_events || []).filter(e => e.date >= today && (e.impact === "High" || e.impact === "Medium"));
+  const list = ff.length ? ff.slice(0, 6) : (c.events || []).filter(e => e.date >= today && e.tier <= 2).slice(0, 6).map(e => ({ date: e.date, time: e.time, title: e.name, impact: e.tier === 1 ? "High" : "Medium", forecast: null, previous: null }));
+  if (!list.length) return `<p class="muted small">No High/Medium releases scheduled in the current window.</p>`;
+  return `<div class="scroll"><table class="rel"><tr><th class="tal">Upcoming release</th><th class="tal">Est / Prev</th><th class="tal">If hot / beat under "${esc(stTitle(S.top.id, S.X))}"</th><th class="tal">If cool / miss under this story</th></tr>
+    ${list.map(e => {
+      const m = stRxRow(e.title);
+      const est = e.forecast ? `Est <b>${esc(e.forecast)}</b>` : `<span class="muted">No est yet</span>`;
+      const prev = e.previous ? ` · Prev ${esc(e.previous)}` : "";
+      const when = `${fmtDay(e.date)}${e.time ? " · " + esc(etLocal(e.date, e.time)) : ""}`;
+      return `<tr>
+        <td class="tal"><b>${esc(e.title)}</b><div class="small muted">${esc(when)}</div></td>
+        <td class="tal">${est}<div class="small muted">${prev ? prev.slice(3) : ""}</div></td>
+        <td class="tal small">${m ? `<b>${esc(m[2])}:</b> ${esc(st.rx[m[0]])}` : "Read reaction in 2Y yield first."}</td>
+        <td class="tal small">${m ? `<b>${esc(m[3])}:</b> ${esc(st.rx[m[1]])}` : "Fade knee-jerk spike if yields don't follow."}</td>
+      </tr>`;
+    }).join("")}
+  </table></div>`;
+}
+
 function stPrep(d, S, pos) {
   const today = etToday(), evs = (d.calendar ? d.calendar.events : []).filter(e => e.tier === 1 && e.date >= today).slice(0, 3), R = d.releases || [], st = STORIES[S.top.id];
-  const ids = { CPI: ["cpi_yoy", "core_cpi_mom"], "Jobs report (NFP)": ["nfp", "unrate"], PPI: ["ppi_mom"], "Retail sales": ["retail_mom"], "PCE inflation": ["core_pce_mom"] };
+  const ids = { CPI: ["cpi_yoy", "core_cpi_mom", "cpi_mom", "core_cpi_yoy"], "Jobs report (NFP)": ["nfp", "unrate"], PPI: ["ppi_mom"], "Retail sales": ["retail_mom"], "PCE inflation": ["core_pce_mom"] };
   const crowded = pos && fin(pos.lev_index) ? (pos.lev_index >= 70 ? "Longs are crowded, so a hot or hawkish surprise hurts more." : pos.lev_index <= 30 ? "Shorts are crowded, so a cool or dovish surprise squeezes harder." : "Positioning is not extreme, so neither side is clearly trapped.") : "Positioning data is not available.";
   if (!evs.length) return `<p class="muted small">No Tier 1 release is in the calendar window.</p>`;
   return evs.map(e => {
-    const m = stRxRow(e), cons = (ids[e.name] || []).map(id => R.find(r => r.id === id && r.next_date === e.date && r.next_expected != null)).filter(Boolean);
+    const m = stRxRow(e.name), cons = (ids[e.name] || []).map(id => R.find(r => r.id === id && r.next_date === e.date && r.next_expected != null)).filter(Boolean);
     return `<div class="layer"><div class="cardhead" style="margin-bottom:4px"><h3 style="font-size:14px">${esc(e.name)}</h3><span class="muted small">${fmtDay(e.date)}${e.time ? ", " + esc(e.time) + " ET, " + esc(etLocal(e.date, e.time)) + " your time" : ""}</span></div>
-      <div class="rows"><div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Consensus.</b> ${/FOMC/i.test(e.name) ? "A rate decision is usually priced in, so the statement, the dots and the press conference carry the surprise." : cons.length ? cons.map(r => `${esc(r.label)} ${uStr(r.next_expected, r)}`).join(", ") + ". Check how wide the range of forecasts is." : "The number appears in the Calendar scoreboard in release week. Check how wide the range of forecasts is."}</div><span></span></div>
+      <div class="rows"><div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Consensus.</b> ${/FOMC/i.test(e.name) ? "A rate decision is usually priced in, so the statement, the dots and the press conference carry the surprise." : cons.length ? cons.map(r => `${esc(r.label)} ${uStr(r.next_expected, r)}`).join(", ") + ". Check how wide the range of forecasts is." : "The number appears in the Calendar tab in release week. Check how wide the range of forecasts is."}</div><span></span></div>
       <div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Under this story.</b> ${m ? `<b>${m[2]}:</b> ${esc(st.rx[m[0]])}<br><b>${m[3]}:</b> ${esc(st.rx[m[1]])}` : "Read the number against the story, not by itself."}</div><span></span></div>
       <div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Crowded side.</b> ${esc(crowded)}</div><span></span></div></div></div>`;
   }).join("") + `<details class="tbl"><summary>After the release: what usually happens</summary><div class="small" style="padding-top:8px">
@@ -2239,24 +2289,31 @@ function stPrep(d, S, pos) {
 function viewStory(d) {
   if (!d.instruments.length) return `<div class="card"><p>Add at least one instrument in config.json.</p></div>`;
   if (!BS.inst || !d.instruments.some(i => i.id === BS.inst)) BS.inst = d.instruments[0].id;
-  const S = stScore(d), top = S.top, X = S.X, sg1 = STORIES[top.id], title = stTitle(top.id, X), stage = stStage(d, S), q3 = stThree(d), test = stTest(d, X);
+  const S = stScore(d), top = S.top, X = S.X, sg1 = STORIES[top.id], title = stTitle(top.id, X), stage = stStage(d, S), q3 = stThree(d), test = stTest(d, X, S);
   const pos = d.positioning && d.positioning[BS.inst], next = S.next;
-  const conf = S.kind === "clear" ? ["ok", "Clear story"] : S.kind === "mixed" ? ["watch", "Two stories compete"] : ["neutral", "No clear story"];
+  const conf = S.pinned ? ["watch", "Manually pinned"] : S.kind === "clear" ? ["ok", "Clear story"] : S.kind === "mixed" ? ["watch", "Two stories compete"] : ["neutral", "No clear story"];
   const evHtml = (s) => `<div class="rows">${s.ev.map(e => `<div class="row" style="padding:5px 0">${e.met ? ICON.support : ICON.neutral}<div class="small ${e.met ? "" : "muted"}">${esc(e.t)}${e.met ? "" : ", not seen"}</div><span></span></div>`).join("")}</div>`;
   const sentence = ST.sentence || sg1.sentence;
-  const rxRows = RXL.map(([k, lab]) => `<tr><td style="text-align:left"><b>${esc(lab)}</b></td><td style="text-align:left">${esc(sg1.rx[k])}</td>${S.kind !== "clear" ? `<td style="text-align:left" class="muted">${esc(STORIES[next.id].rx[k])}</td>` : ""}</tr>`).join("");
+  const rxRows = RXL.map(([k, lab]) => `<tr><td style="text-align:left"><b>${esc(lab)}</b></td><td style="text-align:left">${esc(sg1.rx[k])}</td>${!S.pinned && S.kind !== "clear" ? `<td style="text-align:left" class="muted">${esc(STORIES[next.id].rx[k])}</td>` : ""}</tr>`).join("");
   const log = ST.log.slice().reverse();
+  const nw = window.__news && window.__news.summary;
+  const nwTxt = nw && (nw.big_picture || (nw.session_brief && nw.session_brief.headline_driver)) ? (nw.session_brief && nw.session_brief.headline_driver ? `${nw.session_brief.headline_driver} ${nw.big_picture || ""}` : nw.big_picture) : "";
+  const pinBtn = (id, lab) => `<button type="button" class="nwpill${(ST.pin || "auto") === id ? " on" : ""}" data-stpin="${esc(id)}">${esc(lab)}</button>`;
   POST.push(() => wireStory(d, S, stage));
   return `${secHead("Story", "The market trades one story at a time, and every data point is read through it. Find the story first, then ask how the next number fits.")}
     <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Three questions for today</h3><span class="muted small">${etToday()}</span></div><div class="rows">${q3.map(q => `<div class="row" style="padding:7px 0">${ICON[q[1]]}<div class="small"><b>${esc(q[0])}</b><br>${esc(q[2])}</div><span></span></div>`).join("")}</div></div>
     <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>The story right now</h3><span class="chip">${ICON[conf[0]]} ${esc(conf[1])}</span></div>
+      <div class="warn" style="margin:2px 0 10px"><b>${esc(sg1.rule)}</b></div>
       <p style="font-size:20px;font-weight:650;margin:2px 0 6px">${esc(title)}</p>
       <p style="margin-bottom:6px">${esc(sg1.why)}</p>
-      <p class="muted small" style="margin-bottom:12px">Match score ${top.score} of 100.${S.kind !== "clear" ? ` Runner-up: ${esc(stTitle(next.id, X))} (${next.score}). When two stories compete, read the table below for both.` : ""}</p>
-      <div class="grid g2" style="align-items:start"><div><h3 style="font-size:14px;margin-bottom:4px">What supports it</h3>${evHtml(top)}</div>${S.kind !== "clear" ? `<div><h3 style="font-size:14px;margin-bottom:4px">Runner-up: ${esc(stTitle(next.id, X))}</h3>${evHtml(next)}</div>` : `<div class="warn">Do not invent your own story and trade it. Trade the story the market is using, even if you think it is wrong. A crowded story can stay crowded for weeks.</div>`}</div>
+      <p class="muted small" style="margin-bottom:10px">${S.pinned ? `Model top score: ${esc(stTitle(S.auto.id, X))} (${S.auto.score}/100). ` : `Match score ${top.score} of 100. `}${!S.pinned && S.kind !== "clear" ? `Runner-up: ${esc(stTitle(next.id, X))} (${next.score}). When two stories compete, read the table below for both.` : ""}</p>
+      <div class="calbar-grp" style="margin-bottom:12px"><span class="small muted">Active story / test scenario:</span>${pinBtn("auto", `Auto (${stTitle(S.auto.id, X).split(":")[0]})`)}${Object.entries(STORIES).map(([id, v]) => pinBtn(id, v.title.split(":")[0])).join("")}</div>
+      ${nwTxt ? `<div class="now" style="margin-bottom:12px"><b class="t">Live headline story (from News tab)</b><div>${esc(nwTxt)}</div></div>` : ""}
+      <div class="grid g2" style="align-items:start"><div><h3 style="font-size:14px;margin-bottom:4px">What supports it</h3>${evHtml(top)}</div>${!S.pinned && S.kind !== "clear" ? `<div><h3 style="font-size:14px;margin-bottom:4px">Runner-up: ${esc(stTitle(next.id, X))}</h3>${evHtml(next)}</div>` : `<div class="warn">Do not invent your own story and trade it. Trade the story the market is using, even if you think it is wrong. A crowded story can stay crowded for weeks.</div>`}</div>
       <div class="fields" style="margin-top:14px;grid-template-columns:1fr"><label class="field">What do the headlines keep repeating this week?<input type="text" id="st-head" value="${esc(ST.headline)}" placeholder="For example: rate cuts, tariffs, sticky inflation"></label>
-      <label class="field">My story in one sentence. If you cannot say it in one sentence, you do not know it yet.<input type="text" id="st-sent" value="${esc(sentence)}"></label></div>
-      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="st-use">Use the suggestion</button><button class="btn pri" id="st-save">Save this week's story</button></div></div>
+      <label class="field">My story in one sentence${ST.sentence && ST.sentence !== sg1.sentence ? ` <span class="muted small">(differs from current story suggestion)</span>` : ""}.<input type="text" id="st-sent" value="${esc(sentence)}"></label></div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="st-use">Use current suggestion</button>${nwTxt ? `<button class="btn" id="st-pullnw">Pull from News brief</button>` : ""}<button class="btn pri" id="st-save">Save this week's story</button></div></div>
+    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>This week's releases translated through "${esc(title.split(":")[0])}"</h3><span class="muted small">Good news vs bad news right now</span></div>${stThisWeekDecode(d, S)}</div>
     <div class="grid g2" style="align-items:start;margin-bottom:14px">
       <div class="card"><div class="cardhead"><h3>Where is the story in its life?</h3><span class="muted small">Estimate, with the evidence</span></div>
         <div class="stage">${STAGES.map((s, k) => `<div class="${k === stage.n ? "on" : ""}"><b>${s[0]}</b></div>`).join("")}</div>
@@ -2266,9 +2323,9 @@ function viewStory(d) {
         <p class="muted small" style="margin-top:10px">The easy money is early and the violent money is at the end. Crowding says the risk is high, not when it ends. For a Shift you need all three: a real catalyst, a broken level, and order flow confirming it. Tick those in the Bias builder.</p></div>
       <div class="card"><div class="cardhead"><h3>How the market is reading the news</h3><span class="muted small">Last 60 days</span></div>
         ${test.length ? `<div class="rows">${test.map(t => `<div class="row" style="padding:7px 0">${ICON[t[0]]}<div class="small">${esc(t[1])}</div><span></span></div>`).join("")}</div>` : `<p class="muted small">Not enough price history yet.</p>`}
-        <p class="muted small" style="margin-top:10px">The lesson's test: which way do yields move on good news? If yields jump on strong data and stocks fall, the market is worried about the Fed.</p></div></div>
+        <p class="muted small" style="margin-top:10px">The test: which way do 2Y/10Y yields move on strong data? If yields jump on strong jobs/CPI and NQ falls, the market is worried about the Fed.</p></div></div>
     <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>How the story changes the reaction</h3><span class="muted small">Same number, different story</span></div>
-      <div class="scroll"><table class="rel"><tr><th style="text-align:left">If</th><th style="text-align:left">${esc(title)}</th>${S.kind !== "clear" ? `<th style="text-align:left">${esc(stTitle(next.id, X))}</th>` : ""}</tr>${rxRows}</table></div>
+      <div class="scroll"><table class="rel"><tr><th style="text-align:left">If</th><th style="text-align:left">${esc(title)}</th>${!S.pinned && S.kind !== "clear" ? `<th style="text-align:left">${esc(stTitle(next.id, X))}</th>` : ""}</tr>${rxRows}</table></div>
       <p class="muted small" style="margin-top:8px">NQ is rate-sensitive and feels real yields first, so on a rates day expect NQ to move more than ES. Strong jobs can be good or bad news, and only the story tells you which.</p></div>
     <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Before the next big release</h3><span class="muted small">Your three lines, started for you</span></div>${stPrep(d, S, pos)}</div>
     <div class="card"><div class="cardhead"><h3>Story log</h3><span class="muted small">${log.length} saved</span></div>
@@ -2279,7 +2336,17 @@ function wireStory(d, S, stage) {
   const sent = $("#st-sent"), head = $("#st-head");
   if (head) head.addEventListener("change", () => { ST.headline = head.value.trim(); stSave(); });
   if (sent) sent.addEventListener("change", () => { ST.sentence = sent.value.trim(); stSave(); });
-  const use = $("#st-use"); if (use) use.addEventListener("click", () => { ST.sentence = STORIES[S.top.id].sentence; stSave(); render(d); });
+  document.querySelectorAll("[data-stpin]").forEach(b => b.addEventListener("click", () => {
+    ST.pin = b.dataset.stpin;
+    if (ST.pin !== "auto" && STORIES[ST.pin]) ST.sentence = STORIES[ST.pin].sentence;
+    else ST.sentence = STORIES[S.auto.id].sentence;
+    stSave(); const y = window.scrollY; render(d); window.scrollTo(0, y);
+  }));
+  const pull = $("#st-pullnw"); if (pull) pull.addEventListener("click", () => {
+    const nw = window.__news && window.__news.summary;
+    if (nw) { ST.headline = (nw.watch_tickers && nw.watch_tickers.length ? nw.watch_tickers.join(", ") + " — " : "") + (nw.big_picture || ""); stSave(); const y = window.scrollY; render(d); window.scrollTo(0, y); }
+  });
+  const use = $("#st-use"); if (use) use.addEventListener("click", () => { ST.sentence = STORIES[S.top.id].sentence; stSave(); const y = window.scrollY; render(d); window.scrollTo(0, y); });
   const sv = $("#st-save"); if (sv) sv.addEventListener("click", () => {
     const now = new Date(etToday() + "T00:00:00Z"), dow = (now.getUTCDay() + 6) % 7, wk = addDays(etToday(), -dow);
     const e = { date: wk, story: stTitle(S.top.id, S.X), stage: STAGES[stage.n][0], sentence: (sent && sent.value.trim()) || STORIES[S.top.id].sentence, headline: (head && head.value.trim()) || "" };
