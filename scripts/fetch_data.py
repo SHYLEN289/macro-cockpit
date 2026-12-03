@@ -849,8 +849,9 @@ def append_history(row):
     if HIST.exists():
         with HIST.open() as f:
             rd = csv.DictReader(f)
-            rows = [x for x in rd if x["date"] != row["date"]]
+            rows = [x for x in rd if x.get("date") and x["date"] != row["date"]]
     rows.append({k: ("" if v is None else v) for k, v in row.items()})
+    rows.sort(key=lambda x: x["date"])
     with HIST.open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=header)
         w.writeheader()
@@ -911,6 +912,16 @@ def main():
         "energy": energy, "dollar": dollar, **ex,
     }
     out["tag"] = extras.daily_tag(latest, post, regime, vol, rates, fm=fm, credit=credit)
+    if not a.demo and not a.no_history:
+        append_history({"date": latest, "posture": post["level"], "regime_avg": regime and regime["avg"],
+                        "regime": regime and regime["label"],
+                        "vix": r(vals["vix"], 2), "hy_bp": r(vals["hy_bp"], 1),
+                        "us10y": r(vals["dgs10"], 2), "wti": r(vals["wti"], 2), "dxy": r(vals["dxy"], 2),
+                        "alerts": post["counts"]["alert"], "watches": post["counts"]["watch"],
+                        "vix_state": vol and vol["state"], "rate_phase": rates["cycle"]["phase"] if rates.get("cycle") else None,
+                        "four_market": fm and fm["verdict"], "tag": out["tag"]})
+        pub = ROOT / "docs" / "history.csv"
+        pub.write_text(HIST.read_text())
     out["history"] = (extras.demo_history(raw, post["level"], regime, S) if a.demo else extras.load_history(HIST))
     out["version"] = 2
     outp = Path(a.out)
@@ -918,15 +929,6 @@ def main():
     outp.write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     print(f"Wrote {outp} ({outp.stat().st_size // 1024} KB), mode={out['meta']['mode']}, posture={post['level']}, "
           f"errors={len(errors)}")
-    if not a.demo and not a.no_history:
-        append_history({"date": latest, "posture": post["level"], "regime_avg": regime and regime["avg"],
-                        "regime": regime and regime["label"], "vix": vals["vix"], "hy_bp": vals["hy_bp"],
-                        "us10y": vals["dgs10"], "wti": vals["wti"], "dxy": vals["dxy"],
-                        "alerts": post["counts"]["alert"], "watches": post["counts"]["watch"],
-                        "vix_state": vol and vol["state"], "rate_phase": rates["cycle"]["phase"] if rates.get("cycle") else None,
-                        "four_market": fm and fm["verdict"], "tag": out["tag"]})
-        pub = ROOT / "docs" / "history.csv"
-        pub.write_text(HIST.read_text())
 
 
 if __name__ == "__main__":

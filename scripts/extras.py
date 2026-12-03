@@ -918,8 +918,20 @@ def demo_history(raw, post_level, regime, S):
             lvl = "Elevated"
         if S and i > n - 5:
             lvl = "Critical"
-        out.append({"date": d, "posture": lvl, "regime_avg": a if not S else round(70 - 35 * f * f), "vix": round(raw["vix"][-70 + i][1], 1),
-                    "hy_bp": round(at_or_before(raw["hy"], d) * 100), "us10y": round(at_or_before(raw["dgs10"], d), 2)})
+        reg_sc = a if not S else round(70 - 35 * f * f)
+        vx = round(raw["vix"][-70 + i][1], 1)
+        hy = round(at_or_before(raw["hy"], d) * 100)
+        y10 = round(at_or_before(raw["dgs10"], d), 2)
+        wt = round(at_or_before(raw["wti"], d), 2) if raw.get("wti") else None
+        dx = round(at_or_before(raw["dxy"], d), 2) if raw.get("dxy") else None
+        vs = "backwardation" if (S and i > n - 7) else "contango"
+        fmv = "diverging" if lvl == "Critical" else "mixed" if lvl == "Elevated" else "mostly_confirms"
+        rp = "HIKING" if S else "HOLD"
+        reg_lab = "risk-off" if reg_sc <= 35 else "risk-on" if reg_sc >= 65 else "mixed"
+        out.append({"date": d, "posture": lvl, "regime_avg": reg_sc, "regime": reg_lab, "vix": vx,
+                    "hy_bp": hy, "us10y": y10, "wti": wt, "dxy": dx, "vix_state": vs,
+                    "rate_phase": rp, "four_market": fmv,
+                    "tag": f"{d} | {lvl} | {reg_lab} {reg_sc} | HY {hy}bp | VIX {vx} {vs} | Fed {rp} | 4mkt {fmv}"})
     return out
 
 
