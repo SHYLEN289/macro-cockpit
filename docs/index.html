@@ -1099,8 +1099,13 @@ function renderEnergyDollar(d) {
 
 /* ---------- shared helpers for the new views ---------- */
 const POST = [];
-const etToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
-const localToday = () => new Intl.DateTimeFormat("en-CA").format(new Date());
+const _fmtYMD_NY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" });
+const _fmtYMD_Loc = new Intl.DateTimeFormat("en-CA");
+const _fmtNYOff = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "shortOffset" });
+const _fmtTimeLoc = new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" });
+const _fmtWdayLoc = new Intl.DateTimeFormat("en-US", { weekday: "short" });
+const etToday = () => _fmtYMD_NY.format(new Date());
+const localToday = () => _fmtYMD_Loc.format(new Date());
 const dayDiff = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 864e5);
 const fmtDay = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const monLab = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
@@ -1109,12 +1114,12 @@ function etToUtc(date, time) {
   if (!date || !m) return null;
   const h = (+m[1]) % 12 + (/pm/i.test(m[3]) ? 12 : 0), [y, mo, da] = date.split("-").map(Number), guess = Date.UTC(y, mo - 1, da, h, +m[2]);
   let off = -5;
-  try { const tz = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "shortOffset" }).formatToParts(new Date(guess)).find(p => p.type === "timeZoneName").value, mm = /GMT([+-]\d+)/.exec(tz); if (mm) off = +mm[1]; } catch (e) { /* keep default */ }
+  try { const tz = _fmtNYOff.formatToParts(new Date(guess)).find(p => p.type === "timeZoneName").value, mm = /GMT([+-]\d+)/.exec(tz); if (mm) off = +mm[1]; } catch (e) { /* keep default */ }
   return guess - off * 3600e3;
 }
 function evLocalDay(date, time) {
   const ms = etToUtc(date, time);
-  return ms != null ? new Intl.DateTimeFormat("en-CA").format(new Date(ms)) : date;
+  return ms != null ? _fmtYMD_Loc.format(new Date(ms)) : date;
 }
 function evIsPast(date, time, graceHrs = 2) {
   const ms = etToUtc(date, time);
@@ -1123,7 +1128,7 @@ function evIsPast(date, time, graceHrs = 2) {
 function etLocal(date, time) {
   const ms = etToUtc(date, time); if (ms == null) return "";
   const t = new Date(ms);
-  return t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (new Intl.DateTimeFormat("en-CA").format(t) !== date ? " " + t.toLocaleDateString("en-US", { weekday: "short" }) : "");
+  return _fmtTimeLoc.format(t) + (_fmtYMD_Loc.format(t) !== date ? " " + _fmtWdayLoc.format(t) : "");
 }
 function calTopic(name) {
   const s = String(name || "").toLowerCase();
@@ -2697,7 +2702,7 @@ const BS = (() => {
 const bsave = () => { BS.chkDate = localToday(); try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* ignore */ } };
 const pts = (st, p) => p != null ? p : st === "alert" ? 2 : st === "watch" ? 1 : 0;
 
-function analyze(d, id) {
+function analyze(d, id, noStory) {
   const inst = d.instruments.find(i => i.id === id) || d.instruments[0], M = BS.map[inst.id] || {}, K = BS.chk;
   const L = { monthly: [], weekly: [], nightly: [], am: [] };
   const add = (layer, text, st, p) => L[layer].push({ text, st, p: pts(st, p) });
@@ -2770,10 +2775,12 @@ function analyze(d, id) {
   const pl = d.posture.level, stressed = pl !== "Normal" || slowS, gm = M.gamma || "";
   const call = M.call, put = M.put, flip = M.flip, rng = call && put ? ` between ${put} and ${call}` : "";
   let storyAuto = "";
-  try {
-    const sc = stScore(d), sgSt = stStage(d, sc);
-    storyAuto = `${STORIES[sc.top.id].title} (${STAGES[sgSt.n][0]} stage)`;
-  } catch (err) { /* ignore */ }
+  if (!noStory) {
+    try {
+      const sc = stScore(d), sgSt = stStage(d, sc);
+      storyAuto = `${STORIES[sc.top.id].title} (${STAGES[sgSt.n][0]} stage)`;
+    } catch (err) { /* ignore */ }
+  }
   const storyLine = (ST.sentence || "").trim() ? `Story: ${ST.sentence.trim().replace(/\.$/, "")}. ` : (storyAuto ? `Story: ${storyAuto}. ` : "");
   const backdrop = `${storyLine}${pl} posture. Regime ${g ? g.label + " and " + g.direction : "unknown"}, credit ${c ? c.band.toLowerCase() : "unknown"}, VIX curve in ${v ? v.state : "unknown"}. Macro tilt for ${inst.id} is ${(inst.tilt_label || "neutral").toLowerCase()} (${sg(inst.tilt || 0, 1)}).`;
   const expect = pl === "Critical" ? "a stressed tape. I size down hard and only follow confirmed direction."
@@ -3115,7 +3122,7 @@ function stTitle(id, X) { return id === "liquidity" ? (X.liq.direction === "impr
 
 function stStage(d, S) {
   const X = S.X, i = (d.instruments.find(q => q.id === BS.inst) || d.instruments[0]).id, pos = d.positioning && d.positioning[i];
-  const A = analyze(d, i), lad = ladder(A, d), K = BS.chk || {};
+  const A = analyze(d, i, true), lad = ladder(A, d), K = BS.chk || {};
   const crowd = [], exh = [];
   if (pos && fin(pos.lev_index) && (pos.lev_index >= 80 || pos.lev_index <= 20)) crowd.push(`${i} positioning is one-sided (index ${nf(pos.lev_index, 0)})`);
   if (X.c.band_idx === 0) crowd.push("Credit spreads are in the euphoria band");
@@ -3622,7 +3629,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v10</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v11</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
