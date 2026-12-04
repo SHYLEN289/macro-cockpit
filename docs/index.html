@@ -1598,32 +1598,75 @@ function cbNextEvents(d) {
     .forEach(e => push(e.country, e.date, e.time || "", e.title || "", 2));
   return evs.sort((a, b) => a.date.localeCompare(b.date));
 }
+function cbNewsCard(title, rx) {
+  const n = window.__news;
+  if (!n) return "";
+  const list = [];
+  ((n.summary && n.summary.sections) || []).forEach(s => (s.items || []).forEach(it => {
+    const txt = [it.title, it.what_changed, (it.assets || []).join(" ")].join(" ");
+    if (rx.test(txt)) list.push({ title: it.title, sub: it.what_changed, tone: it.tone, url: it.links && it.links[0] && it.links[0].url, src: it.links && it.links[0] && it.links[0].source, ts: it.ts });
+  }));
+  if (!list.length) {
+    (n.headlines || []).forEach(s => (s.headlines || []).forEach(h => {
+      if (rx.test(h.title || "")) list.push({ title: h.title, url: h.url, src: h.source, ts: h.ts });
+    }));
+  }
+  if (!list.length) return "";
+  return `<div class="card" style="margin-top:14px"><div class="cardhead"><h3>${esc(title)}</h3><a href="#news" class="btn" style="text-decoration:none;font-size:12px">All news</a></div>
+    <div class="rows">${list.slice(0, 4).map(it => {
+      const a = nwAge(it.ts);
+      return `<div class="row">${ICON[it.tone === "bullish" ? "ok" : it.tone === "bearish" ? "alert" : "neutral"]}<div>
+        <div>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</div>
+        ${it.sub ? `<div class="why">${esc(it.sub)}</div>` : ""}</div>
+        <div class="val muted small">${esc(it.src || "")}${a ? ` · ${esc(a.label)}` : ""}</div></div>`;
+    }).join("")}</div></div>`;
+}
+function cbProxyCard(p, roleNote, dec = 2) {
+  if (!p) return "";
+  return `<div class="card"><div class="cardhead"><h3>${esc(p.label)}</h3><span class="chip">${esc(roleNote)}</span></div>
+    <div class="price num" style="font-size:24px;font-weight:700">${nf(p.now, dec)}</div>
+    <div class="small">${chipDelta(p.d1_pct, 2, "%")} <span class="muted">1d</span> &nbsp; ${chipDelta(p.d5_pct, 2, "%")} <span class="muted">5d</span>${p.m1_pct != null ? ` &nbsp; ${chipDelta(p.m1_pct, 2, "%")} <span class="muted">1m</span>` : ""}</div>
+    <div style="margin-top:10px">${spark(p.spark, { w: 230, h: 44 })}</div></div>`;
+}
+function cbRatePlot(id, rc, keys) {
+  if (!rc || !rc.d || !rc.d.length) return;
+  const cols = { fed: ["Fed EFFR", "s1", null], ecb: ["ECB Deposit", "s2", null], boj: ["BOJ Call", "s3", "5 3"] };
+  const sers = keys.filter(k => (rc[k] || []).some(v => v != null)).map(k => ({
+    name: cols[k][0], label: cols[k][0], values: rc[k], color: css(cols[k][1]), dash: cols[k][2], width: 2.2
+  }));
+  if (sers.length && $("#" + id)) {
+    lineChart($("#" + id), { cats: rc.d, xlab: s => s, height: 210, endLabels: true, yfmt: x => nf(x, 1) + "%", tipfmt: x => nf(x, 2) + "%", ref: [{ v: 0, label: "0%" }], series: sers });
+  }
+}
 function cbOverview(d) {
-  const fx = d.fx || {}, uy = fx.usdjpy, eu = fx.eurusd, dx = d.dollar, fed = (d.rates && d.rates.fed) || {}, cyc = (d.rates && d.rates.cycle) || {};
+  const fx = d.fx || {}, uy = fx.usdjpy, eu = fx.eurusd, dx = d.dollar, px = fx.proxies || {};
+  const boj = fx.boj || {}, ecb = fx.ecb || {}, fed = (d.rates && d.rates.fed) || {}, cyc = (d.rates && d.rates.cycle) || {};
   const corrRow = ((d.correlations && d.correlations.rows) || []).find(r => r.id === "nq_usdjpy");
   const rateTxt = (fed.lo != null && fed.hi != null) ? `${nf(fed.lo, 2)}–${nf(fed.hi, 2)}%` : fed.effr != null ? `${nf(fed.effr, 2)}%` : "Fed Funds";
   const nextEvs = cbNextEvents(d), nxBoj = nextEvs.find(x => /^BOJ/.test(x.bank)), nxEcb = nextEvs.find(x => /^ECB/.test(x.bank)), I = fomcInfo(d);
   const actLoop = window.__cbLoop || (fx.carry_stress ? 5 : fx.carry_watch ? 4 : cyc.phase === "CUTTING" ? 4 : 1);
   const curStep = CB_STEPS.find(s => s[0] === actLoop) || CB_STEPS[0];
+  if (fx.rate_cmp) POST.push(() => cbRatePlot("ch-cb-cmp", fx.rate_cmp, ["fed", "ecb", "boj"]));
+
   const alertHtml = fx.carry_stress
-    ? `<div class="flag crit2" style="margin-bottom:14px"><div><b>CRITICAL: Active yen carry unwind risk.</b> USD/JPY fell sharply (${nf(uy.now, 2)}, ${sg(uy.d1_pct, 2)}% 1D / ${sg(uy.d5_pct, 2)}% 5D). Forced overnight liquidation can hit NQ and global risk assets regardless of US fundamentals — avoid catching Day 1 falling knives.</div></div>`
+    ? `<div class="flag crit2" style="margin-bottom:14px"><div><b>CRITICAL: Active yen carry unwind risk.</b> USD/JPY dropped ${sg(uy.d1_pct, 2)}% 1D / ${sg(uy.d5_pct, 2)}% 5D (${nf(uy.now, 2)}). Forced overnight liquidation can hit NQ regardless of US fundamentals — avoid catching Day 1 falling knives.</div></div>`
     : fx.carry_watch
-    ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Carry watch: Yen strengthening rapidly.</b> USD/JPY slipped ${sg(uy.d5_pct, 2)}% over 5 days (${nf(uy.now, 2)}). Watch Asian-session FX moves before fading morning NQ weakness.</div></div>`
+    ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Carry watch: Yen strengthening rapidly.</b> USD/JPY slipped ${sg(uy.d5_pct, 2)}% over 5 days (${nf(uy.now, 2)}). Watch Tokyo session FX before fading morning NQ weakness.</div></div>`
     : "";
 
   const bankCards = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:14px">
-    <div class="card"><div class="cardhead"><h3>Fed (FOMC)</h3><span class="chip">USD · Reserve</span></div>
+    <div class="card"><div class="cardhead"><h3>Fed (FOMC)</h3><span class="chip">USD · ${esc((cyc.phase || "HOLD"))}</span></div>
       <div class="tv" style="font-size:20px;margin:4px 0">${esc(rateTxt)}</div>
-      <p class="muted small">Phase: ${esc((cyc.phase || "HOLD").toLowerCase())}${I.nx ? ` · Next ${fmtDay(I.nx.date)}` : ""}. Sets 10Y/real yields and global liquidity.</p></div>
-    <div class="card"><div class="cardhead"><h3>BOJ (Japan)</h3><span class="chip">${esc(fx.carry_status || "Carry anchor")}</span></div>
-      <div class="tv" style="font-size:20px;margin:4px 0">${uy ? `¥${nf(uy.now, 2)}` : "Yen carry"}</div>
-      <p class="muted small">${nxBoj ? `Next: ${fmtDay(nxBoj.date)}` : "Check Calendar"}. Funding leg of global yen carry — hikes force NQ unwinds.</p></div>
+      <p class="muted small">${I.nx ? `Next: ${fmtDay(I.nx.date)} (${I.days}d)` : "Check calendar"}${d.rates && d.rates.real ? ` · Real 10Y ${nf(d.rates.real.real, 2)}%` : ""}</p></div>
+    <div class="card"><div class="cardhead"><h3>BOJ (Japan)</h3><span class="chip">${esc(fx.carry_status || "Yen carry")}</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${boj.call_rate != null ? `${nf(boj.call_rate, 2)}% policy` : (uy ? `¥${nf(uy.now, 2)}` : "Pending run")}</div>
+      <p class="muted small">${boj.us_jp_10y_bp != null ? `US–JP 10Y gap: ${nf(boj.us_jp_10y_bp, 0)} bp` : (uy ? `USD/JPY ${nf(uy.now, 2)} (${sg(uy.d5_pct, 2)}% 5d)` : "")}${nxBoj ? ` · Next ${fmtDay(nxBoj.date)}` : ""}</p></div>
     <div class="card"><div class="cardhead"><h3>ECB (Europe)</h3><span class="chip">&gt;50% of DXY</span></div>
-      <div class="tv" style="font-size:20px;margin:4px 0">${eu ? `${nf(eu.now, 4)}` : "EUR/USD"}</div>
-      <p class="muted small">${nxEcb ? `Next: ${fmtDay(nxEcb.date)}` : "Check Calendar"}. EUR is &gt;57% of DXY weight — moves the dollar directly.</p></div>
-    <div class="card"><div class="cardhead"><h3>PBOC (China)</h3><span class="chip">Commodities</span></div>
-      <div class="tv" style="font-size:20px;margin:4px 0">Growth pulse</div>
-      <p class="muted small">Stimulus or slowdown drives crude oil, copper, and global inflation expectations.</p></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${ecb.dep_rate != null ? `${nf(ecb.dep_rate, 2)}% dep` : (eu ? `${nf(eu.now, 4)}` : "Pending run")}</div>
+      <p class="muted small">${ecb.us_eu_10y_bp != null ? `US–EU 10Y gap: ${nf(ecb.us_eu_10y_bp, 0)} bp` : (eu ? `EUR/USD ${nf(eu.now, 4)}` : "")}${nxEcb ? ` · Next ${fmtDay(nxEcb.date)}` : ""}</p></div>
+    <div class="card"><div class="cardhead"><h3>China / Commodities</h3><span class="chip">PBOC proxy</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${px.copper ? `Cu $${nf(px.copper.now, 2)}` : "Copper / FXI"}</div>
+      <p class="muted small">${px.copper ? `Copper ${sg(px.copper.d5_pct, 2)}% 5d` : ""}${px.fxi ? ` · FXI $${nf(px.fxi.now, 2)} (${sg(px.fxi.d5_pct, 2)}% 5d)` : ""}${!px.copper && !px.fxi ? "Loads on next workflow run." : ""}</p></div>
   </div>`;
 
   const carryCard = `<div class="card">
@@ -1634,9 +1677,9 @@ function cbOverview(d) {
         ${spark(uy.spark, { w: 130, h: 40, color: fx.carry_stress ? "var(--crit)" : fx.carry_watch ? "var(--warn)" : "var(--s1)" })}
       </div>
       <dl class="kv" style="margin-top:10px">
+        ${boj.us_jp_10y_bp != null ? `<dt>US 10Y − Japan 10Y spread</dt><dd>${nf(boj.us_jp_10y_bp, 0)} bp${boj.us_jp_3m_bp != null ? ` (${sg(boj.us_jp_3m_bp, 0)} bp vs 3m)` : ""}</dd>` : ""}
         ${corrRow ? `<dt>NQ vs USD/JPY (60D corr)</dt><dd>${sg(corrRow.now, 2)} <span class="muted small">(usual ${sg(corrRow.base, 2)})</span></dd>` : ""}
-        <dt>Unwind trigger threshold</dt><dd>1D &le; −1.5% or 5D &le; −2.5%</dd>
-        ${d.vol ? `<dt>VIX / Volatility</dt><dd>${nf(d.vol.vix, 1)} (${esc(d.vol.state)})</dd>` : ""}
+        <dt>Unwind trigger threshold</dt><dd>USD/JPY 1D &le; −1.5% or 5D &le; −2.5%</dd>
       </dl>
       <p class="small" style="margin-top:10px"><b>Read:</b> ${esc(fx.carry_note || "")}</p>`
     : `<p class="muted small">Live USD/JPY data loads after running <b>Update macro data</b> once in GitHub Actions.</p>`}
@@ -1651,71 +1694,113 @@ function cbOverview(d) {
     </div>` : ""}
   </div>`;
 
-  const loopCard = `<div class="card" style="margin-top:14px">
-    <div class="cardhead"><h3>How a yen carry unwind hits NQ</h3><span class="muted small">Click any stage to trace the chain</span></div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:6px">
-      ${CB_STEPS.map(([id, t, sub]) => `<button type="button" data-cbloop="${id}" class="tile" style="text-align:left;cursor:pointer;font:inherit;color:inherit;${id === actLoop ? "border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)" : ""}">
-        <div style="font-weight:650;font-size:13px">${esc(t)}</div><div class="muted small" style="margin-top:2px">${esc(sub)}</div></button>`).join("")}
+  const cmpCard = fx.rate_cmp ? `<div class="card" style="margin-top:14px">
+    <div class="cardhead"><h3>Global policy rates: Fed vs ECB vs BOJ (3 years)</h3><span class="muted small">FRED live official rates</span></div>
+    <div class="chart" id="ch-cb-cmp"></div>
+    <div class="legend"><span class="lg"><span class="sw" style="border-color:var(--s1)"></span>Fed EFFR</span><span class="lg"><span class="sw" style="border-color:var(--s2)"></span>ECB Deposit</span><span class="lg"><span class="sw" style="border-color:var(--s3);border-top-style:dashed"></span>BOJ Call</span></div>
+  </div>` : "";
+
+  const loopCard = `<details class="tbl" style="margin-top:14px"><summary><b>How a yen carry unwind hits NQ</b> <span class="muted small">— Interactive 6-step guide &amp; pre-market checklist</span></summary>
+    <div style="padding-top:10px">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px">
+        ${CB_STEPS.map(([id, t, sub]) => `<button type="button" data-cbloop="${id}" class="tile" style="text-align:left;cursor:pointer;font:inherit;color:inherit;${id === actLoop ? "border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)" : ""}">
+          <div style="font-weight:650;font-size:13px">${esc(t)}</div><div class="muted small" style="margin-top:2px">${esc(sub)}</div></button>`).join("")}
+      </div>
+      <div class="now" style="margin-top:10px"><b class="t">${esc(curStep[1])}</b><p class="small" style="margin:4px 0 0">${esc(curStep[3])}</p></div>
     </div>
-    <div class="now" style="margin-top:10px"><b class="t">${esc(curStep[1])}</b><p class="small" style="margin:4px 0 0">${esc(curStep[3])}</p></div>
-  </div>`;
+  </details>`;
 
-  const rulesGrid = `<div class="grid g2" style="margin-top:14px">
-    <div class="card"><div class="cardhead"><h3>Pre-market routine</h3></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
-      <li>Keep <b>BOJ</b> and <b>ECB</b> decision dates next to <b>FOMC</b> in your weekly prep.</li>
-      <li>Glance at <b>USD/JPY</b> and <b>EUR/USD</b> alongside DXY before the US cash open.</li>
-      <li>If NQ drops hard overnight with zero US news, check USD/JPY before trying to buy the dip.</li>
-    </ul></div>
-    <div class="card"><div class="cardhead"><h3>Avoid these 3 mistakes</h3></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
-      <li><b>Do not assume only the Fed matters</b> — global leveraged money in US tech is borrowed in yen.</li>
-      <li><b>Do not catch Day 1 of an unwind</b> — forced sellers and short-gamma dealers ignore chart walls.</li>
-      <li><b>Do not mistake a carry flush for a permanent bear market</b> — forced selling stops once positions clear, and vanna snaps price back fast.</li>
-    </ul></div>
-  </div>`;
-
-  return alertHtml + bankCards + `<div class="grid g2">${carryCard}${calCard}</div>` + loopCard + rulesGrid;
+  return alertHtml + bankCards + `<div class="grid g2">${carryCard}${calCard}</div>` + cmpCard + loopCard;
 }
 function cbBojView(d) {
-  const fx = d.fx || {}, uy = fx.usdjpy, c = d.calendar || {};
+  const fx = d.fx || {}, uy = fx.usdjpy, boj = fx.boj || {}, px = fx.proxies || {}, c = d.calendar || {};
   const corrRow = ((d.correlations && d.correlations.rows) || []).find(r => r.id === "nq_usdjpy");
   const t = etToday();
   const bojs = [...(c.events || []).filter(e => e.kind === "cb_boj" && e.date >= t), ...(c.ff_events || []).filter(e => e.country === "JPY" && e.date >= t && !(c.events || []).some(x => x.kind === "cb_boj" && x.date === e.date))];
-  return `<div class="grid g2">
-    <div class="card"><div class="cardhead"><h3>USD/JPY &amp; carry stress</h3><span class="chip">${esc(fx.carry_status || (uy ? "Calm" : "Pending run"))}</span></div>
-      ${uy ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(uy.now, 2)}</div>
-        <div>${chipDelta(uy.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(uy.d5_pct, 2, "%")} <span class="muted small">5d</span>${uy.m1_pct != null ? ` &nbsp; ${chipDelta(uy.m1_pct, 2, "%")} <span class="muted small">1m</span>` : ""}</div>
-        <div style="margin:12px 0 8px">${spark(uy.spark, { w: 280, h: 56, color: fx.carry_stress ? "var(--crit)" : fx.carry_watch ? "var(--warn)" : "var(--s1)" })}</div>
-        <p class="small">${esc(fx.carry_note || "")}</p>`
-      : `<p class="muted small">Run <b>Update macro data</b> once to populate live USD/JPY history.</p>`}
-      ${corrRow ? `<p class="small" style="margin-top:8px"><b>NQ vs USD/JPY 60D corr:</b> ${sg(corrRow.now, 2)} (usual ${sg(corrRow.base, 2)}). ${esc(corrRow.note || "Tracks how tightly US tech is trading with yen carry.")}</p>` : ""}
-    </div>
-    <div class="card"><div class="cardhead"><h3>Dealer gamma &amp; Aug 2024 lesson</h3></div>
-      <p class="small"><b>Why Tokyo breaks Monday US opens:</b> BOJ decisions hit in Asian hours (~10:30 PM ET prior night). If USD/JPY spikes lower, overnight IV jumps, ES/NQ gap below the gamma flip, and short-gamma dealers sell into weakness.</p>
-      <p class="small" style="margin-top:8px"><b>Case study (Aug 2024):</b> BOJ hiked to 0.25% on July 31 + weak US NFP Aug 2 closed the gap from both ends → Nikkei −12%, VIX &gt; 60 pre-open, NQ −10%, then mostly recovered within two weeks once forced sellers finished and vanna/charm squeezed shorts back.</p>
-      ${bojs.length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)" class="small"><b>Upcoming BOJ window:</b> ${bojs.slice(0, 3).map(e => `${fmtDay(e.date)} (${e.note || e.title || e.name})`).join(" · ")}</div>` : ""}
-    </div>
+  if (fx.rate_cmp) POST.push(() => cbRatePlot("ch-cb-boj", fx.rate_cmp, ["fed", "boj"]));
+
+  const fxCard = `<div class="card"><div class="cardhead"><h3>USD/JPY &amp; carry stress</h3><span class="chip">${fx.carry_stress ? ICON.alert : fx.carry_watch ? ICON.watch : ICON.support} ${esc(fx.carry_status || (uy ? "Calm" : "Pending run"))}</span></div>
+    ${uy ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(uy.now, 2)}</div>
+      <div>${chipDelta(uy.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(uy.d5_pct, 2, "%")} <span class="muted small">5d</span>${uy.m1_pct != null ? ` &nbsp; ${chipDelta(uy.m1_pct, 2, "%")} <span class="muted small">1m</span>` : ""}</div>
+      <div style="margin:12px 0 8px">${spark(uy.spark, { w: 280, h: 56, color: fx.carry_stress ? "var(--crit)" : fx.carry_watch ? "var(--warn)" : "var(--s1)" })}</div>
+      <p class="small">${esc(fx.carry_note || "")}</p>`
+    : `<p class="muted small">Run <b>Update macro data</b> once to populate live USD/JPY history.</p>`}
+    ${corrRow ? `<p class="small" style="margin-top:8px"><b>NQ vs USD/JPY (60D corr):</b> ${sg(corrRow.now, 2)} (usual ${sg(corrRow.base, 2)}). ${esc(corrRow.note || "Tracks how tightly US tech is trading with yen carry.")}</p>` : ""}
   </div>`;
+
+  const rateCard = `<div class="card"><div class="cardhead"><h3>BOJ policy, JGB 10Y &amp; US–JP spread</h3><span class="chip">FRED Live</span></div>
+    ${(boj.call_rate != null || boj.jgb_10y != null || boj.cpi_yoy != null) ? `
+      <div class="tiles" style="margin-top:4px">
+        <div class="tile"><div class="muted small">US 10Y − JP 10Y</div><div class="tv">${boj.us_jp_10y_bp != null ? `${nf(boj.us_jp_10y_bp, 0)} bp` : "n/a"}</div>
+          <div class="small muted">${boj.us_jp_3m_bp != null ? `${sg(boj.us_jp_3m_bp, 0)} bp vs 3m` : "Drives USD/JPY"}</div></div>
+        <div class="tile"><div class="muted small">Japan CPI YoY</div><div class="tv">${boj.cpi_yoy != null ? `${nf(boj.cpi_yoy, 1)}%` : "n/a"}</div>
+          <div class="small muted">${boj.cpi_yoy != null ? (boj.cpi_yoy >= 2 ? "At/above 2% → hike pressure" : "Below 2% target") : ""}</div></div>
+      </div>
+      <dl class="kv" style="margin-top:12px">
+        ${boj.call_rate != null ? `<dt>BOJ Overnight Call Rate (${esc(boj.call_date || "")})</dt><dd>${nf(boj.call_rate, 2)}%${boj.call_chg_6m_bp ? ` (${sg(boj.call_chg_6m_bp, 0)} bp / 6m)` : ""}</dd>` : ""}
+        ${boj.jgb_10y != null ? `<dt>Japan 10Y JGB Yield (${esc(boj.jgb_date || "")})</dt><dd>${nf(boj.jgb_10y, 2)}%</dd>` : ""}
+        ${bojs.length ? `<dt>Next BOJ decisions</dt><dd>${bojs.slice(0, 2).map(e => `${fmtDay(e.date)} (${e.note || e.title || e.name})`).join(" · ")}</dd>` : ""}
+      </dl>
+      <p class="muted small" style="margin-top:8px">BOJ does not publish a dot plot. Watch <b>Japan CPI vs 2%</b> and <b>US 10Y − JP 10Y spread</b>: when the spread shrinks, carry trades unwind fast.</p>`
+    : `<p class="muted small">Run <b>Update macro data</b> once in GitHub Actions to pull live BOJ Call Rate, Japan 10Y JGB yield, Japan CPI YoY, and US–JP 10Y spread from FRED.${bojs.length ? `<br><br><b>Next BOJ:</b> ${fmtDay(bojs[0].date)} (${esc(bojs[0].note || bojs[0].name)})` : ""}</p>`}
+  </div>`;
+
+  const row2 = `<div class="grid g2" style="margin-top:14px">
+    ${px.n225 ? cbProxyCard(px.n225, "Tokyo early warning", 0) : `<div class="card"><div class="cardhead"><h3>Nikkei 225 (^N225)</h3></div><p class="muted small">Loads on next <b>Update macro data</b> run — tracks Tokyo carry stress hours before NY opens.</p></div>`}
+    ${fx.rate_cmp ? `<div class="card"><div class="cardhead"><h3>Fed vs BOJ policy rate gap</h3><span class="muted small">3Y path</span></div><div class="chart" id="ch-cb-boj"></div></div>` : ""}
+  </div>`;
+
+  return `<div class="grid g2">${fxCard}${rateCard}</div>` + row2 + cbNewsCard("Latest BOJ & yen headlines", /\b(boj|bank of japan|yen|jpy|ueda|tokyo|carry trade)\b/i);
 }
 function cbEcbView(d) {
-  const fx = d.fx || {}, eu = fx.eurusd, dx = d.dollar, c = d.calendar || {};
-  const ecbs = (c.events || []).filter(e => e.kind === "cb_ecb");
-  return `<div class="grid g2">
-    <div class="card"><div class="cardhead"><h3>ECB &amp; EUR/USD</h3><span class="chip">&gt;57% of DXY</span></div>
-      ${eu ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(eu.now, 4)}</div>
-        <div>${chipDelta(eu.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(eu.d5_pct, 2, "%")} <span class="muted small">5d</span></div>
-        <div style="margin:12px 0 8px">${spark(eu.spark, { w: 280, h: 56 })}</div>`
-      : `<p class="muted small">Run <b>Update macro data</b> once to populate live EUR/USD data.</p>`}
-      <p class="small">Because EUR dominates the DXY basket (&gt;50% weight), an unexpectedly hawkish ECB lifts EUR/USD and pulls DXY down cleanly without the Fed changing a thing — easing currency headwinds for US tech multinationals.</p>
-      ${dx ? `<p class="small muted" style="margin-top:8px">DXY today: <b>${nf(dx.dxy, 2)}</b> (${sg(dx.d1_pct, 2)}% 1d / ${sg(dx.d5_pct, 2)}% 5d)</p>` : ""}
-    </div>
-    <div class="card"><div class="cardhead"><h3>PBOC &amp; other central banks</h3></div>
-      <dl class="kv" style="margin-top:4px">
-        <dt>PBOC (China)</dt><dd>Moves commodities &amp; global growth/inflation (oil, copper, materials) through stimulus or restraint.</dd>
-        <dt>BOE / BOC / SNB</dt><dd>Mostly drive domestic currencies &amp; gilts; matter to NQ only when delivering surprise rate shifts or bond intervention.</dd>
-        ${ecbs.length ? `<dt>Upcoming ECB dates</dt><dd>${ecbs.slice(0, 3).map(e => `${fmtDay(e.date)}`).join(", ")}</dd>` : ""}
-      </dl>
-    </div>
+  const fx = d.fx || {}, eu = fx.eurusd, ecb = fx.ecb || {}, px = fx.proxies || {}, dx = d.dollar, c = d.calendar || {};
+  const ecbs = (c.events || []).filter(e => e.kind === "cb_ecb" && e.date >= etToday());
+  if (fx.rate_cmp) POST.push(() => cbRatePlot("ch-cb-ecb", fx.rate_cmp, ["fed", "ecb"]));
+
+  const fxCard = `<div class="card"><div class="cardhead"><h3>ECB &amp; EUR/USD</h3><span class="chip">&gt;57% of DXY</span></div>
+    ${eu ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(eu.now, 4)}</div>
+      <div>${chipDelta(eu.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(eu.d5_pct, 2, "%")} <span class="muted small">5d</span></div>
+      <div style="margin:12px 0 8px">${spark(eu.spark, { w: 280, h: 56 })}</div>`
+    : `<p class="muted small">Run <b>Update macro data</b> once to populate live EUR/USD data.</p>`}
+    ${dx ? `<p class="small"><b>DXY:</b> ${nf(dx.dxy, 2)} (${sg(dx.d1_pct, 2)}% 1d / ${sg(dx.d5_pct, 2)}% 5d). EUR strength pulls DXY down directly.</p>` : ""}
   </div>`;
+
+  const ecbRateCard = `<div class="card"><div class="cardhead"><h3>ECB policy, Euro 10Y &amp; US–EU spread</h3><span class="chip">FRED Live</span></div>
+    ${(ecb.dep_rate != null || ecb.eu_10y != null || ecb.cpi_yoy != null) ? `
+      <div class="tiles" style="margin-top:4px">
+        <div class="tile"><div class="muted small">US 10Y − EU 10Y</div><div class="tv">${ecb.us_eu_10y_bp != null ? `${nf(ecb.us_eu_10y_bp, 0)} bp` : "n/a"}</div>
+          <div class="small muted">${ecb.us_eu_3m_bp != null ? `${sg(ecb.us_eu_3m_bp, 0)} bp vs 3m` : "Drives EUR/USD"}</div></div>
+        <div class="tile"><div class="muted small">Euro HICP YoY</div><div class="tv">${ecb.cpi_yoy != null ? `${nf(ecb.cpi_yoy, 1)}%` : "n/a"}</div>
+          <div class="small muted">${ecb.cpi_yoy != null ? (ecb.cpi_yoy >= 2.3 ? "Above 2% target" : "Near 2% target") : ""}</div></div>
+      </div>
+      <dl class="kv" style="margin-top:12px">
+        ${ecb.dep_rate != null ? `<dt>ECB Deposit Rate (${esc(ecb.dep_date || "")})</dt><dd>${nf(ecb.dep_rate, 2)}%${ecb.dep_chg_6m_bp ? ` (${sg(ecb.dep_chg_6m_bp, 0)} bp / 6m)` : ""}</dd>` : ""}
+        ${ecb.refi_rate != null ? `<dt>ECB Refinancing Rate</dt><dd>${nf(ecb.refi_rate, 2)}%</dd>` : ""}
+        ${ecb.eu_10y != null ? `<dt>Euro 10Y Govt Yield (${esc(ecb.eu10_date || "")})</dt><dd>${nf(ecb.eu_10y, 2)}%</dd>` : ""}
+        ${ecbs.length ? `<dt>Upcoming ECB dates</dt><dd>${ecbs.slice(0, 3).map(e => fmtDay(e.date)).join(", ")}</dd>` : ""}
+      </dl>`
+    : `<p class="muted small">Run <b>Update macro data</b> once to load live ECB Deposit/Refi rates, Euro 10Y yield, Eurozone HICP inflation YoY, and US–EU 10Y spread from FRED.${ecbs.length ? `<br><br><b>Upcoming ECB:</b> ${ecbs.slice(0, 3).map(e => fmtDay(e.date)).join(", ")}` : ""}</p>`}
+  </div>`;
+
+  const projRows = (ecb.staff_proj && ecb.staff_proj.length) ? ecb.staff_proj : [
+    { yr: "2026", gdp: 0.9, hicp: 3.0 }, { yr: "2027", gdp: 1.4, hicp: 2.5 }, { yr: "2028", gdp: 1.5, hicp: 2.1 }
+  ];
+  const projAndChart = `<div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="cardhead"><h3>ECB Staff Projections</h3><span class="chip">Macro outlook (no dot plot)</span></div>
+      <div class="scroll"><table><tr><th>Year</th><th>Real GDP</th><th>HICP Inflation</th><th>Vs 2% target</th></tr>
+      ${projRows.map(p => `<tr><td><b>${esc(p.yr)}</b></td><td>${nf(p.gdp, 1)}%</td><td>${nf(p.hicp, 1)}%</td><td class="${cls(-(p.hicp - 2))}">${sg(p.hicp - 2, 1)} pp</td></tr>`).join("")}</table></div>
+      <p class="muted small" style="margin-top:8px">Official ECB Staff Projections (Sep 2026 round). Used alongside Euro HICP YoY to gauge cut/hold room.</p>
+    </div>
+    ${fx.rate_cmp ? `<div class="card"><div class="cardhead"><h3>Fed vs ECB policy rate gap</h3><span class="muted small">3Y path</span></div><div class="chart" id="ch-cb-ecb"></div></div>` : ""}
+  </div>`;
+
+  const pxRow = `<div class="grid g3" style="margin-top:14px">
+    ${px.stoxx ? cbProxyCard(px.stoxx, "Europe equities", 0) : `<div class="card"><div class="cardhead"><h3>Euro Stoxx 50</h3></div><p class="muted small">Loads on next workflow run.</p></div>`}
+    ${px.copper ? cbProxyCard(px.copper, "PBOC / global demand", 2) : `<div class="card"><div class="cardhead"><h3>Copper (HG=F)</h3></div><p class="muted small">Loads on next workflow run.</p></div>`}
+    ${px.fxi ? cbProxyCard(px.fxi, "China Large-Cap", 2) : `<div class="card"><div class="cardhead"><h3>China (FXI)</h3></div><p class="muted small">Loads on next workflow run.</p></div>`}
+  </div>`;
+
+  return `<div class="grid g2">${fxCard}${ecbRateCard}</div>` + projAndChart + pxRow + cbNewsCard("Latest ECB, China & global CB headlines", /\b(ecb|lagarde|euro|pboc|china|boe|bank of england|snb|boc)\b/i);
 }
 function viewFomc(d) {
   window.__cbTab = window.__cbTab || "overview";
