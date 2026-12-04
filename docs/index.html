@@ -573,13 +573,13 @@ HOW["Rate cycle"] = [
     "Find the phase, then ask whether the cuts are good (inflation cooled, economy fine) or bad (jobs falling, credit stressed). In good cuts the current is behind NQ. In bad cuts rallies on cut headlines are not trustworthy until credit stabilises, so respect breakdowns more and fade fewer of them.",
     "The lesson lists sector winners and losers only for hiking and cutting. The phase here is estimated from the last Fed move and its timing, so confirm it against what the market is pricing.",
     "From the lesson: Where Are We in the Rate Cycle? (Phase 04, Lesson 06). Tools: Rate Cycle Position, Rates Sector Sensitivity."];
-HOW["FOMC"] = [
-    "The days around each of the eight FOMC meetings a year: the quiet before the decision, the 2:00 pm statement, the 2:30 pm press conference, and the drift after it.",
-    "The wording changes in the statement against the last one, the median dot against what the market prices (in March, June, September and December), the press conference direction, and implied volatility falling after it.",
-    "Hawkish means higher rates, fewer cuts, worry about inflation. Dovish means lower rates, more cuts, worry about growth or jobs. What matters is whether the words are more hawkish or dovish than the market expected.",
-    "Before 2:00 do not force trades, and mark the pre-release range and key levels. At 2:00 do not trade the first spike. During the press conference watch which direction starts accepting outside the range. After it look for the volatility crush and trade with the drift, not against it.",
-    "Do not trade the 2:00 spike. Do not try to catch the reversal of a post-press-conference grind. Do not assume a cut is bullish or a hike is bearish. After the event, lower IV means sharper walls and more concentrated gamma.",
-    "From the lesson: How Do I Read an FOMC Day? (Phase 04, Lesson 07). The PDF drops the minutes in its times. This page uses the usual 2:00 pm statement and 2:30 pm press conference, ET, as in the calendar."];
+HOW["Central banks"] = HOW["FOMC"] = [
+    "Weekly for upcoming BOJ/ECB/FOMC dates, pre-market to check USD/JPY & EUR/USD, and live around rate decisions.",
+    "Fed (FOMC statements, Dot Plot, 2:00/2:30 PM), BOJ & USD/JPY (yen carry unwind risk), and ECB & EUR/USD (>50% of DXY weight).",
+    "Hawkish surprises vs expectations move short-term rate gaps. When BOJ hikes or the Fed cuts fast, USD/JPY plunges and forced carry-unwind selling hits NQ/global assets indiscriminately overnight.",
+    "Check USD/JPY and BOJ/ECB dates before fading overnight weakness. Never catch Day 1 of a carry unwind below the gamma flip; wait for forced liquidation to end and IV/vanna to snap back.",
+    "Do not assume only the Fed moves NQ — global leveraged capital borrowed in yen can force selling on Monday morning with zero US news.",
+    "From Phase 04, Lesson 07 (FOMC Day) & Lesson 09 (What Happens When Other Central Banks Move?)."];
 const HOWL = ["When to use it", "What to look at", "What each state means", "How to read it and what to do", "Watch out for", "Source"];
 function howBlock(t) {
   const h = HOW[t]; if (!h) return "";
@@ -681,11 +681,13 @@ const SUMM = {
   "Rate cycle": d => { const r = d.rates, c = r && r.cycle; if (!c) return [];
     const ph = CYC.includes(c.phase) ? c.phase : "PEAK";
     return [`Phase: ${ph} (${CYCN[ph]}).`, `Bond market 12m pricing: ${cutsTxt(r)}${r.real ? `, real 10Y ${f1(r.real.real, 2)}%` : ""}.`]; },
-  "FOMC": d => { const I = fomcInfo(d), F = window.__fomc, o = [];
-    if (I.nx) o.push(`${I.days === 0 ? "FOMC decision is TODAY" : `Next FOMC decision: ${fmtDay(I.nx.date)} at ${I.nx.time} ET (${I.days} days away)`}${I.sep ? " — includes new Dot Plot (SEP)." : "."}`);
+  "Central banks": d => { const I = fomcInfo(d), F = window.__fomc, fx = d.fx, o = [];
+    if (I.nx) o.push(`${I.days === 0 ? "FOMC decision is TODAY" : `Next FOMC: ${fmtDay(I.nx.date)} (${I.days}d)`}${I.sep ? " + Dot Plot" : ""}.`);
     const st = F && F.statements && F.statements[F.statements.length - 1];
-    if (st) { const rt = fmRate(st), sn = fmStance(st); o.push(`Latest Fed stance (${st.date}): ${sn.action}${rt ? ` at ${f1(rt[0], 2)}–${f1(rt[1], 2)}%` : ""}, inflation "${sn.inflation}", dissents: ${sn.dissents}.`); }
-    if (I.stage) o.push("Stage of the day: " + ({ pre: "before the statement, stay patient", st: "statement, do not trade the first spike", pc: "press conference, watch for acceptance", post: "after the press conference, trade with the drift", next: "next day, the verdict" })[I.stage] + ".");
+    if (st) { const rt = fmRate(st), sn = fmStance(st); o.push(`Fed stance (${st.date}): ${sn.action}${rt ? ` at ${f1(rt[0], 2)}–${f1(rt[1], 2)}%` : ""}, inflation "${sn.inflation}".`); }
+    if (fx && fx.usdjpy) o.push(`Yen carry: ${fx.carry_status} — USD/JPY ${nf(fx.usdjpy.now, 2)} (${sg(fx.usdjpy.d1_pct, 2)}% 1D, ${sg(fx.usdjpy.d5_pct, 2)}% 5D).`);
+    const nxBoj = ((d.calendar && d.calendar.events) || []).find(e => e.kind === "cb_boj" && e.date >= etToday());
+    if (nxBoj) o.push(`Next BOJ decision: ${fmtDay(nxBoj.date)} (${nxBoj.time || "overnight ET"}).`);
     return o; },
   "History": d => { const h = d.history || []; if (!h.length) return [];
     const cur = h[h.length - 1], base = h[Math.max(0, h.length - 6)], dReg = (cur.regime_avg != null && base.regime_avg != null) ? +cur.regime_avg - +base.regime_avg : null;
@@ -748,6 +750,7 @@ function dailyBias(d) {
     w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}${meta}. ${e.tier === 1 ? "Stay small and flat into the number." : "Watch volatility around the release."}`);
   });
   if (c.blackout && c.blackout.active) w.push("Fed blackout: no Fed speakers, so data and headlines move price.");
+  if (d.fx && (d.fx.carry_stress || d.fx.carry_watch)) w.push(`Yen carry ${d.fx.carry_stress ? "UNWIND" : "watch"}: USD/JPY ${nf(d.fx.usdjpy.now, 2)} (${sg(d.fx.usdjpy.d1_pct, 2)}% 1D, ${sg(d.fx.usdjpy.d5_pct, 2)}% 5D) — check Tokyo FX flow before fading overnight NQ weakness.`);
   if (fed.stress && fed.sofr != null) w.push(`Funding stress: SOFR (${nf(fed.sofr, 2)}%) is above the Fed upper bound${fed.hi != null ? ` (${nf(fed.hi, 2)}%)` : ""} — watch liquidity tightness.`);
   if (vol.state === "backwardation") w.push("VIX curve is inverted: expect fast reversals. Cut size and trade only confirmed moves.");
   else if (vol.vrp && vol.vrp.m1 && vol.vrp.m1.vrp <= -5) w.push(`1M realized vol is still running above VIX (VRP ${sg(vol.vrp.m1.vrp, 1)}): daily swings can stay wider than implied.`);
@@ -862,6 +865,10 @@ function renderTiles(d) {
     const chgB = raw4 != null ? Math.round(raw4) : null;
     tiles.push({ id: "netliq", label: "Net liquidity", value: "$" + nf(tn, 2) + "T", chg: null, unit: "", sub: (chgB != null ? `${chgB >= 0 ? "+" : "-"}$${Math.abs(chgB)}B 4W · ` : "") + "Fed - TGA - RRP" });
   }
+  if (!tiles.some(t => /usd\/jpy/i.test(t.label)) && d.fx && d.fx.usdjpy) {
+    const uy = d.fx.usdjpy;
+    tiles.push({ id: "usdjpy", label: "USD/JPY", value: nf(uy.now, 2), chg: uy.d1_pct, unit: "%", sub: `Carry: ${d.fx.carry_status || "Calm"} · 5d ${sg(uy.d5_pct, 2)}%` });
+  }
   return `<div class="tiles">${tiles.map(t => `<div class="tile"><div class="muted small">${esc(t.label)}</div><div class="tv">${esc(t.value)}</div>
     <div>${t.chg != null ? `<span class="d ${cls(t.chg)}">${arrow(t.chg)}${nf(Math.abs(t.chg), t.unit === "%" ? 2 : 1)}${t.unit === "%" ? "%" : " bp"}</span> ` : ""}<span class="muted small">${esc(t.sub || "")}</span></div></div>`).join("")}</div>`;
 }
@@ -960,11 +967,16 @@ function renderEnergyDollar(d) {
   }
   let dol = "";
   if (x) {
-    dol = `<div class="card"><div class="cardhead"><h3>Dollar</h3><span class="chip">${x.above_108 ? "Above 108" : "Below 108"}</span></div>
+    const fx = d.fx || {};
+    const fxBar = (fx.usdjpy || fx.eurusd) ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:4px" class="small">
+      ${fx.usdjpy ? `<div style="display:flex;justify-content:space-between;gap:8px"><span><b>USD/JPY</b> ${nf(fx.usdjpy.now, 2)} <span class="muted">(${sg(fx.usdjpy.d1_pct, 2)}% 1d / ${sg(fx.usdjpy.d5_pct, 2)}% 5d)</span></span><span class="chip">${esc(fx.carry_status || "Calm")}</span></div>` : ""}
+      ${fx.eurusd ? `<div><b>EUR/USD</b> ${nf(fx.eurusd.now, 4)} <span class="muted">(${sg(fx.eurusd.d1_pct, 2)}% 1d) · EUR is &gt;50% of DXY</span></div>` : ""}
+    </div>` : "";
+    dol = `<div class="card"><div class="cardhead"><h3>Dollar &amp; FX</h3><span class="chip">${x.above_108 ? "Above 108" : "Below 108"}</span></div>
       <div class="price num" style="font-size:28px;font-weight:700">${nf(x.dxy)}</div>
       <div>${chipDelta(x.d1_pct, 2, "%")} <span class="muted small">today</span> &nbsp; ${chipDelta(x.d5_pct, 2, "%")} <span class="muted small">5 days</span></div>
       <div style="margin:14px 0 8px">${spark(x.spark, { w: 280, h: 56 })}</div>
-      <p class="small">${x.above_108 ? "Strong enough to put real pressure on global markets and multinational earnings. A headwind, not a sell signal." : `${nf(x.to_108)} points below the 108 watch level.`} Dollar and yields both rising is often the worst case for NQ.</p></div>`;
+      <p class="small">${x.above_108 ? "Strong enough to put real pressure on global markets and multinational earnings. A headwind, not a sell signal." : `${nf(x.to_108)} points below the 108 watch level.`} Dollar and yields both rising is often the worst case for NQ.</p>${fxBar}</div>`;
   }
   return `<section class="block">${secHead("Oil and the dollar", "Outside stress gauges. Pay attention when they move a lot or near the trigger levels.")}<div class="grid g2">${oil}${dol}</div></section>`;
 }
@@ -993,6 +1005,11 @@ const chartCard = (title, sub, id) => `<div class="card"><div class="cardhead"><
 function calFlags(d) {
   const c = d.calendar; if (!c) return "";
   const t = etToday(), tomD = addDays(t, 1), out = [];
+  if (d.fx && d.fx.carry_stress) {
+    out.push(["crit2", `<b>Yen carry unwind warning:</b> USD/JPY dropped sharply (${nf(d.fx.usdjpy.now, 2)}, ${sg(d.fx.usdjpy.d1_pct, 2)}% 1D / ${sg(d.fx.usdjpy.d5_pct, 2)}% 5D). Check Tokyo yen flow before fading overnight NQ weakness; avoid catching Day 1 forced selling. <a href="#fomc">Open Central banks →</a>`]);
+  } else if (d.fx && d.fx.carry_watch) {
+    out.push(["warn2", `<b>Yen strengthening watch:</b> USD/JPY slipped ${sg(d.fx.usdjpy.d5_pct, 2)}% over 5d (${nf(d.fx.usdjpy.now, 2)}). Watch BOJ/carry sensitivity in NQ. <a href="#fomc">Open Central banks →</a>`]);
+  }
   const b = c.blackout;
   if (b) {
     const act = t >= b.start && t <= b.end, to = dayDiff(b.start, t);
@@ -1001,13 +1018,15 @@ function calFlags(d) {
   }
   const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const ff = (c.ff_events || []).map(e => ({
-    date: e.date, name: e.title || e.name || "", time: e.time || "",
+    date: e.date, name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + (e.title || e.name || ""), time: e.time || "",
     tier: e.impact === "High" ? 1 : e.impact === "Medium" ? 2 : 3,
     kind: /claim/i.test(e.title || "") ? "claims" : "ff",
     forecast: e.forecast || "", previous: e.previous || ""
   }));
   const mergeDay = day => {
-    const base = (c.events || []).filter(e => e.date === day).map(e => ({ ...e }));
+    const base = (c.events || []).filter(e => e.date === day).map(e => ({
+      ...e, name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + e.name
+    }));
     const ffDay = ff.filter(e => e.date === day && e.tier <= 2);
     ffDay.forEach(fe => {
       const m = base.find(be => norm(be.name).includes(norm(fe.name).slice(0, 6)) || norm(fe.name).includes(norm(be.name).slice(0, 6)));
@@ -1019,8 +1038,8 @@ function calFlags(d) {
   const fmtNums = e => (e.forecast || e.previous) ? ` <span class="muted small">(${[e.forecast ? `Fcst ${esc(e.forecast)}` : "", e.previous ? `Prev ${esc(e.previous)}` : ""].filter(Boolean).join(" · ")})</span>` : "";
   mergeDay(t).forEach(e => out.push([e.tier === 1 ? "crit2" : e.tier === 2 ? "warn2" : "info2", `<b>Today:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET (${esc(etLocal(e.date, e.time))} your time)` : ""}${fmtNums(e)}.${e.tier === 1 ? " Tier 1: smaller size, no new positions in the last minutes before the number." : ""}`]));
   mergeDay(tomD).filter(e => e.tier <= 2).forEach(e => out.push(["info2", `<b>Tomorrow:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET` : ""}${fmtNums(e)}.`]));
-  const n = (c.events || []).find(e => e.tier === 1 && e.kind !== "claims" && e.date > t);
-  if (n) out.push(["info2", `Next Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.date)} (in ${dayDiff(n.date, t)} days).`]);
+  const n = (c.events || []).find(e => e.tier === 1 && e.kind !== "claims" && e.kind !== "cb_boj" && e.kind !== "cb_ecb" && e.date > t);
+  if (n) out.push(["info2", `Next US Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.date)} (in ${dayDiff(n.date, t)} days).`]);
   if (!out.length) return "";
   return `<div class="flags">${out.map(([k, h]) => `<div class="flag ${k}"><div>${h}</div></div>`).join("")}</div>`;
 }
@@ -1104,6 +1123,7 @@ function wkCorrNote(x) {
   if (x.id === "nq_y10") return x.now > 0.15 ? "Positive flip: growth/earnings are absorbing higher yields right now." : "Negative flip: rising 10Y yields pressuring tech directly.";
   if (x.id === "spx_tlt") return "Shifted vs baseline: watch whether bonds act as a hedge or sell off with stocks.";
   if (x.id === "spx_dxy") return Math.abs(x.now) < 0.15 ? "Decoupled near zero: dollar moves are not driving S&P direction." : "Shifted vs baseline (" + sg(x.delta, 2) + "): watch dollar influence.";
+  if (x.id === "nq_usdjpy") return x.now >= 0.25 ? "Positive link: NQ moving with USD/JPY — sudden yen strength risks carry-unwind selling in tech." : "Shifted vs baseline (" + sg(x.delta, 2) + "): watch yen-carry transmission.";
   return "Changed by " + sg(x.delta, 2) + " against the long-run level.";
 }
 function renderCorr(d) {
@@ -1557,7 +1577,149 @@ function dotChart(F, d) {
     <div class="scroll"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:520px;height:auto;display:block" role="img" aria-label="Dot plot: federal funds rate projections">${g}</svg></div>
     ${leg}<div class="now" style="margin-top:8px"><b class="t">What this says right now</b><ul>${rd.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>${dotCalc}${tbl}</div>`;
 }
+const CB_STEPS = [
+  [1, "1. Borrow yen", "Near 0% funding cost", "In normal times, macro funds borrow Japanese yen near 0% — the cheapest funding currency for 25 years."],
+  [2, "2. Swap to USD", "Earns rate spread", "That borrowed yen is swapped into USD, capturing the US–Japan yield spread while volatility is calm."],
+  [3, "3. Buy US assets", "NQ, Treasuries, credit", "Proceeds flow into higher-yielding assets: Nasdaq/US tech, Treasuries, crypto, and emerging markets."],
+  [4, "4. Gap closes", "BOJ hikes / Fed cuts", "BOJ hikes (or warns of hikes) while the Fed cuts or slows growth — squeezing the carry trade from both ends."],
+  [5, "5. Yen spikes", "USD/JPY drops fast", "USD/JPY falls sharply as JPY strengthens. Leveraged borrowers owe more yen and rush to cover FX."],
+  [6, "6. Forced selling", "Everything sold together", "Asian-hour unwinds spike IV and push ES/NQ below gamma flip (short gamma). Walls fail on Day 1; once forced selling ends, IV crushes and vanna fuels a fast snapback."]
+];
+function cbNextEvents(d) {
+  const t = etToday(), c = d.calendar || {}, evs = [];
+  const push = (bank, date, time, tag, tier) => evs.push({ bank, date, time, tag, tier });
+  const fomc = (c.events || []).find(e => e.kind === "fomc" && /decision/i.test(e.name) && e.date >= t);
+  const boj = (c.events || []).find(e => e.kind === "cb_boj" && e.date >= t) || (c.ff_events || []).find(e => e.country === "JPY" && e.date >= t);
+  const ecb = (c.events || []).find(e => e.kind === "cb_ecb" && e.date >= t) || (c.ff_events || []).find(e => e.country === "EUR" && e.date >= t);
+  if (fomc) push("Fed (FOMC)", fomc.date, fomc.time || "2:00 pm", fomc.note || "US policy decision", 1);
+  if (boj) push("BOJ (Japan)", boj.date, boj.time || "10:30 pm", boj.note || boj.title || "Carry funding risk", 1);
+  if (ecb) push("ECB (Europe)", ecb.date, ecb.time || "8:15 am", ecb.note || ecb.title || "Drives >50% of DXY", 2);
+  (c.ff_events || []).filter(e => e.country && e.country !== "USD" && e.country !== "JPY" && e.country !== "EUR" && e.date >= t).slice(0, 2)
+    .forEach(e => push(e.country, e.date, e.time || "", e.title || "", 2));
+  return evs.sort((a, b) => a.date.localeCompare(b.date));
+}
+function cbOverview(d) {
+  const fx = d.fx || {}, uy = fx.usdjpy, eu = fx.eurusd, dx = d.dollar, fed = (d.rates && d.rates.fed) || {}, cyc = (d.rates && d.rates.cycle) || {};
+  const corrRow = ((d.correlations && d.correlations.rows) || []).find(r => r.id === "nq_usdjpy");
+  const rateTxt = (fed.lo != null && fed.hi != null) ? `${nf(fed.lo, 2)}–${nf(fed.hi, 2)}%` : fed.effr != null ? `${nf(fed.effr, 2)}%` : "Fed Funds";
+  const nextEvs = cbNextEvents(d), nxBoj = nextEvs.find(x => /^BOJ/.test(x.bank)), nxEcb = nextEvs.find(x => /^ECB/.test(x.bank)), I = fomcInfo(d);
+  const actLoop = window.__cbLoop || (fx.carry_stress ? 5 : fx.carry_watch ? 4 : cyc.phase === "CUTTING" ? 4 : 1);
+  const curStep = CB_STEPS.find(s => s[0] === actLoop) || CB_STEPS[0];
+  const alertHtml = fx.carry_stress
+    ? `<div class="flag crit2" style="margin-bottom:14px"><div><b>CRITICAL: Active yen carry unwind risk.</b> USD/JPY fell sharply (${nf(uy.now, 2)}, ${sg(uy.d1_pct, 2)}% 1D / ${sg(uy.d5_pct, 2)}% 5D). Forced overnight liquidation can hit NQ and global risk assets regardless of US fundamentals — avoid catching Day 1 falling knives.</div></div>`
+    : fx.carry_watch
+    ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Carry watch: Yen strengthening rapidly.</b> USD/JPY slipped ${sg(uy.d5_pct, 2)}% over 5 days (${nf(uy.now, 2)}). Watch Asian-session FX moves before fading morning NQ weakness.</div></div>`
+    : "";
+
+  const bankCards = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin-bottom:14px">
+    <div class="card"><div class="cardhead"><h3>Fed (FOMC)</h3><span class="chip">USD · Reserve</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${esc(rateTxt)}</div>
+      <p class="muted small">Phase: ${esc((cyc.phase || "HOLD").toLowerCase())}${I.nx ? ` · Next ${fmtDay(I.nx.date)}` : ""}. Sets 10Y/real yields and global liquidity.</p></div>
+    <div class="card"><div class="cardhead"><h3>BOJ (Japan)</h3><span class="chip">${esc(fx.carry_status || "Carry anchor")}</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${uy ? `¥${nf(uy.now, 2)}` : "Yen carry"}</div>
+      <p class="muted small">${nxBoj ? `Next: ${fmtDay(nxBoj.date)}` : "Check Calendar"}. Funding leg of global yen carry — hikes force NQ unwinds.</p></div>
+    <div class="card"><div class="cardhead"><h3>ECB (Europe)</h3><span class="chip">&gt;50% of DXY</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">${eu ? `${nf(eu.now, 4)}` : "EUR/USD"}</div>
+      <p class="muted small">${nxEcb ? `Next: ${fmtDay(nxEcb.date)}` : "Check Calendar"}. EUR is &gt;57% of DXY weight — moves the dollar directly.</p></div>
+    <div class="card"><div class="cardhead"><h3>PBOC (China)</h3><span class="chip">Commodities</span></div>
+      <div class="tv" style="font-size:20px;margin:4px 0">Growth pulse</div>
+      <p class="muted small">Stimulus or slowdown drives crude oil, copper, and global inflation expectations.</p></div>
+  </div>`;
+
+  const carryCard = `<div class="card">
+    <div class="cardhead"><h3>Yen carry unwind monitor</h3><span class="chip">${fx.carry_stress ? ICON.alert : fx.carry_watch ? ICON.watch : ICON.support} ${esc(fx.carry_status || (uy ? "Calm" : "Needs data run"))}</span></div>
+    ${uy ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><div class="muted small">USD/JPY</div><div class="price num" style="font-size:26px;font-weight:700">${nf(uy.now, 2)}</div>
+          <div>${chipDelta(uy.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(uy.d5_pct, 2, "%")} <span class="muted small">5d</span></div></div>
+        ${spark(uy.spark, { w: 130, h: 40, color: fx.carry_stress ? "var(--crit)" : fx.carry_watch ? "var(--warn)" : "var(--s1)" })}
+      </div>
+      <dl class="kv" style="margin-top:10px">
+        ${corrRow ? `<dt>NQ vs USD/JPY (60D corr)</dt><dd>${sg(corrRow.now, 2)} <span class="muted small">(usual ${sg(corrRow.base, 2)})</span></dd>` : ""}
+        <dt>Unwind trigger threshold</dt><dd>1D &le; −1.5% or 5D &le; −2.5%</dd>
+        ${d.vol ? `<dt>VIX / Volatility</dt><dd>${nf(d.vol.vix, 1)} (${esc(d.vol.state)})</dd>` : ""}
+      </dl>
+      <p class="small" style="margin-top:10px"><b>Read:</b> ${esc(fx.carry_note || "")}</p>`
+    : `<p class="muted small">Live USD/JPY data loads after running <b>Update macro data</b> once in GitHub Actions.</p>`}
+  </div>`;
+
+  const calCard = `<div class="card">
+    <div class="cardhead"><h3>Global policy dates &amp; EUR/USD</h3><a href="#calendar" class="btn" style="text-decoration:none;font-size:12px">Open calendar</a></div>
+    ${nextEvs.length ? `<div class="rows">${nextEvs.map(e => `<div class="row">${ICON[e.tier === 1 ? "watch" : "neutral"]}<div><div><b>${esc(e.bank)}</b> · ${esc(fmtDay(e.date))}${e.time ? ` (${esc(e.time)} ET)` : ""}</div><div class="why">${esc(e.tag)}</div></div><div class="val">${dayDiff(e.date, etToday()) === 0 ? "Today" : dayDiff(e.date, etToday()) + "d"}</div></div>`).join("")}</div>` : `<p class="muted small">Run Update macro data to populate BOJ &amp; ECB dates.</p>`}
+    ${(eu || dx) ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px" class="small">
+      ${eu ? `<span><b>EUR/USD:</b> ${nf(eu.now, 4)} (${sg(eu.d1_pct, 2)}% 1d)</span>` : ""}
+      ${dx ? `<span><b>DXY:</b> ${nf(dx.dxy, 2)} (${sg(dx.d1_pct, 2)}% 1d)</span>` : ""}
+    </div>` : ""}
+  </div>`;
+
+  const loopCard = `<div class="card" style="margin-top:14px">
+    <div class="cardhead"><h3>How a yen carry unwind hits NQ</h3><span class="muted small">Click any stage to trace the chain</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-top:6px">
+      ${CB_STEPS.map(([id, t, sub]) => `<button type="button" data-cbloop="${id}" class="tile" style="text-align:left;cursor:pointer;font:inherit;color:inherit;${id === actLoop ? "border-color:var(--s1);box-shadow:0 0 0 1px var(--s1)" : ""}">
+        <div style="font-weight:650;font-size:13px">${esc(t)}</div><div class="muted small" style="margin-top:2px">${esc(sub)}</div></button>`).join("")}
+    </div>
+    <div class="now" style="margin-top:10px"><b class="t">${esc(curStep[1])}</b><p class="small" style="margin:4px 0 0">${esc(curStep[3])}</p></div>
+  </div>`;
+
+  const rulesGrid = `<div class="grid g2" style="margin-top:14px">
+    <div class="card"><div class="cardhead"><h3>Pre-market routine</h3></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li>Keep <b>BOJ</b> and <b>ECB</b> decision dates next to <b>FOMC</b> in your weekly prep.</li>
+      <li>Glance at <b>USD/JPY</b> and <b>EUR/USD</b> alongside DXY before the US cash open.</li>
+      <li>If NQ drops hard overnight with zero US news, check USD/JPY before trying to buy the dip.</li>
+    </ul></div>
+    <div class="card"><div class="cardhead"><h3>Avoid these 3 mistakes</h3></div><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li><b>Do not assume only the Fed matters</b> — global leveraged money in US tech is borrowed in yen.</li>
+      <li><b>Do not catch Day 1 of an unwind</b> — forced sellers and short-gamma dealers ignore chart walls.</li>
+      <li><b>Do not mistake a carry flush for a permanent bear market</b> — forced selling stops once positions clear, and vanna snaps price back fast.</li>
+    </ul></div>
+  </div>`;
+
+  return alertHtml + bankCards + `<div class="grid g2">${carryCard}${calCard}</div>` + loopCard + rulesGrid;
+}
+function cbBojView(d) {
+  const fx = d.fx || {}, uy = fx.usdjpy, c = d.calendar || {};
+  const corrRow = ((d.correlations && d.correlations.rows) || []).find(r => r.id === "nq_usdjpy");
+  const t = etToday();
+  const bojs = [...(c.events || []).filter(e => e.kind === "cb_boj" && e.date >= t), ...(c.ff_events || []).filter(e => e.country === "JPY" && e.date >= t && !(c.events || []).some(x => x.kind === "cb_boj" && x.date === e.date))];
+  return `<div class="grid g2">
+    <div class="card"><div class="cardhead"><h3>USD/JPY &amp; carry stress</h3><span class="chip">${esc(fx.carry_status || (uy ? "Calm" : "Pending run"))}</span></div>
+      ${uy ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(uy.now, 2)}</div>
+        <div>${chipDelta(uy.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(uy.d5_pct, 2, "%")} <span class="muted small">5d</span>${uy.m1_pct != null ? ` &nbsp; ${chipDelta(uy.m1_pct, 2, "%")} <span class="muted small">1m</span>` : ""}</div>
+        <div style="margin:12px 0 8px">${spark(uy.spark, { w: 280, h: 56, color: fx.carry_stress ? "var(--crit)" : fx.carry_watch ? "var(--warn)" : "var(--s1)" })}</div>
+        <p class="small">${esc(fx.carry_note || "")}</p>`
+      : `<p class="muted small">Run <b>Update macro data</b> once to populate live USD/JPY history.</p>`}
+      ${corrRow ? `<p class="small" style="margin-top:8px"><b>NQ vs USD/JPY 60D corr:</b> ${sg(corrRow.now, 2)} (usual ${sg(corrRow.base, 2)}). ${esc(corrRow.note || "Tracks how tightly US tech is trading with yen carry.")}</p>` : ""}
+    </div>
+    <div class="card"><div class="cardhead"><h3>Dealer gamma &amp; Aug 2024 lesson</h3></div>
+      <p class="small"><b>Why Tokyo breaks Monday US opens:</b> BOJ decisions hit in Asian hours (~10:30 PM ET prior night). If USD/JPY spikes lower, overnight IV jumps, ES/NQ gap below the gamma flip, and short-gamma dealers sell into weakness.</p>
+      <p class="small" style="margin-top:8px"><b>Case study (Aug 2024):</b> BOJ hiked to 0.25% on July 31 + weak US NFP Aug 2 closed the gap from both ends → Nikkei −12%, VIX &gt; 60 pre-open, NQ −10%, then mostly recovered within two weeks once forced sellers finished and vanna/charm squeezed shorts back.</p>
+      ${bojs.length ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)" class="small"><b>Upcoming BOJ window:</b> ${bojs.slice(0, 3).map(e => `${fmtDay(e.date)} (${e.note || e.title || e.name})`).join(" · ")}</div>` : ""}
+    </div>
+  </div>`;
+}
+function cbEcbView(d) {
+  const fx = d.fx || {}, eu = fx.eurusd, dx = d.dollar, c = d.calendar || {};
+  const ecbs = (c.events || []).filter(e => e.kind === "cb_ecb");
+  return `<div class="grid g2">
+    <div class="card"><div class="cardhead"><h3>ECB &amp; EUR/USD</h3><span class="chip">&gt;57% of DXY</span></div>
+      ${eu ? `<div class="price num" style="font-size:28px;font-weight:700">${nf(eu.now, 4)}</div>
+        <div>${chipDelta(eu.d1_pct, 2, "%")} <span class="muted small">1d</span> &nbsp; ${chipDelta(eu.d5_pct, 2, "%")} <span class="muted small">5d</span></div>
+        <div style="margin:12px 0 8px">${spark(eu.spark, { w: 280, h: 56 })}</div>`
+      : `<p class="muted small">Run <b>Update macro data</b> once to populate live EUR/USD data.</p>`}
+      <p class="small">Because EUR dominates the DXY basket (&gt;50% weight), an unexpectedly hawkish ECB lifts EUR/USD and pulls DXY down cleanly without the Fed changing a thing — easing currency headwinds for US tech multinationals.</p>
+      ${dx ? `<p class="small muted" style="margin-top:8px">DXY today: <b>${nf(dx.dxy, 2)}</b> (${sg(dx.d1_pct, 2)}% 1d / ${sg(dx.d5_pct, 2)}% 5d)</p>` : ""}
+    </div>
+    <div class="card"><div class="cardhead"><h3>PBOC &amp; other central banks</h3></div>
+      <dl class="kv" style="margin-top:4px">
+        <dt>PBOC (China)</dt><dd>Moves commodities &amp; global growth/inflation (oil, copper, materials) through stimulus or restraint.</dd>
+        <dt>BOE / BOC / SNB</dt><dd>Mostly drive domestic currencies &amp; gilts; matter to NQ only when delivering surprise rate shifts or bond intervention.</dd>
+        ${ecbs.length ? `<dt>Upcoming ECB dates</dt><dd>${ecbs.slice(0, 3).map(e => `${fmtDay(e.date)}`).join(", ")}</dd>` : ""}
+      </dl>
+    </div>
+  </div>`;
+}
 function viewFomc(d) {
+  window.__cbTab = window.__cbTab || "overview";
+  const tab = window.__cbTab;
   const I = fomcInfo(d), F = window.__fomc, nx = I.nx, bo = d.calendar && d.calendar.blackout, today = etToday();
   const when = nx ? `${nx.date}, ${nx.time} ET (${etLocal(nx.date, nx.time)} your time)` : "not in the calendar";
   const out = F && F.statements && F.statements.some(x => x.date === today);
@@ -1584,6 +1746,8 @@ function viewFomc(d) {
     <p>Chain: decision and guidance move rates, rates move IV, IV moves delta through vanna, delta moves dealer hedging, dealer hedging moves NQ and ES.</p>
     <ul>${FAVOID.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></details>`;
   POST.push(() => {
+    document.querySelectorAll("[data-cbtab]").forEach(b => b.addEventListener("click", () => { window.__cbTab = b.dataset.cbtab; render(d); }));
+    document.querySelectorAll("[data-cbloop]").forEach(b => b.addEventListener("click", () => { window.__cbLoop = Number(b.dataset.cbloop); render(d); }));
     const rng = () => { const hi = parseFloat(FM.hi), lo = parseFloat(FM.lo), el = $("#fm-rng"); if (el) el.textContent = !isNaN(hi) && !isNaN(lo) ? `Range is ${f1(hi - lo, 0)} points.` : ""; };
     rng();
     const bind = (id, k, fn) => { const el = $(id); if (el) el.addEventListener("input", () => { FM[k] = el.value; fmSave(); if (fn) fn(); }); };
@@ -1591,12 +1755,20 @@ function viewFomc(d) {
     document.querySelectorAll("[data-fchk]").forEach(c => c.addEventListener("change", () => { FM.chk[c.dataset.fchk] = c.checked; fmSave(); }));
     const rs = $("#fm-reset"); if (rs) rs.addEventListener("click", () => { FM = { chk: {}, hi: "", lo: "", dots: "", mkt: "", note: "" }; fmSave(); render(d); });
   });
-  const dc = dotChart(F, d);
-  return `<section class="block">${secHead("FOMC", "Compare each new statement with the last one, track the dot plot, and plan the afternoon. Built from the lesson: statement, press conference, dots, and the volatility crush.")}${head}
-    <h3 style="margin:22px 0 8px">Statement: what changed since last time</h3>${fomcStatement(F, d)}
-    <h3 style="margin:22px 0 8px">Fed stance across meetings</h3>${fomcTracker(F) || '<p class="small muted">Needs at least two statements.</p>'}
-    <h3 style="margin:22px 0 8px">The dot plot</h3>${dc || `<div class="card"><p class="small">No projection data yet. It needs the FRED key and one workflow run. ${F && F.errors ? esc(F.errors.filter(x => /Dot|FRED/.test(x)).slice(0, 2).join(" ")) : ""}</p></div>`}
-    <h3 style="margin:22px 0 8px">The afternoon</h3>${flow}${play}${lesson}</section>`;
+  const dc = tab === "fed" ? dotChart(F, d) : "";
+  const tabs = [["overview", "Overview & Carry"], ["fed", `Fed (FOMC)${I.days === 0 ? " · TODAY" : ""}`], ["boj", `BOJ & Yen${d.fx && d.fx.carry_stress ? " !" : ""}`], ["ecb", "ECB, PBOC & DXY"]];
+  const bar = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px">${tabs.map(([k, lb]) => `<button type="button" class="nwpill${tab === k ? " on" : ""}" data-cbtab="${k}">${esc(lb)}</button>`).join("")}</div>`;
+  let body = "";
+  if (tab === "fed") {
+    body = `${head}<h3 style="margin:22px 0 8px">Statement: what changed since last time</h3>${fomcStatement(F, d)}
+      <h3 style="margin:22px 0 8px">Fed stance across meetings</h3>${fomcTracker(F) || '<p class="small muted">Needs at least two statements.</p>'}
+      <h3 style="margin:22px 0 8px">The dot plot</h3>${dc || `<div class="card"><p class="small">No projection data yet. It needs the FRED key and one workflow run. ${F && F.errors ? esc(F.errors.filter(x => /Dot|FRED/.test(x)).slice(0, 2).join(" ")) : ""}</p></div>`}
+      <h3 style="margin:22px 0 8px">The afternoon</h3>${flow}${play}${lesson}`;
+  } else if (tab === "boj") body = cbBojView(d);
+  else if (tab === "ecb") body = cbEcbView(d);
+  else body = cbOverview(d);
+
+  return `<section class="block">${secHead("Central banks", "Fed (FOMC), Bank of Japan & yen carry risk, ECB (>50% of DXY), and PBOC growth flows.")}${bar}${body}</section>`;
 }
 
 function viewFedBS(d) {
@@ -1983,6 +2155,27 @@ const CAL_GUIDE = {
     how: "Expect 'pinning' or choppy range action near big open-interest strikes on Friday, then freer directional moves Mon–Tue.",
     sched: "Monthly (3rd Friday) · Full session",
   },
+  boj: {
+    name: "Bank of Japan (BOJ) Policy Decision",
+    what: "The Bank of Japan sets Japan's short-term policy rate and bond yield guidance.",
+    why: "Near-0% Japanese rates funded trillions in global yen carry trades. Any hawkish BOJ hike or guidance strengthens JPY fast and forces indiscriminate selling in NQ, crypto, and Treasuries.",
+    how: "Watch USD/JPY overnight in Asian hours. A sharp USD/JPY drop means carry unwinds are starting — do not try to catch Day 1 falling knives in NQ before forced liquidation clears.",
+    sched: "8 times a year · ~10:30 PM ET prior night (Tokyo midday) · Source: BOJ",
+  },
+  ecb: {
+    name: "European Central Bank (ECB) Rate Decision",
+    what: "Sets Eurozone interest rates (Deposit Facility & Main Refinancing Rate) followed by the ECB President press conference.",
+    why: "The Euro makes up over 57% of the Dollar Index (DXY). Surprise ECB hawkishness boosts EUR/USD and weakens DXY; dovish surprises lift DXY.",
+    how: "Check EUR/USD and DXY together at 8:15–8:45 AM ET before the US open.",
+    sched: "8 times a year · 8:15 AM ET decision / 8:45 AM ET press conf · Source: ECB",
+  },
+  pboc: {
+    name: "PBOC Policy / China LPR Decision",
+    what: "People's Bank of China Loan Prime Rate and liquidity/stimulus announcements.",
+    why: "China drives global industrial commodity demand. Big PBOC stimulus boosts oil, copper, and global inflation expectations; disappointment weighs on cyclicals.",
+    how: "Watch WTI crude, Materials (XLB), and global yields rather than direct US equity reaction.",
+    sched: "Monthly (around the 20th) · Evening ET · Source: PBOC",
+  },
   holiday: {
     name: "US Market Holiday / Early Close",
     what: "US stock exchanges (and sometimes bond/futures sessions) are closed or shut early.",
@@ -2010,6 +2203,9 @@ function calGuideFor(name, rid) {
   if (/ism.*serv|non-manuf/.test(s)) return CAL_GUIDE.ism_svc;
   if (/uom|michigan|consumer sentiment|inflation expect/.test(s)) return CAL_GUIDE.uom;
   if (/fomc|federal funds|fed decision|press conference|projections|minutes/.test(s)) return CAL_GUIDE.fomc;
+  if (/\bboj\b|bank of japan/.test(s)) return CAL_GUIDE.boj;
+  if (/\becb\b|european central|refinancing|deposit facility/.test(s)) return CAL_GUIDE.ecb;
+  if (/\bpboc\b|loan prime rate|china/.test(s)) return CAL_GUIDE.pboc;
   if (/jolts/.test(s)) return CAL_GUIDE.jolts;
   if (/\bgdp\b/.test(s)) return CAL_GUIDE.gdp;
   if (/\badp\b/.test(s)) return CAL_GUIDE.adp;
@@ -2116,7 +2312,7 @@ function calBuildRows(d, c, scope) {
       const acText = pt ? uStr(pt.a, r) : (e.ff_actual || "");
       const fcText = e.forecast || (fcNum != null && r ? uStr(fcNum, r) : "");
       const pvText = e.previous || (r && e.date >= t && e.date === r.next_date ? uStr(r.actual, r) : "");
-      return { date: e.date, time: e.time, impact: e.impact, title: e.title, r, period: e.period, acNum, acText, fcNum, fcText, pvText, fcKey, note: "" };
+      return { date: e.date, time: e.time, country: e.country || "USD", impact: e.impact, title: e.title, r, period: e.period, acNum, acText, fcNum, fcText, pvText, fcKey, note: "" };
     });
   }
   // Fallback or "All upcoming (12 months)" built from calendar.json merged with releases
@@ -2136,7 +2332,7 @@ function calBuildRows(d, c, scope) {
         const fcNum = fe.forecast ? toNum(fe.forecast) : (pt && pt.e != null ? pt.e : manualFc);
         const acNum = pt ? pt.a : (fe.ff_actual ? toNum(fe.ff_actual) : null);
         rows.push({
-          date: fe.date, time: fe.time, impact: fe.impact, title: fe.title, r, period: fe.period,
+          date: fe.date, time: fe.time, country: fe.country || "USD", impact: fe.impact, title: fe.title, r, period: fe.period,
           acNum, acText: pt ? uStr(pt.a, r) : (fe.ff_actual || ""), fcNum, fcText: fe.forecast || (fcNum != null && r ? uStr(fcNum, r) : ""),
           pvText: fe.previous || "", fcKey, note: "",
         });
@@ -2161,7 +2357,7 @@ function calBuildRows(d, c, scope) {
         });
       });
     } else {
-      rows.push({ date: e.date, time: e.time, impact: imp, title: e.name, r: null, acNum: null, acText: "", fcNum: null, fcText: "", pvText: "", fcKey: null, note: e.note || (e.approx ? "Approx date" : "") });
+      rows.push({ date: e.date, time: e.time, country: e.country || "USD", impact: imp, title: e.name, r: null, acNum: null, acText: "", fcNum: null, fcText: "", pvText: "", fcKey: null, note: e.note || (e.approx ? "Approx date" : "") });
     }
   });
   return rows;
@@ -2209,7 +2405,7 @@ function viewCalendar(d) {
       <td class="tal" style="white-space:nowrap">${dayCell}</td>
       <td class="tal" style="white-space:nowrap">${timeCell}</td>
       <td class="c"><span class="imp-sq ${sqCls}" title="${esc(x.impact)} impact"></span></td>
-      <td class="tal"><b>${esc(x.title)}</b>${x.note ? ` <span class="small muted">(${esc(x.note)})</span>` : ""}</td>
+      <td class="tal">${x.country && x.country !== "USD" ? `<span class="chip" style="margin-right:6px;padding:1px 6px;font-size:11px">${esc(x.country)}</span>` : ""}<b>${esc(x.title)}</b>${x.note ? ` <span class="small muted">(${esc(x.note)})</span>` : ""}</td>
       <td class="c"><button type="button" class="ibtn${isG ? " on" : ""}" data-calbtn="${esc(gk)}" title="Beginner guide: What is ${esc(x.title)}?">${CAL_IC.folder}</button></td>
       <td class="num ${acCls}"><b>${esc(x.acText || "—")}</b></td>
       <td class="num">${fcHtml}</td>
@@ -2293,6 +2489,7 @@ function analyze(d, id) {
   if (v) add("nightly", `VIX ${nf(v.vix, 1)}, curve in ${v.state}`, v.state === "backwardation" ? "alert" : v.state === "flat" || v.level === "elevated" || v.level === "stress" ? "watch" : "ok");
   const y10 = (d.tiles || []).find(t => t.id === "y10"); if (y10 && y10.chg != null) add("nightly", `10Y yield ${y10.value}, ${sg(y10.chg, 1)} bp today`, Math.abs(y10.chg) >= 8 ? "watch" : "ok");
   if (x) add("nightly", `Dollar ${sg(x.d1_pct, 2)}% today`, Math.abs(x.d1_pct) >= .7 ? "watch" : "ok");
+  if (d.fx && d.fx.usdjpy) add("nightly", `USD/JPY ${nf(d.fx.usdjpy.now, 2)} (${sg(d.fx.usdjpy.d1_pct, 2)}% 1d, ${sg(d.fx.usdjpy.d5_pct, 2)}% 5d)${d.fx.carry_stress ? " — yen carry unwind risk" : ""}`, d.fx.carry_stress ? "alert" : d.fx.carry_watch ? "watch" : "ok");
   if (inst.d1_pct != null) add("nightly", `${inst.id} ${sg(inst.d1_pct, 2)}% today and ${sg(inst.d5_pct, 2)}% over 5 days`, inst.d1_pct <= -1.5 ? "alert" : inst.d1_pct <= -.8 ? "watch" : "ok");
   if (d.four_market) add("nightly", `Four-market check: ${d.four_market.text}`, /diverg/.test(d.four_market.verdict) || d.four_market.stress >= 2 ? "alert" : d.four_market.stress >= 1 || d.four_market.verdict === "mixed" ? "watch" : "ok");
   if (d.calendar) { const tm = d.calendar.events.find(q => q.date === addDays(today, 1) && q.tier <= 2); add("nightly", tm ? `Tomorrow: ${tm.name}` : "No Tier 1 or 2 release tomorrow", tm && tm.tier === 1 ? "watch" : "ok", 0); }
@@ -2328,7 +2525,7 @@ function analyze(d, id) {
   if (!inv.length) inv.push("price closes through the prior day's range against the plan");
   const invS = inv.slice(0, 3);
   const text = `Backdrop: ${backdrop} Expect: ${expect} Invalid if: ${invS.join("; ")}.`;
-  return { inst, L, slow, fast, slowS, fastS, matrix, backdrop, expect, inv: invS, text, danger: stressed && gm === "neg", stressed, M, K, gm };
+  return { inst, L, slow, fast, slowS, fastS, matrix, backdrop, expect, inv: invS, text, danger: stressed && gm === "neg", carryDanger: Boolean(d.fx && d.fx.carry_stress && gm === "neg"), stressed, M, K, gm };
 }
 
 const DIS = {
@@ -2391,6 +2588,7 @@ function layersHtml(A) {
 function readHtml(A, d) {
   const stamp = etToday();
   return `${A.danger ? `<div class="flag crit2" style="margin-bottom:12px"><div><b>Macro stress with negative gamma.</b> The macro backdrop is stressed and dealers are short gamma, so moves can run. Size down and respect the flip level.</div></div>` : ""}
+    ${A.carryDanger ? `<div class="flag crit2" style="margin-bottom:12px"><div><b>Yen carry unwind + Negative gamma:</b> Sharp overnight yen strength can gap futures below the flip, spike IV, and make intraday support walls fail on Day 1. Avoid catching falling knives until forced selling stops and IV crushes (vanna snapback).</div></div>` : ""}
     <div class="card"><div class="cardhead"><h3>Pre-market bias, ${esc(A.inst.id)}</h3><span class="muted small">${stamp}</span></div>
       <p style="margin-bottom:6px"><b>${esc(A.matrix[0])}</b> ${esc(A.matrix[1])}</p>
       <p class="muted small" style="margin-bottom:12px">Slow layers: ${A.slowS ? "stressed" : "calm"}. Fast layers: ${A.fastS ? "stressed" : "calm"}.</p>
@@ -3006,7 +3204,7 @@ function viewNews(d) {
   });
   return h + `</section>`;
 }
-const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["fomc", "FOMC"], ["fedbs", "Fed balance sheet"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
+const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["fomc", "Central banks"], ["fedbs", "Fed balance sheet"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
 const curView = () => { const h = (location.hash || "").replace("#", ""); return VIEWS.some(v => v[0] === h) ? h : "today"; };
 
 function viewToday(d) {
