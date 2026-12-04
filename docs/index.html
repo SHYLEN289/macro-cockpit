@@ -686,7 +686,7 @@ const SUMM = {
     const st = F && F.statements && F.statements[F.statements.length - 1];
     if (st) { const rt = fmRate(st), sn = fmStance(st); o.push(`Fed stance (${st.date}): ${sn.action}${rt ? ` at ${f1(rt[0], 2)}–${f1(rt[1], 2)}%` : ""}, inflation "${sn.inflation}".`); }
     if (fx && fx.usdjpy) o.push(`Yen carry: ${fx.carry_status} — USD/JPY ${nf(fx.usdjpy.now, 2)} (${sg(fx.usdjpy.d1_pct, 2)}% 1D, ${sg(fx.usdjpy.d5_pct, 2)}% 5D).`);
-    const nxBoj = ((d.calendar && d.calendar.events) || []).find(e => e.kind === "cb_boj" && e.date >= etToday());
+    const nxBoj = ((d.calendar && d.calendar.events) || []).find(e => e.kind === "cb_boj" && evLocalDay(e.date, e.time) >= localToday());
     if (nxBoj) o.push(`Next BOJ decision: ${fmtDay(nxBoj.date)} (${nxBoj.time || "overnight ET"}).`);
     return o; },
   "History": d => { const h = d.history || []; if (!h.length) return [];
@@ -735,7 +735,7 @@ function dailyBias(d) {
     const pi = d.positioning && d.positioning[i.id] ? d.positioning[i.id].lev_index : null;
     if (pi != null && pi >= 80) f.push({ l: "pos", v: -.5, t: "Funds crowded long" }); if (pi != null && pi <= 20) f.push({ l: "pos", v: .5, t: "Funds crowded short" });
     const S = f.reduce((a, x) => a + x.v, 0);
-    const ev = ((d.calendar && d.calendar.events) || []).some(e => e.date === etToday() && e.tier === 1);
+    const ev = ((d.calendar && d.calendar.events) || []).some(e => evLocalDay(e.date, e.time) === localToday() && !evIsPast(e.date, e.time) && e.tier === 1);
     let dir, n;
     if (S >= 1.5) { dir = "bull"; n = Math.min(10, Math.round(S * 2)); }
     else if (S <= -1.5) { dir = "bear"; n = Math.min(10, Math.round(-S * 2)); }
@@ -743,19 +743,20 @@ function dailyBias(d) {
     const top = f.filter(x => dir === "bull" ? x.v > 0 : dir === "bear" ? x.v < 0 : true).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 2).map(x => x.t);
     return { id: i.id, dir, n, S, top };
   });
-  const w = [], t = etToday(), c = d.calendar || {}, fed = (d.rates && d.rates.fed) || {};
+  const w = [], t = localToday(), c = d.calendar || {}, fed = (d.rates && d.rates.fed) || {};
   const seen = new Set();
-  const evList = [...(c.events || []), ...((c.ff_events || []).map(e => ({
-    date: e.date, name: e.title || e.name, time: e.time,
+  const baseEv = (c.events || []).map(e => ({ ...e, loc: evLocalDay(e.date, e.time) }));
+  const ffEv = (c.ff_events || []).map(e => ({
+    date: e.date, loc: evLocalDay(e.date, e.time), name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + (e.title || e.name), time: e.time,
     tier: e.impact === "High" ? 1 : e.impact === "Medium" ? 2 : 3,
     kind: /claim/i.test(e.title || "") ? "claims" : "ff", forecast: e.forecast, previous: e.previous
-  })))];
-  evList.filter(e => e.date === t && e.tier <= 2).forEach(e => {
-    const k = (e.name || "").toLowerCase();
+  }));
+  [...ffEv, ...baseEv].filter(e => e.loc === t && !evIsPast(e.date, e.time) && e.tier <= 2).forEach(e => {
+    const k = calTopic(e.name);
     if (seen.has(k)) return;
     seen.add(k);
     const meta = e.forecast ? ` (fcst ${e.forecast}${e.previous ? `, prev ${e.previous}` : ""})` : "";
-    w.push(`${e.name}${e.time ? ` at ${e.time} ET (${etLocal(e.date, e.time)} your time)` : ""}${meta}. ${e.tier === 1 ? "Stay small and flat into the number." : "Watch volatility around the release."}`);
+    w.push(`${e.name}${e.time ? ` at ${etLocal(e.date, e.time)} your time (${e.time} ET)` : ""}${meta}. ${e.tier === 1 ? "Stay small and flat into the number." : "Watch volatility around the release."}`);
   });
   if (c.blackout && c.blackout.active) w.push("Fed blackout: no Fed speakers, so data and headlines move price.");
   if (d.fx && (d.fx.carry_stress || d.fx.carry_watch)) w.push(`Yen carry ${d.fx.carry_stress ? "UNWIND" : "watch"}: USD/JPY ${nf(d.fx.usdjpy.now, 2)} (${sg(d.fx.usdjpy.d1_pct, 2)}% 1D, ${sg(d.fx.usdjpy.d5_pct, 2)}% 5D) — check Tokyo FX flow before fading overnight NQ weakness.`);
@@ -992,16 +993,48 @@ function renderEnergyDollar(d) {
 /* ---------- shared helpers for the new views ---------- */
 const POST = [];
 const etToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
+const localToday = () => new Intl.DateTimeFormat("en-CA").format(new Date());
 const dayDiff = (a, b) => Math.round((Date.parse(a + "T00:00:00Z") - Date.parse(b + "T00:00:00Z")) / 864e5);
 const fmtDay = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const monLab = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
-function etLocal(date, time) {
-  const m = /(\d+):(\d+)\s*(am|pm)/i.exec(time || ""); if (!m) return "";
+function etToUtc(date, time) {
+  const m = /(\d+):(\d+)\s*(am|pm)/i.exec(time || "");
+  if (!date || !m) return null;
   const h = (+m[1]) % 12 + (/pm/i.test(m[3]) ? 12 : 0), [y, mo, da] = date.split("-").map(Number), guess = Date.UTC(y, mo - 1, da, h, +m[2]);
   let off = -5;
   try { const tz = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", timeZoneName: "shortOffset" }).formatToParts(new Date(guess)).find(p => p.type === "timeZoneName").value, mm = /GMT([+-]\d+)/.exec(tz); if (mm) off = +mm[1]; } catch (e) { /* keep default */ }
-  const t = new Date(guess - off * 3600e3);
-  return t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (t.toLocaleDateString("en-CA") !== date ? " " + t.toLocaleDateString("en-US", { weekday: "short" }) : "");
+  return guess - off * 3600e3;
+}
+function evLocalDay(date, time) {
+  const ms = etToUtc(date, time);
+  return ms != null ? new Intl.DateTimeFormat("en-CA").format(new Date(ms)) : date;
+}
+function evIsPast(date, time, graceHrs = 2) {
+  const ms = etToUtc(date, time);
+  return ms != null ? (ms + graceHrs * 3600e3 < Date.now()) : (date < localToday());
+}
+function etLocal(date, time) {
+  const ms = etToUtc(date, time); if (ms == null) return "";
+  const t = new Date(ms);
+  return t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (new Intl.DateTimeFormat("en-CA").format(t) !== date ? " " + t.toLocaleDateString("en-US", { weekday: "short" }) : "");
+}
+function calTopic(name) {
+  const s = String(name || "").toLowerCase();
+  if (/non-?farm|payrolls|\bnfp\b|jobs report/.test(s)) return "nfp";
+  if (/unemployment rate/.test(s)) return "unrate";
+  if (/hourly earnings/.test(s)) return "ahe";
+  if (/claims/.test(s)) return "claims";
+  if (/ism.*serv|non-manuf/.test(s)) return "ism_svc";
+  if (/ism.*manuf/.test(s)) return "ism_mfg";
+  if (/core cpi/.test(s)) return "core_cpi";
+  if (/\bcpi\b/.test(s)) return "cpi";
+  if (/pce/.test(s)) return "pce";
+  if (/\bppi\b/.test(s)) return "ppi";
+  if (/retail/.test(s)) return "retail";
+  if (/fomc.*decision/.test(s)) return "fomc_dec";
+  if (/\bboj\b|bank of japan/.test(s)) return "boj";
+  if (/\becb\b/.test(s)) return "ecb";
+  return s.replace(/[^a-z0-9]/g, "").slice(0, 14);
 }
 const heat = v => v == null ? "" : `style="background:color-mix(in srgb, var(${v >= 0 ? "--s1" : "--s2"}) ${Math.min(48, Math.abs(v) / 6 * 48).toFixed(0)}%, transparent)"`;
 const dateAxis = c => ({ cats: c, xlab: monLab });
@@ -1012,7 +1045,7 @@ const chartCard = (title, sub, id) => `<div class="card"><div class="cardhead"><
 /* ---------- today: calendar flags and daily tag ---------- */
 function calFlags(d) {
   const c = d.calendar; if (!c) return "";
-  const t = etToday(), tomD = addDays(t, 1), out = [];
+  const t = localToday(), tomD = addDays(t, 1), etT = etToday(), out = [];
   if (d.fx && d.fx.carry_stress) {
     out.push(["crit2", `<b>Yen carry unwind warning:</b> USD/JPY dropped sharply (${nf(d.fx.usdjpy.now, 2)}, ${sg(d.fx.usdjpy.d1_pct, 2)}% 1D / ${sg(d.fx.usdjpy.d5_pct, 2)}% 5D). Check Tokyo yen flow before fading overnight NQ weakness; avoid catching Day 1 forced selling. <a href="#fomc">Open Central banks →</a>`]);
   } else if (d.fx && d.fx.carry_watch) {
@@ -1020,34 +1053,51 @@ function calFlags(d) {
   }
   const b = c.blackout;
   if (b) {
-    const act = t >= b.start && t <= b.end, to = dayDiff(b.start, t);
+    const act = etT >= b.start && etT <= b.end, to = dayDiff(b.start, etT);
     if (act) out.push(["warn2", `<b>Fed blackout is on</b> until ${fmtDay(b.end)}. Officials are not speaking, so data carries more weight and the meeting is harder to read.`]);
     else if (to > 0 && to <= 10) out.push(["info2", `Fed blackout starts in ${to} day${to > 1 ? "s" : ""} (${fmtDay(b.start)}).`]);
   }
-  const norm = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const ff = (c.ff_events || []).map(e => ({
-    date: e.date, name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + (e.title || e.name || ""), time: e.time || "",
+    date: e.date, loc: evLocalDay(e.date, e.time),
+    name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + (e.title || e.name || ""), time: e.time || "",
     tier: e.impact === "High" ? 1 : e.impact === "Medium" ? 2 : 3,
     kind: /claim/i.test(e.title || "") ? "claims" : "ff",
     forecast: e.forecast || "", previous: e.previous || ""
   }));
+  const calEv = (c.events || []).map(e => ({
+    ...e, loc: evLocalDay(e.date, e.time),
+    name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + e.name
+  }));
   const mergeDay = day => {
-    const base = (c.events || []).filter(e => e.date === day).map(e => ({
-      ...e, name: (e.country && e.country !== "USD" ? `[${e.country}] ` : "") + e.name
-    }));
-    const ffDay = ff.filter(e => e.date === day && e.tier <= 2);
+    const ffDay = ff.filter(e => e.loc === day && !evIsPast(e.date, e.time) && e.tier <= 2);
+    const base = calEv.filter(e => e.loc === day && !evIsPast(e.date, e.time));
+    const chosen = [], seenTopics = new Set();
+    // Prefer Forex Factory rows first (richer forecast/previous & exact components like NFP + AHE + UR)
     ffDay.forEach(fe => {
-      const m = base.find(be => norm(be.name).includes(norm(fe.name).slice(0, 6)) || norm(fe.name).includes(norm(be.name).slice(0, 6)));
-      if (m) { if (!m.forecast && fe.forecast) m.forecast = fe.forecast; if (!m.previous && fe.previous) m.previous = fe.previous; }
-      else base.push(fe);
+      const tp = calTopic(fe.name);
+      if (!seenTopics.has(tp)) { chosen.push(fe); seenTopics.add(tp); }
+      else if (tp === "nfp" || tp === "unrate" || tp === "ahe" || tp === "cpi" || tp === "core_cpi") {
+        // Keep distinct sub-components when ff lists e.g. both NFP & UR or AHE
+        if (!chosen.some(x => x.name === fe.name)) chosen.push(fe);
+      }
     });
-    return base.sort((a, b) => a.tier - b.tier);
+    base.forEach(be => {
+      const tp = calTopic(be.name);
+      if (seenTopics.has(tp)) return;
+      seenTopics.add(tp);
+      chosen.push(be);
+    });
+    return chosen.sort((a, b) => a.tier - b.tier);
   };
   const fmtNums = e => (e.forecast || e.previous) ? ` <span class="muted small">(${[e.forecast ? `Fcst ${esc(e.forecast)}` : "", e.previous ? `Prev ${esc(e.previous)}` : ""].filter(Boolean).join(" · ")})</span>` : "";
-  mergeDay(t).forEach(e => out.push([e.tier === 1 ? "crit2" : e.tier === 2 ? "warn2" : "info2", `<b>Today:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET (${esc(etLocal(e.date, e.time))} your time)` : ""}${fmtNums(e)}.${e.tier === 1 ? " Tier 1: smaller size, no new positions in the last minutes before the number." : ""}`]));
-  mergeDay(tomD).filter(e => e.tier <= 2).forEach(e => out.push(["info2", `<b>Tomorrow:</b> ${esc(e.name)}${e.time ? ` at ${esc(e.time)} ET` : ""}${fmtNums(e)}.`]));
-  const n = (c.events || []).find(e => e.tier === 1 && e.kind !== "claims" && e.kind !== "cb_boj" && e.kind !== "cb_ecb" && e.date > t);
-  if (n) out.push(["info2", `Next US Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.date)} (in ${dayDiff(n.date, t)} days).`]);
+  const fmtWhen = e => e.time ? ` at <b>${esc(etLocal(e.date, e.time))}</b> your time <span class="muted small">(${esc(e.time)} ET)</span>` : "";
+  mergeDay(t).forEach(e => out.push([e.tier === 1 ? "crit2" : e.tier === 2 ? "warn2" : "info2", `<b>Today:</b> ${esc(e.name)}${fmtWhen(e)}${fmtNums(e)}.${e.tier === 1 ? " Tier 1: smaller size, no new positions in the last minutes before the number." : ""}`]));
+  mergeDay(tomD).filter(e => e.tier <= 2).forEach(e => out.push(["info2", `<b>Tomorrow:</b> ${esc(e.name)}${fmtWhen(e)}${fmtNums(e)}.`]));
+  const n = calEv.find(e => e.tier === 1 && e.kind !== "claims" && e.kind !== "cb_boj" && e.kind !== "cb_ecb" && !evIsPast(e.date, e.time) && e.loc > t);
+  if (n) {
+    const nd = dayDiff(n.loc, t);
+    out.push(["info2", `Next US Tier 1: <b>${esc(n.name)}</b> on ${fmtDay(n.loc)}${nd > 0 ? ` (in ${nd} ${nd === 1 ? "day" : "days"})` : ""}.`]);
+  }
   if (!out.length) return "";
   return `<div class="flags">${out.map(([k, h]) => `<div class="flag ${k}"><div>${h}</div></div>`).join("")}</div>`;
 }
@@ -1332,7 +1382,7 @@ function etMin() {
   try { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date()); return (+p.find(x => x.type === "hour").value % 24) * 60 + +p.find(x => x.type === "minute").value; } catch (e) { return 0; }
 }
 function fomcInfo(d) {
-  const ev = ((d.calendar && d.calendar.events) || []).filter(e => e.kind === "fomc"), today = etToday();
+  const ev = ((d.calendar && d.calendar.events) || []).filter(e => e.kind === "fomc"), today = etToday(), locT = localToday();
   const dec = ev.filter(e => /decision/i.test(e.name)).sort((a, b) => a.date < b.date ? -1 : 1);
   const mins = ev.filter(e => /minutes/i.test(e.name));
   let nx = dec.find(e => e.date >= today) || null;
@@ -1342,7 +1392,8 @@ function fomcInfo(d) {
   else if (prev && dayDiff(today, prev.date) === 1) stage = "next";
   const nextMins = mins.find(e => e.date >= today) || null;
   const sep = nx ? [3, 6, 9, 12].includes(+nx.date.slice(5, 7)) : false;
-  return { nx, prev, stage, nextMins, sep, days: nx ? dayDiff(nx.date, today) : null };
+  const locNx = nx ? evLocalDay(nx.date, nx.time || "2:00 pm") : null;
+  return { nx, prev, stage, nextMins, sep, days: locNx ? dayDiff(locNx, locT) : null, locDate: locNx };
 }
 function dotCheck() {
   const a = parseFloat(FM.dots), b = parseFloat(FM.mkt);
@@ -1594,17 +1645,17 @@ const CB_STEPS = [
   [6, "6. Forced selling", "Everything sold together", "Asian-hour unwinds spike IV and push ES/NQ below gamma flip (short gamma). Walls fail on Day 1; once forced selling ends, IV crushes and vanna fuels a fast snapback."]
 ];
 function cbNextEvents(d) {
-  const t = etToday(), c = d.calendar || {}, evs = [];
-  const push = (bank, date, time, tag, tier) => evs.push({ bank, date, time, tag, tier });
-  const fomc = (c.events || []).find(e => e.kind === "fomc" && /decision/i.test(e.name) && e.date >= t);
-  const boj = (c.events || []).find(e => e.kind === "cb_boj" && e.date >= t) || (c.ff_events || []).find(e => e.country === "JPY" && e.date >= t);
-  const ecb = (c.events || []).find(e => e.kind === "cb_ecb" && e.date >= t) || (c.ff_events || []).find(e => e.country === "EUR" && e.date >= t);
+  const t = localToday(), c = d.calendar || {}, evs = [];
+  const push = (bank, date, time, tag, tier) => evs.push({ bank, date, loc: evLocalDay(date, time), time, tag, tier });
+  const fomc = (c.events || []).find(e => e.kind === "fomc" && /decision/i.test(e.name) && !evIsPast(e.date, e.time || "2:00 pm"));
+  const boj = (c.events || []).find(e => e.kind === "cb_boj" && !evIsPast(e.date, e.time || "10:30 pm")) || (c.ff_events || []).find(e => e.country === "JPY" && !evIsPast(e.date, e.time));
+  const ecb = (c.events || []).find(e => e.kind === "cb_ecb" && !evIsPast(e.date, e.time || "8:15 am")) || (c.ff_events || []).find(e => e.country === "EUR" && !evIsPast(e.date, e.time));
   if (fomc) push("Fed (FOMC)", fomc.date, fomc.time || "2:00 pm", fomc.note || "US policy decision", 1);
   if (boj) push("BOJ (Japan)", boj.date, boj.time || "10:30 pm", boj.note || boj.title || "Carry funding risk", 1);
   if (ecb) push("ECB (Europe)", ecb.date, ecb.time || "8:15 am", ecb.note || ecb.title || "Drives >50% of DXY", 2);
-  (c.ff_events || []).filter(e => e.country && e.country !== "USD" && e.country !== "JPY" && e.country !== "EUR" && e.date >= t).slice(0, 2)
+  (c.ff_events || []).filter(e => e.country && e.country !== "USD" && e.country !== "JPY" && e.country !== "EUR" && !evIsPast(e.date, e.time)).slice(0, 2)
     .forEach(e => push(e.country, e.date, e.time || "", e.title || "", 2));
-  return evs.sort((a, b) => a.date.localeCompare(b.date));
+  return evs.filter(x => x.loc >= t).sort((a, b) => a.loc.localeCompare(b.loc));
 }
 function cbNewsCard(title, rx, secId = null) {
   const n = window.__news;
@@ -1695,7 +1746,7 @@ function cbOverview(d) {
 
   const calCard = `<div class="card">
     <div class="cardhead"><h3>Global policy dates &amp; EUR/USD</h3><a href="#calendar" class="btn" style="text-decoration:none;font-size:12px">Open calendar</a></div>
-    ${nextEvs.length ? `<div class="rows">${nextEvs.map(e => `<div class="row">${ICON[e.tier === 1 ? "watch" : "neutral"]}<div><div><b>${esc(e.bank)}</b> · ${esc(fmtDay(e.date))}${e.time ? ` (${esc(e.time)} ET)` : ""}</div><div class="why">${esc(e.tag)}</div></div><div class="val">${dayDiff(e.date, etToday()) === 0 ? "Today" : dayDiff(e.date, etToday()) + "d"}</div></div>`).join("")}</div>` : `<p class="muted small">Run Update macro data to populate BOJ &amp; ECB dates.</p>`}
+    ${nextEvs.length ? `<div class="rows">${nextEvs.map(e => `<div class="row">${ICON[e.tier === 1 ? "watch" : "neutral"]}<div><div><b>${esc(e.bank)}</b> · ${esc(fmtDay(e.loc))}${e.time ? ` (${esc(etLocal(e.date, e.time))})` : ""}</div><div class="why">${esc(e.tag)}</div></div><div class="val">${dayDiff(e.loc, localToday()) === 0 ? "Today" : dayDiff(e.loc, localToday()) + "d"}</div></div>`).join("")}</div>` : `<p class="muted small">Run Update macro data to populate BOJ &amp; ECB dates.</p>`}
     ${(eu || dx) ? `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px" class="small">
       ${eu ? `<span><b>EUR/USD:</b> ${nf(eu.now, 4)} (${sg(eu.d1_pct, 2)}% 1d)</span>` : ""}
       ${dx ? `<span><b>DXY:</b> ${nf(dx.dxy, 2)} (${sg(dx.d1_pct, 2)}% 1d)</span>` : ""}
@@ -1723,8 +1774,8 @@ function cbOverview(d) {
 function cbBojView(d) {
   const fx = d.fx || {}, uy = fx.usdjpy, boj = fx.boj || {}, px = fx.proxies || {}, c = d.calendar || {};
   const corrRow = ((d.correlations && d.correlations.rows) || []).find(r => r.id === "nq_usdjpy");
-  const t = etToday();
-  const bojs = [...(c.events || []).filter(e => e.kind === "cb_boj" && e.date >= t), ...(c.ff_events || []).filter(e => e.country === "JPY" && e.date >= t && !(c.events || []).some(x => x.kind === "cb_boj" && x.date === e.date))];
+  const t = localToday();
+  const bojs = [...(c.events || []).filter(e => e.kind === "cb_boj" && !evIsPast(e.date, e.time)), ...(c.ff_events || []).filter(e => e.country === "JPY" && !evIsPast(e.date, e.time) && !(c.events || []).some(x => x.kind === "cb_boj" && x.date === e.date))];
   if (fx.rate_cmp) POST.push(() => cbRatePlot("ch-cb-boj", fx.rate_cmp, ["fed", "boj"]));
 
   const fxCard = `<div class="card"><div class="cardhead"><h3>USD/JPY &amp; carry stress</h3><span class="chip">${fx.carry_stress ? ICON.alert : fx.carry_watch ? ICON.watch : ICON.support} ${esc(fx.carry_status || (uy ? "Calm" : "Pending run"))}</span></div>
@@ -1762,7 +1813,7 @@ function cbBojView(d) {
 }
 function cbEcbView(d) {
   const fx = d.fx || {}, eu = fx.eurusd, ecb = fx.ecb || {}, px = fx.proxies || {}, dx = d.dollar, c = d.calendar || {};
-  const ecbs = (c.events || []).filter(e => e.kind === "cb_ecb" && e.date >= etToday());
+  const ecbs = (c.events || []).filter(e => e.kind === "cb_ecb" && !evIsPast(e.date, e.time));
   if (fx.rate_cmp) POST.push(() => cbRatePlot("ch-cb-ecb", fx.rate_cmp, ["fed", "ecb"]));
 
   const fxCard = `<div class="card"><div class="cardhead"><h3>ECB &amp; EUR/USD</h3><span class="chip">&gt;57% of DXY</span></div>
@@ -2437,18 +2488,21 @@ function calBuildRows(d, c, scope) {
 
 function viewCalendar(d) {
   const c = d.calendar; if (!c) return `<div class="card"><p>No calendar loaded. Make sure calendar.json is in the repo root.</p></div>`;
-  const t = etToday(), b = c.blackout;
+  const t = localToday(), etT = etToday(), b = c.blackout;
   const scope = window.__calScope || "week", impF = window.__calf || "all", open = window.__calOpen || null;
   const rawRows = calBuildRows(d, c, scope);
   const list = rawRows.filter(x => impF === "all" || (impF === "hm" && (x.impact === "High" || x.impact === "Medium")) || (impF === "hi" && x.impact === "High"));
-  const blk = b ? (t >= b.start && t <= b.end
+  const blk = b ? (etT >= b.start && etT <= b.end
     ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Fed blackout is on until ${fmtDay(b.end)}.</b> Officials are quiet ahead of the ${esc(b.meeting)} FOMC meeting. Data surprises move price harder.</div></div>`
     : `<div class="flag info2" style="margin-bottom:14px"><div><b>Next Fed blackout:</b> ${fmtDay(b.start)} to ${fmtDay(b.end)} (${esc(b.meeting)} FOMC).</div></div>`) : "";
 
   let lastDate = "";
   const body = list.map((x, idx) => {
-    const sameDay = x.date === lastDate;
-    lastDate = x.date;
+    const locDay = x.isDateLabel ? x.date : evLocalDay(x.date, x.time);
+    const sameDay = locDay === lastDate;
+    lastDate = locDay;
+    const isToday = !x.isDateLabel && locDay === t && !evIsPast(x.date, x.time);
+    const isPast = !x.isDateLabel && evIsPast(x.date, x.time);
     const sqCls = x.impact === "High" ? "hi" : x.impact === "Medium" ? "med" : "lo";
     const gk = "g:" + scope + ":" + idx, ck = "c:" + scope + ":" + idx;
     const isG = open === gk, isC = open === ck;
@@ -2468,12 +2522,12 @@ function viewCalendar(d) {
     const fcHtml = x.fcText
       ? (x.fcKey && !c.ff_events?.length && toNum(FC[x.fcKey]) != null ? `<span>${esc(x.fcText)} <span class="small muted">(you)</span></span>` : `<b>${esc(x.fcText)}</b>`)
       : (x.fcKey ? `<input class="ff-fc-in" type="text" inputmode="decimal" data-fc="${esc(x.fcKey)}" value="${esc(FC[x.fcKey] || "")}" placeholder="Est" aria-label="Forecast for ${esc(x.title)}">` : `<span class="muted">—</span>`);
-    const dayCell = sameDay ? "" : (x.isDateLabel ? `<b>${esc(perLab(x.date, r && r.weekly))}</b>` : `<b>${fmtDay(x.date)}</b>`);
+    const dayCell = sameDay ? "" : (x.isDateLabel ? `<b>${esc(perLab(x.date, r && r.weekly))}</b>` : `<b>${fmtDay(locDay)}</b>${locDay !== x.date ? `<div class="small muted">${fmtDay(x.date)} ET</div>` : ""}`);
     const timeCell = x.time ? `<b>${esc(etLocal(x.date, x.time))}</b><div class="small muted">${esc(x.time)} ET</div>` : `<span class="muted small">${x.isDateLabel ? "Released" : "All day"}</span>`;
     let drawer = "";
-    if (isG) drawer = `<tr class="${x.date === t ? "ff-row-today" : ""}"><td colspan="10" style="padding:2px 10px 10px;border-top:0">${calGuideDrawer(x.title, r && r.id)}</td></tr>`;
-    else if (isC) drawer = `<tr class="${x.date === t ? "ff-row-today" : ""}"><td colspan="10" style="padding:2px 10px 10px;border-top:0">${relGraphDrawer(r)}</td></tr>`;
-    return `<tr class="${!sameDay && idx > 0 ? "cal-daytop " : ""}${x.date === t ? "ff-row-today " : ""}${!x.isDateLabel && x.date < t ? "past" : ""}">
+    if (isG) drawer = `<tr class="${isToday ? "ff-row-today" : ""}"><td colspan="10" style="padding:2px 10px 10px;border-top:0">${calGuideDrawer(x.title, r && r.id)}</td></tr>`;
+    else if (isC) drawer = `<tr class="${isToday ? "ff-row-today" : ""}"><td colspan="10" style="padding:2px 10px 10px;border-top:0">${relGraphDrawer(r)}</td></tr>`;
+    return `<tr class="${!sameDay && idx > 0 ? "cal-daytop " : ""}${isToday ? "ff-row-today " : ""}${isPast ? "past" : ""}">
       <td class="tal" style="white-space:nowrap">${dayCell}</td>
       <td class="tal" style="white-space:nowrap">${timeCell}</td>
       <td class="c"><span class="imp-sq ${sqCls}" title="${esc(x.impact)} impact"></span></td>
@@ -2529,11 +2583,11 @@ function viewCalendar(d) {
 const BKEY = "mc-bias-v1";
 const bload = () => { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } };
 const BS = (() => {
-  const o = Object.assign({ inst: null, map: {}, chk: {}, chkDate: null, log: [] }, bload()), td = etToday();
+  const o = Object.assign({ inst: null, map: {}, chk: {}, chkDate: null, log: [] }, bload()), td = localToday();
   if (o.chkDate && o.chkDate !== td) { o.chk = {}; o.chkDate = td; }
   return o;
 })();
-const bsave = () => { BS.chkDate = etToday(); try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* ignore */ } };
+const bsave = () => { BS.chkDate = localToday(); try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* ignore */ } };
 const pts = (st, p) => p != null ? p : st === "alert" ? 2 : st === "watch" ? 1 : 0;
 
 function analyze(d, id) {
@@ -2577,9 +2631,10 @@ function analyze(d, id) {
     add("weekly", pTxt + amNote, (pos.flag || pos.am_index >= 80 || pos.am_index <= 20) ? "watch" : "ok");
   }
   if (d.calendar) {
-    const evs = [...(d.calendar.events || []), ...((d.calendar.ff_events || []).filter(f => f.impact === "High").map(f => ({ date: f.date, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: 1 })))];
-    const t1 = evs.find(q => q.tier === 1 && q.date >= today && dayDiff(q.date, today) <= 7);
-    add("weekly", t1 ? `Tier 1 this week: ${t1.name} on ${fmtDay(t1.date)}` : "No Tier 1 release in the next 7 days", t1 ? "watch" : "ok", 0);
+    const locT = localToday();
+    const evs = [...((d.calendar.ff_events || []).filter(f => f.impact === "High").map(f => ({ loc: evLocalDay(f.date, f.time), date: f.date, time: f.time, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: 1 }))), ...(d.calendar.events || []).map(e => ({ ...e, loc: evLocalDay(e.date, e.time) }))];
+    const t1 = evs.find(q => q.tier === 1 && !evIsPast(q.date, q.time) && q.loc >= locT && dayDiff(q.loc, locT) <= 7);
+    add("weekly", t1 ? `Tier 1 this week: ${t1.name} on ${fmtDay(t1.loc)}` : "No Tier 1 release in the next 7 days", t1 ? "watch" : "ok", 0);
   }
   // layer 3: nightly
   if (v) add("nightly", `VIX ${nf(v.vix, 1)}, curve in ${v.state}`, v.state === "backwardation" ? "alert" : v.state === "flat" || v.level === "elevated" || v.level === "stress" ? "watch" : "ok");
@@ -2589,10 +2644,10 @@ function analyze(d, id) {
   if (inst.d1_pct != null) add("nightly", `${inst.id} ${sg(inst.d1_pct, 2)}% today and ${sg(inst.d5_pct, 2)}% over 5 days${inst.tilt != null ? ` (tilt ${sg(inst.tilt, 1)} ${inst.tilt_label})` : ""}`, inst.d1_pct <= -1.5 ? "alert" : (inst.d1_pct <= -.8 || (inst.tilt != null && inst.tilt <= -1)) ? "watch" : "ok");
   if (d.four_market) add("nightly", `Four-market check: ${d.four_market.text}`, /diverg/.test(d.four_market.verdict) || d.four_market.stress >= 2 ? "alert" : d.four_market.stress >= 1 || d.four_market.verdict === "mixed" ? "watch" : "ok");
   if (d.calendar) {
-    const tom = addDays(today, 1);
-    const tmEvs = [...(d.calendar.events || []), ...((d.calendar.ff_events || []).filter(f => f.impact === "High" || f.impact === "Medium").map(f => ({ date: f.date, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: f.impact === "High" ? 1 : 2 })))];
-    const tm = tmEvs.find(q => q.date === tom && q.tier <= 2);
-    add("nightly", tm ? `Tomorrow: ${tm.name}` : "No Tier 1 or 2 release tomorrow", tm && tm.tier === 1 ? "watch" : "ok", 0);
+    const locT = localToday(), tom = addDays(locT, 1);
+    const tmEvs = [...((d.calendar.ff_events || []).filter(f => f.impact === "High" || f.impact === "Medium").map(f => ({ loc: evLocalDay(f.date, f.time), date: f.date, time: f.time, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: f.impact === "High" ? 1 : 2 }))), ...(d.calendar.events || []).map(e => ({ ...e, loc: evLocalDay(e.date, e.time) }))];
+    const tm = tmEvs.find(q => q.loc === tom && q.tier <= 2);
+    add("nightly", tm ? `Tomorrow (your time): ${tm.name}${tm.time ? ` at ${etLocal(tm.date, tm.time)}` : ""}` : "No Tier 1 or 2 release tomorrow", tm && tm.tier === 1 ? "watch" : "ok", 0);
   }
   // layer 4: 9 AM check (manual)
   if (K.headline) add("am", "A headline changed the story overnight", "alert", 2);
@@ -2704,7 +2759,7 @@ function layersHtml(A) {
     <p class="muted small" style="margin-top:6px">Do not count votes. Look for agreement between different mechanisms, not for indicators that happen to share a colour.</p></div>`;
 }
 function readHtml(A, d) {
-  const stamp = etToday(), M = A.M;
+  const stamp = localToday(), M = A.M;
   const lvls = [["Put wall", M.put], ["VAL", M.val], ["Flip", M.flip], ["Call wall", M.call]].filter(x => x[1]);
   const lvlBar = lvls.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${lvls.map(([lb, v]) => `<span class="chip"><b>${lb}:</b> ${esc(v)}</span>`).join("")}</div>` : "";
   return `${A.danger ? `<div class="flag crit2" style="margin-bottom:12px"><div><b>Macro stress with negative gamma.</b> The macro backdrop is stressed and dealers are short gamma, so moves can run. Size down and respect the flip level.</div></div>` : ""}
@@ -2772,9 +2827,9 @@ function wireBias(d) {
 }
 function wireSave(d, A) {
   const s = $("#b-save"), c = $("#b-copy");
-  if (c) c.addEventListener("click", () => copyText(`${etToday()} ${A.inst.id} | ${A.text}`, c));
+  if (c) c.addEventListener("click", () => copyText(`${localToday()} ${A.inst.id} | ${A.text}`, c));
   if (s) s.addEventListener("click", () => {
-    const date = etToday(), M = A.M;
+    const date = localToday(), M = A.M;
     BS.log = BS.log.filter(e => !(e.date === date && e.inst === A.inst.id));
     BS.log.push({ date, inst: A.inst.id, posture: d.posture.level, tag: d.tag || "", gamma: M.gamma || "", flip: M.flip || "", call: M.call || "", put: M.put || "", val: M.val || "", bias: A.text });
     BS.log = BS.log.slice(-400); bsave(); $("#b-log").innerHTML = logHtml(); wireLog(d);
@@ -2989,14 +3044,14 @@ function stTest(d, X, S) {
 }
 
 function stThree(d) {
-  const today = etToday(), g = d.regime, c = d.credit, v = d.vol, A = [];
+  const today = localToday(), g = d.regime, c = d.credit, v = d.vol, A = [];
   A.push(["Is the environment calm or stressed?", d.posture.level === "Normal" ? "ok" : d.posture.level === "Elevated" ? "watch" : "crisis", `${d.posture.level} posture. ${d.posture.reasons[0] || ""}`]);
   const worse = (g && g.direction === "deteriorating") || (c && c.mo_bp >= 25) || (v && v.d5 >= 2), better = (g && g.direction === "improving") || (c && c.mo_bp <= -25);
   A.push(["Is it getting better or worse?", worse ? "watch" : better ? "ok" : "neutral", worse ? "Getting worse. The regime, credit or the VIX has turned the wrong way." : better ? "Getting better. The regime or credit is improving." : "No clear change this week."]);
-  const ff = (d.calendar && d.calendar.ff_events || []).filter(e => e.date >= today && (e.impact === "High" || e.impact === "Medium")).map(e => ({ date: e.date, time: e.time, name: e.title, tier: e.impact === "High" ? 1 : 2 }));
-  const evs = (ff.length ? ff : (d.calendar ? d.calendar.events.filter(e => e.tier <= 2 && e.date >= today) : [])).sort((a, b) => a.date.localeCompare(b.date));
+  const ff = (d.calendar && d.calendar.ff_events || []).filter(e => !evIsPast(e.date, e.time) && (e.impact === "High" || e.impact === "Medium")).map(e => ({ loc: evLocalDay(e.date, e.time), date: e.date, time: e.time, name: e.title, tier: e.impact === "High" ? 1 : 2 }));
+  const evs = (ff.length ? ff : (d.calendar ? d.calendar.events.filter(e => e.tier <= 2 && !evIsPast(e.date, e.time)).map(e => ({ ...e, loc: evLocalDay(e.date, e.time) })) : [])).sort((a, b) => a.loc.localeCompare(b.loc));
   const e0 = evs[0];
-  A.push(["Is there an event today that can change it?", e0 && e0.date === today ? "alert" : e0 && dayDiff(e0.date, today) <= 2 ? "watch" : "ok", !e0 ? "Nothing scheduled." : e0.date === today ? `Yes. ${e0.name}${e0.time ? " at " + e0.time + " ET (" + etLocal(e0.date, e0.time) + " yours)" : ""}.` : `Not today. Next is ${e0.name} on ${fmtDay(e0.date)}.`]);
+  A.push(["Is there an event today that can change it?", e0 && e0.loc === today ? "alert" : e0 && dayDiff(e0.loc, today) <= 2 ? "watch" : "ok", !e0 ? "Nothing scheduled." : e0.loc === today ? `Yes. ${e0.name}${e0.time ? " at " + etLocal(e.date, e.time) + " your time (" + e0.time + " ET)" : ""}.` : `Not today. Next is ${e0.name} on ${fmtDay(e0.loc)}.`]);
   return A;
 }
 
@@ -3011,16 +3066,16 @@ function stRxRow(name) {
 }
 
 function stThisWeekDecode(d, S) {
-  const today = etToday(), st = STORIES[S.top.id], c = d.calendar || {};
-  const ff = (c.ff_events || []).filter(e => e.date >= today && (e.impact === "High" || e.impact === "Medium"));
-  const list = ff.length ? ff.slice(0, 6) : (c.events || []).filter(e => e.date >= today && e.tier <= 2).slice(0, 6).map(e => ({ date: e.date, time: e.time, title: e.name, impact: e.tier === 1 ? "High" : "Medium", forecast: null, previous: null }));
+  const st = STORIES[S.top.id], c = d.calendar || {};
+  const ff = (c.ff_events || []).filter(e => !evIsPast(e.date, e.time) && (e.impact === "High" || e.impact === "Medium"));
+  const list = ff.length ? ff.slice(0, 6) : (c.events || []).filter(e => !evIsPast(e.date, e.time) && e.tier <= 2).slice(0, 6).map(e => ({ date: e.date, time: e.time, title: e.name, impact: e.tier === 1 ? "High" : "Medium", forecast: null, previous: null }));
   if (!list.length) return `<p class="muted small">No High/Medium releases scheduled in the current window.</p>`;
   return `<div class="scroll"><table class="rel"><tr><th class="tal">Upcoming release</th><th class="tal">Est / Prev</th><th class="tal">If hot / beat under "${esc(stTitle(S.top.id, S.X))}"</th><th class="tal">If cool / miss under this story</th></tr>
     ${list.map(e => {
       const m = stRxRow(e.title);
       const est = e.forecast ? `Est <b>${esc(e.forecast)}</b>` : `<span class="muted">No est yet</span>`;
       const prev = e.previous ? ` · Prev ${esc(e.previous)}` : "";
-      const when = `${fmtDay(e.date)}${e.time ? " · " + esc(etLocal(e.date, e.time)) : ""}`;
+      const when = `${fmtDay(evLocalDay(e.date, e.time))}${e.time ? " · " + esc(etLocal(e.date, e.time)) : ""}`;
       return `<tr>
         <td class="tal"><b>${esc(e.title)}</b><div class="small muted">${esc(when)}</div></td>
         <td class="tal">${est}<div class="small muted">${prev ? prev.slice(3) : ""}</div></td>
@@ -3032,13 +3087,13 @@ function stThisWeekDecode(d, S) {
 }
 
 function stPrep(d, S, pos) {
-  const today = etToday(), evs = (d.calendar ? d.calendar.events : []).filter(e => e.tier === 1 && e.date >= today).slice(0, 3), R = d.releases || [], st = STORIES[S.top.id];
+  const evs = (d.calendar ? d.calendar.events : []).filter(e => e.tier === 1 && !evIsPast(e.date, e.time)).slice(0, 3), R = d.releases || [], st = STORIES[S.top.id];
   const ids = { CPI: ["cpi_yoy", "core_cpi_mom", "cpi_mom", "core_cpi_yoy"], "Jobs report (NFP)": ["nfp", "unrate"], PPI: ["ppi_mom"], "Retail sales": ["retail_mom"], "PCE inflation": ["core_pce_mom"] };
   const crowded = pos && fin(pos.lev_index) ? (pos.lev_index >= 70 ? "Longs are crowded, so a hot or hawkish surprise hurts more." : pos.lev_index <= 30 ? "Shorts are crowded, so a cool or dovish surprise squeezes harder." : "Positioning is not extreme, so neither side is clearly trapped.") : "Positioning data is not available.";
   if (!evs.length) return `<p class="muted small">No Tier 1 release is in the calendar window.</p>`;
   return evs.map(e => {
     const m = stRxRow(e.name), cons = (ids[e.name] || []).map(id => R.find(r => r.id === id && r.next_date === e.date && r.next_expected != null)).filter(Boolean);
-    return `<div class="layer"><div class="cardhead" style="margin-bottom:4px"><h3 style="font-size:14px">${esc(e.name)}</h3><span class="muted small">${fmtDay(e.date)}${e.time ? ", " + esc(e.time) + " ET, " + esc(etLocal(e.date, e.time)) + " your time" : ""}</span></div>
+    return `<div class="layer"><div class="cardhead" style="margin-bottom:4px"><h3 style="font-size:14px">${esc(e.name)}</h3><span class="muted small">${fmtDay(evLocalDay(e.date, e.time))}${e.time ? ", " + esc(etLocal(e.date, e.time)) + " your time (" + esc(e.time) + " ET)" : ""}</span></div>
       <div class="rows"><div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Consensus.</b> ${/FOMC/i.test(e.name) ? "A rate decision is usually priced in, so the statement, the dots and the press conference carry the surprise." : cons.length ? cons.map(r => `${esc(r.label)} ${uStr(r.next_expected, r)}`).join(", ") + ". Check how wide the range of forecasts is." : "The number appears in the Calendar tab in release week. Check how wide the range of forecasts is."}</div><span></span></div>
       <div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Under this story.</b> ${m ? `<b>${m[2]}:</b> ${esc(st.rx[m[0]])}<br><b>${m[3]}:</b> ${esc(st.rx[m[1]])}` : "Read the number against the story, not by itself."}</div><span></span></div>
       <div class="row" style="padding:5px 0">${ICON.neutral}<div class="small"><b>Crowded side.</b> ${esc(crowded)}</div><span></span></div></div></div>`;
@@ -3065,7 +3120,7 @@ function viewStory(d) {
   const pinBtn = (id, lab) => `<button type="button" class="nwpill${(ST.pin || "auto") === id ? " on" : ""}" data-stpin="${esc(id)}">${esc(lab)}</button>`;
   POST.push(() => wireStory(d, S, stage));
   return `${secHead("Story", "The market trades one story at a time, and every data point is read through it. Find the story first, then ask how the next number fits.")}
-    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Three questions for today</h3><span class="muted small">${etToday()}</span></div><div class="rows">${q3.map(q => `<div class="row" style="padding:7px 0">${ICON[q[1]]}<div class="small"><b>${esc(q[0])}</b><br>${esc(q[2])}</div><span></span></div>`).join("")}</div></div>
+    <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>Three questions for today</h3><span class="muted small">${localToday()}</span></div><div class="rows">${q3.map(q => `<div class="row" style="padding:7px 0">${ICON[q[1]]}<div class="small"><b>${esc(q[0])}</b><br>${esc(q[2])}</div><span></span></div>`).join("")}</div></div>
     <div class="card" style="margin-bottom:14px"><div class="cardhead"><h3>The story right now</h3><span class="chip">${ICON[conf[0]]} ${esc(conf[1])}</span></div>
       <div class="warn" style="margin:2px 0 10px"><b>${esc(sg1.rule)}</b></div>
       <p style="font-size:20px;font-weight:650;margin:2px 0 6px">${esc(title)}</p>
@@ -3189,16 +3244,16 @@ function nwTapeChips(d, n) {
 }
 function nwCatalysts(d, n) {
   const cal = (d && d.calendar && d.calendar.events) || [];
-  const today = etToday();
+  const today = localToday();
   const rels = (d && d.releases) || [];
   const kws = { claims: ["claims"], nfp: ["jobs report", "nfp", "payroll"], cpi_yoy: ["cpi"], core_pce_mom: ["pce"], ppi_mom: ["ppi"] };
-  const up = cal.filter(e => e.date >= today).slice(0, 4).map(e => {
-    const tag = e.date === today ? "TODAY" : e.date.slice(5);
-    const loc = e.time ? ` (${etLocal(e.date, e.time)} yours)` : "";
+  const up = cal.filter(e => !evIsPast(e.date, e.time)).slice(0, 4).map(e => {
+    const locD = evLocalDay(e.date, e.time), tag = locD === today ? "TODAY" : locD.slice(5);
+    const loc = e.time ? `${etLocal(e.date, e.time)} yours (${e.time} ET)` : "All day";
     const en = String(e.name || "").toLowerCase();
     const rel = rels.find(r => r.next_date === e.date && r.next_expected != null && (kws[r.id] || []).some(k => en.includes(k)));
     const est = rel ? ` · est ${rel.next_expected}${rel.unit || ""}` : "";
-    return { today: e.date === today, text: `${tag} ${e.time || "All day"}: ${e.name}${est}${loc}` };
+    return { today: locD === today, text: `${tag} ${loc}: ${e.name}${est}` };
   });
   if (up.length) return up;
   const fb = (n && n.cockpit && n.cockpit.catalysts) || [];
