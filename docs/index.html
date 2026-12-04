@@ -1598,22 +1598,22 @@ function cbNextEvents(d) {
     .forEach(e => push(e.country, e.date, e.time || "", e.title || "", 2));
   return evs.sort((a, b) => a.date.localeCompare(b.date));
 }
-function cbNewsCard(title, rx) {
+function cbNewsCard(title, rx, secId = null) {
   const n = window.__news;
   if (!n) return "";
   const list = [];
   ((n.summary && n.summary.sections) || []).forEach(s => (s.items || []).forEach(it => {
     const txt = [it.title, it.what_changed, (it.assets || []).join(" ")].join(" ");
-    if (rx.test(txt)) list.push({ title: it.title, sub: it.what_changed, tone: it.tone, url: it.links && it.links[0] && it.links[0].url, src: it.links && it.links[0] && it.links[0].source, ts: it.ts });
+    if ((secId && s.id === secId) || rx.test(txt)) list.push({ title: it.title, sub: it.what_changed, tone: it.tone, url: it.links && it.links[0] && it.links[0].url, src: it.links && it.links[0] && it.links[0].source, ts: it.ts });
   }));
   if (!list.length) {
     (n.headlines || []).forEach(s => (s.headlines || []).forEach(h => {
-      if (rx.test(h.title || "")) list.push({ title: h.title, url: h.url, src: h.source, ts: h.ts });
+      if ((secId && s.id === secId) || rx.test(h.title || "")) list.push({ title: h.title, url: h.url, src: h.source, ts: h.ts });
     }));
   }
-  if (!list.length) return "";
+  if (!list.length) return `<div class="card" style="margin-top:14px"><div class="cardhead"><h3>${esc(title)}</h3><a href="#news" class="btn" style="text-decoration:none;font-size:12px">All news</a></div><p class="muted small">No recent matching headlines in the latest news run.</p></div>`;
   return `<div class="card" style="margin-top:14px"><div class="cardhead"><h3>${esc(title)}</h3><a href="#news" class="btn" style="text-decoration:none;font-size:12px">All news</a></div>
-    <div class="rows">${list.slice(0, 4).map(it => {
+    <div class="rows">${list.slice(0, 5).map(it => {
       const a = nwAge(it.ts);
       return `<div class="row">${ICON[it.tone === "bullish" ? "ok" : it.tone === "bearish" ? "alert" : "neutral"]}<div>
         <div>${it.url ? `<a href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>` : esc(it.title)}</div>
@@ -1815,30 +1815,9 @@ function viewFomc(d) {
       ${waiting ? `<li><b>Waiting for the 2:00 pm statement.</b> Within minutes after release the page fills in by itself: the bot checks after 2:00 pm, then press Refresh. It compares the new statement with the last one and, in a projection meeting, adds the new dots.</li>` : ""}
       ${out && nx.date === today ? `<li><b>The statement is out.</b> The comparison below is for today.</li>` : ""}
       ${I.nextMins ? `<li>Minutes: ${esc(I.nextMins.date)} at ${esc(I.nextMins.time)} ET.</li>` : ""}</ul></div>`;
-  const stg = (k, h, b) => `<div class="st ${I.stage === k ? "now" : ""}"><div><b>${h}</b>${I.stage === k ? '<span class="t">We are here</span>' : ""}</div><div>${b}</div></div>`;
-  const flow = `<div class="tl">${stg("pre", "Before 2:00 pm", "Quiet, volume dries up, tight range. Do not force trades. Mark the range and key levels.")}
-    ${stg("st", "2:00 pm statement", "Liquidity is pulled. First move can be 50 to 150 NQ points in seconds. Do not trade the first spike.")}
-    ${stg("pc", "2:30 pm press conference", "The real move often starts here. Watch which direction accepts outside the pre-release range.")}
-    ${stg("post", "After the press conference", "IV crushes and vanna takes over. Dealer rehedging can grind for the rest of the session. Trade with the drift, not against it.")}
-    ${stg("next", "The next day", "The direction that holds is the market's real verdict. If the 2:00 move is fully reversed by the next afternoon, the first reaction was wrong.")}</div>`;
-  const play = `<div class="card"><div>${FSTEPS.map(x => `<div style="padding:6px 0;border-top:1px solid var(--line)"><label style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-fchk="${x[1]}" ${FM.chk[x[1]] ? "checked" : ""}><span class="small">${esc(x[0])}</span></label></div>`).join("")}</div>
-    <p class="small" style="margin-top:10px">Pre-release range. High: <input class="fin" id="fm-hi" inputmode="decimal" value="${esc(FM.hi)}" aria-label="Pre-release high"> Low: <input class="fin" id="fm-lo" inputmode="decimal" value="${esc(FM.lo)}" aria-label="Pre-release low"> <span id="fm-rng" class="muted"></span></p>
-    <p class="muted small">Acceptance means price holds and builds time outside this range. The first spike alone is not acceptance.</p>
-    <textarea class="fnote" id="fm-note" placeholder="Your notes: what changed in the statement, where price accepted, what the next day said.">${esc(FM.note)}</textarea>
-    <p><button class="theme" id="fm-reset">Clear for next meeting</button></p></div>`;
-  const lesson = `<details style="margin-top:22px"><summary>The lesson in short</summary><div class="small" style="padding-top:8px">
-    <p><b>Hawkish</b> = leans to tighter policy (higher rates, fewer cuts, worried about inflation). <b>Dovish</b> = leans to easier policy (lower rates, more cuts, worried about growth or jobs). It is not whether the words are hawkish or dovish by themselves. It is whether they are more so than the market expected.</p>
-    <p>Chain: decision and guidance move rates, rates move IV, IV moves delta through vanna, delta moves dealer hedging, dealer hedging moves NQ and ES.</p>
-    <ul>${FAVOID.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></details>`;
   POST.push(() => {
     document.querySelectorAll("[data-cbtab]").forEach(b => b.addEventListener("click", () => { window.__cbTab = b.dataset.cbtab; render(d); }));
     document.querySelectorAll("[data-cbloop]").forEach(b => b.addEventListener("click", () => { window.__cbLoop = Number(b.dataset.cbloop); render(d); }));
-    const rng = () => { const hi = parseFloat(FM.hi), lo = parseFloat(FM.lo), el = $("#fm-rng"); if (el) el.textContent = !isNaN(hi) && !isNaN(lo) ? `Range is ${f1(hi - lo, 0)} points.` : ""; };
-    rng();
-    const bind = (id, k, fn) => { const el = $(id); if (el) el.addEventListener("input", () => { FM[k] = el.value; fmSave(); if (fn) fn(); }); };
-    bind("#fm-hi", "hi", rng); bind("#fm-lo", "lo", rng); bind("#fm-note", "note");
-    document.querySelectorAll("[data-fchk]").forEach(c => c.addEventListener("change", () => { FM.chk[c.dataset.fchk] = c.checked; fmSave(); }));
-    const rs = $("#fm-reset"); if (rs) rs.addEventListener("click", () => { FM = { chk: {}, hi: "", lo: "", dots: "", mkt: "", note: "" }; fmSave(); render(d); });
   });
   const dc = tab === "fed" ? dotChart(F, d) : "";
   const tabs = [["overview", "Overview & Carry"], ["fed", `Fed (FOMC)${I.days === 0 ? " · TODAY" : ""}`], ["boj", `BOJ & Yen${d.fx && d.fx.carry_stress ? " !" : ""}`], ["ecb", "ECB, PBOC & DXY"]];
@@ -1848,7 +1827,7 @@ function viewFomc(d) {
     body = `${head}<h3 style="margin:22px 0 8px">Statement: what changed since last time</h3>${fomcStatement(F, d)}
       <h3 style="margin:22px 0 8px">Fed stance across meetings</h3>${fomcTracker(F) || '<p class="small muted">Needs at least two statements.</p>'}
       <h3 style="margin:22px 0 8px">The dot plot</h3>${dc || `<div class="card"><p class="small">No projection data yet. It needs the FRED key and one workflow run. ${F && F.errors ? esc(F.errors.filter(x => /Dot|FRED/.test(x)).slice(0, 2).join(" ")) : ""}</p></div>`}
-      <h3 style="margin:22px 0 8px">The afternoon</h3>${flow}${play}${lesson}`;
+      ${cbNewsCard("Latest Fed & US rates headlines", /\b(fed|fomc|powell|federal reserve|rate cut|rate hike|treasury|yields|waller|williams|bowman|bostic|kashkari|goolsbee|daly|jefferson|schmid|kugler)\b/i, "fed")}`;
   } else if (tab === "boj") body = cbBojView(d);
   else if (tab === "ecb") body = cbEcbView(d);
   else body = cbOverview(d);
