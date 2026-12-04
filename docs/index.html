@@ -23,7 +23,7 @@
   --glow-a: rgba(16, 185, 129, 0.22);
   --glow-b: rgba(34, 211, 238, 0.14);
   --glow-c: rgba(244, 63, 94, 0.10);
-  --card-shadow: 0 12px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
 }
 :root[data-theme="violet"] {
   color-scheme: dark;
@@ -59,23 +59,19 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--page); color: var(--ink);
+  margin: 0; min-height: 100vh; color: var(--ink);
+  background-color: var(--page);
+  background-image:
+    radial-gradient(ellipse 68% 54% at 14% 8%, var(--glow-a), transparent 62%),
+    radial-gradient(ellipse 56% 52% at 78% 72%, var(--glow-b), transparent 65%);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   overflow-x: hidden;
 }
-.aurora-layer {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 68% 54% at 14% 8%, var(--glow-a), transparent 62%),
-    radial-gradient(ellipse 56% 52% at 78% 72%, var(--glow-b), transparent 65%),
-    radial-gradient(ellipse 46% 42% at 88% 18%, var(--glow-c), transparent 62%),
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.015), transparent 72%);
-}
+:root[data-theme="light"] body { background-image: none; }
 #hud-bg {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   width: 100vw; height: 100vh; display: block;
 }
-:root[data-theme="light"] .aurora-layer,
 :root[data-theme="light"] #hud-bg { display: none; }
 
 .wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 14px 20px 56px; }
@@ -468,7 +464,6 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 </style>
 </head>
 <body>
-<div class="aurora-layer" aria-hidden="true"></div>
 <canvas id="hud-bg" aria-hidden="true"></canvas>
 <div class="wrap" id="app" aria-live="polite">
   <p class="muted">Loading data…</p>
@@ -3660,7 +3655,7 @@ function render(d, opts) {
   const pLv = d.posture?.level || "Normal";
   const dotCls = pLv === "Critical" ? "crit" : pLv === "Elevated" ? "warn" : "";
   const newsCount = window.__news && Array.isArray(window.__news.items) ? window.__news.items.length : null;
-  const badgeFor = id => id === "today" && d.regime?.avg != null ? `<span class="mc-sbadge">${esc(d.regime.avg)}</span>` : id === "news" && newsCount != null ? `<span class="mc-sbadge">${newsCount}</span>` : "";
+  const badgeFor = id => id === "today" && d.regime?.avg != null ? `<span class="mc-sbadge">${esc(d.regime.avg)}</span>` : id === "news" ? `<span class="mc-sbadge" id="mc-news-badge"${newsCount == null ? ' style="display:none"' : ""}>${newsCount ?? ""}</span>` : "";
 
   const sidebarHtml = `<aside class="mc-sidebar" aria-label="Cockpit navigation and settings">
     <div class="mc-brand">
@@ -3669,7 +3664,7 @@ function render(d, opts) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v6</span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v7</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3827,9 +3822,11 @@ function initTheme() {
   }
 
   function resize() {
+    const cScale = 0.65;
     W = window.innerWidth; H = window.innerHeight;
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = Math.max(1, Math.floor(W * cScale));
+    canvas.height = Math.max(1, Math.floor(H * cScale));
+    ctx.setTransform(cScale, 0, 0, cScale, 0, 0);
     cachedMode = "";
     draw(t);
   }
@@ -4047,10 +4044,10 @@ function initTheme() {
   }
 
   function step(ts) {
-    if (!lastTs || ts - lastTs >= 42 || pulse > 0.05) {
+    if (!lastTs || ts - lastTs >= 50 || pulse > 0.08) {
       lastTs = ts;
-      t += 0.036 + pulse * 0.06;
-      pulse = pulse > 0.008 ? pulse * 0.86 : 0;
+      t += 0.044 + pulse * 0.06;
+      pulse = pulse > 0.008 ? pulse * 0.85 : 0;
       try { draw(t); } catch (e) { console.error(e); }
     }
     if (!document.hidden && currentTheme() !== "light" && (window.__mcOrbit !== "static" || pulse > 0)) {
@@ -4083,18 +4080,33 @@ function initTheme() {
     const o0 = localStorage.getItem("mc-orbit");
     if (o0 === "static" || o0 === "anim") window.__mcOrbit = o0;
   } catch (e) { /* ignore */ }
-  window.__hudBoot = () => { resize(); window.hudRefresh(); };
+  window.__hudBoot = () => { window.__hudReady = true; resize(); window.hudRefresh(); };
 })();
 
-Promise.all([
-  fetch("data.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-  fetch("news.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
-  fetch("fomc.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).catch(() => null),
-]).then(([d, n, f]) => {
-  window.__news = n; window.__fomc = f; window.__d = d;
-  render(d);
-  if (window.__hudBoot) requestAnimationFrame(window.__hudBoot);
-}).catch(err => {
+fetch("data.json")
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(d => {
+    window.__d = d;
+    render(d);
+    if (window.__hudBoot) setTimeout(window.__hudBoot, 40);
+    Promise.all([
+      fetch("news.json").then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("fomc.json").then(r => r.ok ? r.json() : null).catch(() => null)
+    ]).then(([n, f]) => {
+      window.__news = n; window.__fomc = f;
+      const nb = $("#mc-news-badge");
+      if (nb && n && Array.isArray(n.items)) { nb.textContent = n.items.length; nb.style.display = ""; }
+      const v = curView();
+      if (v === "news" || v === "fomc" || v === "story") {
+        const host = $("#mc-view-host");
+        if (host) {
+          POST.length = 0;
+          host.innerHTML = renderViewBody(d, v);
+          POST.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+        }
+      }
+    });
+  }).catch(err => {
   $("#app").innerHTML = `<div class="banner err"><b>Could not load data.json.</b> ${esc(err.message)}. If you opened this file straight from your computer, browsers block it. Serve the folder instead (run <code>python3 -m http.server</code> inside docs) or open the GitHub Pages address.</div>`;
 });
 </script>
