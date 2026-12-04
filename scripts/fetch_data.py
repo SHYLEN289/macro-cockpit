@@ -197,6 +197,10 @@ def load_demo(cfg, scenario="calm"):
     put("dxy", D, path(N, [(0, 104), (.5, 106), (1, E(101.5, 108.9))], .25, rnd))
     put("usdjpy", D, path(N, [(0, 148.0), (.85, 152.0), (.99, E(151.8, 151.5)), (1, E(152.4, 143.5))], .45, rnd))
     put("eurusd", D, path(N, [(0, 1.09), (.5, 1.07), (1, E(1.084, 1.102))], .003, rnd))
+    put("n225", D, path(N, [(0, 34000), (.94, 39800), (1, E(39600, 34100))], 220, rnd))
+    put("stoxx", D, path(N, [(0, 4400), (.8, 4950), (1, E(5040, 4710))], 28, rnd))
+    put("copper", D, path(N, [(0, 3.85), (.7, 4.35), (1, E(4.48, 3.82))], .04, rnd))
+    put("fxi", D, path(N, [(0, 26.0), (.7, 30.0), (1, E(31.4, 26.5))], .35, rnd))
     put("wti", D, path(N, [(0, 74), (1, E(78.4, 112.3))], .8, rnd))
     put("brent", D, path(N, [(0, 78), (1, E(82.1, 116.0))], .8, rnd))
     for inst in cfg["instruments"]:
@@ -216,6 +220,18 @@ def load_demo(cfg, scenario="calm"):
         put(k, M, out)
     put("unrate", M, path(48, [(0, 3.9), (1, 4.2)], .03, rnd))
     put("sahm", M, path(48, [(0, .05), (1, E(.2, .43))], .02, rnd))
+    # Global central bank rates, 10Y yields, & CPI (for demo BOJ / ECB tabs)
+    put("ecb_dep", M, path(48, [(0, 3.5), (.35, 4.0), (.75, 3.0), (1, 2.65)], .02, rnd))
+    put("ecb_refi", M, path(48, [(0, 4.0), (.35, 4.5), (.75, 3.15), (1, 2.90)], .02, rnd))
+    put("eu_10y", M, path(48, [(0, 2.7), (.5, 2.55), (1, 2.45)], .04, rnd))
+    put("jp_call", M, path(48, [(0, -0.05), (.55, 0.10), (.8, 0.25), (1, E(0.50, 0.75))], .01, rnd))
+    put("jp_10y", M, path(48, [(0, 0.55), (.6, 0.95), (1, E(1.05, 1.38))], .03, rnd))
+    for k, g in [("jp_cpi", .0023), ("eu_cpi", .0022)]:
+        v, out = 100.0, []
+        for _ in range(48):
+            v *= 1 + g + rnd.gauss(0, .0004)
+            out.append(v)
+        put(k, M, out)
     extras.demo_raw(raw, cfg, S, path, bdays, weekly, monthly, rnd)
     return raw, [f"Demo mode ({scenario}): all numbers are synthetic."]
 
@@ -666,8 +682,6 @@ def build_dollar(dxy_s):
 
 def build_fx(raw, rates):
     uy, eu = raw.get("usdjpy"), raw.get("eurusd")
-    if not uy and not eu:
-        return None
     out = {}
     if uy:
         u1, u5 = r(pchg(uy), 2), r(pchg(uy, 5), 2)
@@ -690,7 +704,88 @@ def build_fx(raw, rates):
         out["carry_note"] = note
     if eu:
         out["eurusd"] = {"now": r(val(eu), 4), "d1_pct": r(pchg(eu), 2), "d5_pct": r(pchg(eu, 5), 2), "spark": spark(eu, 120)}
-    return out
+
+    # Live Global Central Bank Rates, 10Y Spreads & Inflation (FRED)
+    us10_s = raw.get("dgs10")
+    us10_now = val(us10_s)
+    jp_call, jp10, jpcpi = raw.get("jp_call"), raw.get("jp_10y"), raw.get("jp_cpi")
+    ecb_dep, ecb_refi, eu10, eucpi = raw.get("ecb_dep"), raw.get("ecb_refi"), raw.get("eu_10y"), raw.get("eu_cpi")
+    effr = raw.get("effr")
+
+    if jp_call or jp10 or jpcpi:
+        jc_now = val(jp_call)
+        jc_6m = extras.at_or_before(jp_call, (D(jp_call[-1][0]) - dt.timedelta(days=182)).isoformat()) if jp_call else None
+        j10_now = val(jp10)
+        j10_prev = val(jp10, 3) if jp10 and len(jp10) > 3 else None
+        us_jp_bp = r((us10_now - j10_now) * 100, 0) if None not in (us10_now, j10_now) else None
+        us10_3m = extras.at_or_before(us10_s, (D(jp10[-4][0])).isoformat()) if (us10_s and jp10 and len(jp10) > 3) else None
+        us_jp_prev = r((us10_3m - j10_prev) * 100, 0) if None not in (us10_3m, j10_prev) else None
+        jyoy = extras.yoy_series(jpcpi) if jpcpi and len(jpcpi) > 13 else []
+        out["boj"] = {
+            "call_rate": r(jc_now, 2), "call_date": jp_call[-1][0] if jp_call else None,
+            "call_chg_6m_bp": r((jc_now - jc_6m) * 100, 0) if None not in (jc_now, jc_6m) else None,
+            "jgb_10y": r(j10_now, 2), "jgb_date": jp10[-1][0] if jp10 else None,
+            "us_jp_10y_bp": us_jp_bp, "us_jp_3m_bp": r(us_jp_bp - us_jp_prev, 0) if None not in (us_jp_bp, us_jp_prev) else None,
+            "cpi_yoy": r(jyoy[-1][1], 2) if jyoy else None, "cpi_date": jyoy[-1][0] if jyoy else None,
+            "cpi_prev_yoy": r(jyoy[-4][1], 2) if len(jyoy) > 3 else None,
+        }
+
+    if ecb_dep or ecb_refi or eu10 or eucpi:
+        ed_now = val(ecb_dep)
+        ed_6m = extras.at_or_before(ecb_dep, (D(ecb_dep[-1][0]) - dt.timedelta(days=182)).isoformat()) if ecb_dep else None
+        e10_now = val(eu10)
+        e10_prev = val(eu10, 3) if eu10 and len(eu10) > 3 else None
+        us_eu_bp = r((us10_now - e10_now) * 100, 0) if None not in (us10_now, e10_now) else None
+        us10_e3m = extras.at_or_before(us10_s, (D(eu10[-4][0])).isoformat()) if (us10_s and eu10 and len(eu10) > 3) else None
+        us_eu_prev = r((us10_e3m - e10_prev) * 100, 0) if None not in (us10_e3m, e10_prev) else None
+        eyoy = extras.yoy_series(eucpi) if eucpi and len(eucpi) > 13 else []
+        out["ecb"] = {
+            "dep_rate": r(ed_now, 2), "refi_rate": r(val(ecb_refi), 2),
+            "dep_date": ecb_dep[-1][0] if ecb_dep else None,
+            "dep_chg_6m_bp": r((ed_now - ed_6m) * 100, 0) if None not in (ed_now, ed_6m) else None,
+            "eu_10y": r(e10_now, 2), "eu10_date": eu10[-1][0] if eu10 else None,
+            "us_eu_10y_bp": us_eu_bp, "us_eu_3m_bp": r(us_eu_bp - us_eu_prev, 0) if None not in (us_eu_bp, us_eu_prev) else None,
+            "cpi_yoy": r(eyoy[-1][1], 2) if eyoy else None, "cpi_date": eyoy[-1][0] if eyoy else None,
+            "cpi_prev_yoy": r(eyoy[-4][1], 2) if len(eyoy) > 3 else None,
+            "staff_proj": [
+                {"yr": "2026", "gdp": 0.9, "hicp": 3.0},
+                {"yr": "2027", "gdp": 1.4, "hicp": 2.5},
+                {"yr": "2028", "gdp": 1.5, "hicp": 2.1},
+            ],
+        }
+
+    # 3-Bank Policy Rate Comparison Series (monthly last 36m)
+    if effr and (ecb_dep or jp_call):
+        end_m = D(effr[-1][0]).replace(day=1)
+        m_dates = []
+        y, m = end_m.year, end_m.month
+        for _ in range(36):
+            m_dates.append(dt.date(y, m, 28).isoformat())
+            m -= 1
+            if m == 0:
+                y, m = y - 1, 12
+        m_dates.reverse()
+        m_dates[-1] = effr[-1][0]
+        def samp(s):
+            return [r(extras.at_or_before(s, dd), 2) if s else None for dd in m_dates]
+        out["rate_cmp"] = {
+            "d": [d[:7] for d in m_dates],
+            "fed": samp(effr),
+            "ecb": samp(ecb_dep),
+            "boj": samp(jp_call),
+        }
+
+    # Market proxies for Asia / Europe / PBOC China Commodities
+    px = {}
+    for pk, label in [("n225", "Nikkei 225"), ("stoxx", "Euro Stoxx 50"), ("copper", "Copper (HG=F)"), ("fxi", "China Large-Cap (FXI)")]:
+        ps = raw.get(pk)
+        if ps:
+            px[pk] = {"label": label, "now": r(val(ps), 2), "d1_pct": r(pchg(ps), 2), "d5_pct": r(pchg(ps, 5), 2),
+                      "m1_pct": r(pchg(ps, 21), 2), "spark": spark(ps, 60)}
+    if px:
+        out["proxies"] = px
+
+    return out or None
 
 
 # --------------------------------------------------------------------------
