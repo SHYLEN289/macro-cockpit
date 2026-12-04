@@ -60,38 +60,9 @@
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; color: var(--ink);
-  background-color: var(--page);
-  background-image:
-    radial-gradient(ellipse 68% 54% at 14% 8%, var(--glow-a), transparent 62%),
-    radial-gradient(ellipse 56% 52% at 78% 72%, var(--glow-b), transparent 65%);
+  background: var(--page);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   overflow-x: hidden;
-}
-:root[data-theme="light"] body { background-image: none; }
-#hud-bg {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-}
-@media (min-width: 981px) { #hud-bg { padding-left: 238px; } }
-:root[data-theme="light"] #hud-bg { display: none; }
-.hud-stage { position: relative; width: 660px; height: 520px; max-width: 96vw; opacity: .92; }
-.hud-disc { width: 100%; height: 100%; transform: perspective(900px) rotateX(63deg) translateY(38px); }
-.hud-globe { position: absolute; left: 50%; top: 34%; width: 190px; height: 220px; transform: translate(-50%, -50%); pointer-events: none; }
-.hud-ring-fx {
-  position: absolute; left: 50%; top: 48%; width: 320px; height: 320px; margin: -160px 0 0 -160px;
-  border-radius: 50%; border: 2px solid var(--tr-col, var(--s1));
-  opacity: 0; transform: scale(0.35); pointer-events: none;
-}
-.hud-ring-fx.go { animation: hudPulseRing .34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-@keyframes hudPulseRing { 0% { opacity: .72; transform: scale(.35); } 100% { opacity: 0; transform: scale(2.1); } }
-.hud-spin-a { transform-origin: 320px 320px; animation: hudSpin 36s linear infinite; }
-.hud-spin-b { transform-origin: 320px 320px; animation: hudSpinRev 24s linear infinite; }
-@keyframes hudSpin { to { transform: rotate(360deg); } }
-@keyframes hudSpinRev { to { transform: rotate(-360deg); } }
-body.hud-static .hud-spin-a, body.hud-static .hud-spin-b { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) {
-  .hud-spin-a, .hud-spin-b { animation: none !important; }
-  .hud-ring-fx { display: none !important; }
 }
 
 .wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 14px 20px 56px; }
@@ -465,26 +436,12 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
   .tiles { grid-template-columns: repeat(2, 1fr); }
   .posture { padding: 18px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .seg { transition: opacity .15s; }
-  #mc-view-host.is-entering {
-    animation: mcViewEnter .18s ease-out both;
-  }
-}
-@keyframes mcViewEnter {
-  0%   { opacity: 0.72; }
-  100% { opacity: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  #mc-view-host.is-entering { animation: none !important; }
-}
 @media (forced-colors: active) {
   .seg.on, .thermo .b.on { outline: 2px solid CanvasText; }
 }
 </style>
 </head>
 <body>
-<div id="hud-bg" aria-hidden="true"></div>
 <div class="wrap" id="app" aria-live="polite">
   <p class="muted">Loading data…</p>
 </div>
@@ -3626,12 +3583,6 @@ function renderTape(d) {
   return `<div class="mc-tape" aria-label="Live market tape"><div class="mc-tape-items">${items.join("")}</div>${regPill}</div>`;
 }
 
-const VIEW_COLORS = {
-  today: "#34d399", news: "#22d3ee", story: "#fbbf24", cycle: "#10b981",
-  fomc: "#38bdf8", fedbs: "#a855f7", weekly: "#34d399", calendar: "#f97316",
-  bias: "#ec4899", history: "#2dd4bf"
-};
-
 function renderViewBody(d, view) {
   const m = d.meta;
   let b = m.mode === "demo" ? `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>` : "";
@@ -3644,12 +3595,6 @@ function renderViewBody(d, view) {
   return b;
 }
 
-function triggerTabFx(view) {
-  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const col = VIEW_COLORS[view] || css("s1") || "#34d399";
-  if (window.hudPulse) window.hudPulse(col);
-}
-
 function switchTabSmooth(d) {
   const host = $("#mc-view-host");
   if (!host || !$(".mc-sidebar")) { render(d); window.scrollTo(0, 0); return; }
@@ -3659,21 +3604,13 @@ function switchTabSmooth(d) {
     a.classList.toggle("on", active);
     if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   POST.length = 0;
-  host.classList.remove("is-entering");
   host.innerHTML = renderViewBody(d, view);
   window.scrollTo(0, 0);
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
-  if (!reduce) {
-    requestAnimationFrame(() => {
-      host.classList.add("is-entering");
-      triggerTabFx(view);
-    });
-  }
 }
 
-function render(d, opts) {
+function render(d) {
   const m = d.meta, age = Math.round((Date.now() - new Date(m.as_of + "T00:00:00Z").getTime()) / 864e5);
   const stale = age > 4, view = curView();
   POST.length = 0;
@@ -3689,7 +3626,7 @@ function render(d, opts) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v8</span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v9</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3705,11 +3642,6 @@ function render(d, opts) {
         <button type="button" data-mc-theme="violet">Violet</button>
         <button type="button" data-mc-theme="light">Light</button>
       </div>
-      <div class="mc-lbl" style="margin-top:2px">Trading HUD Orbit</div>
-      <div class="mc-seg" role="group" aria-label="Background orbit animation">
-        <button type="button" data-mc-orbit="anim">Live Orbit</button>
-        <button type="button" data-mc-orbit="static">Static</button>
-      </div>
     </div>
     <div class="mc-side-blk">
       <div class="mc-actions">
@@ -3721,7 +3653,7 @@ function render(d, opts) {
   </aside>`;
 
   let mainHtml = renderTape(d);
-  mainHtml += `<div id="mc-view-host"${opts && opts.quiet ? "" : ' class="is-entering"'}>${renderViewBody(d, view)}</div>`;
+  mainHtml += `<div id="mc-view-host">${renderViewBody(d, view)}</div>`;
   mainHtml += `<footer><p>Context, not entries. The regime tells you how much to trust your levels and how big to trade. Price and order flow tell you when to act.</p>
     <details><summary>Data notes${m.errors.length ? ` (${m.errors.length})` : ""}</summary><div style="padding-top:8px">
       <p>Sources: FRED for yields, credit, jobs, inflation, the Fed balance sheet and Treasury cash. Yahoo Finance for VIX, dollar, oil, sector funds and futures prices. CFTC for positioning. Expected numbers for releases from a free public calendar feed (unofficial). Fed funds futures are not free, so cuts priced is a proxy. Gamma levels are not free either, so you type them into the Bias builder. Some calendar dates (retail sales, PCE) are approximate. Check the official schedule.</p>
@@ -3730,7 +3662,6 @@ function render(d, opts) {
   $("#app").innerHTML = `<div class="mc-shell">${sidebarHtml}<main class="mc-main">${mainHtml}</main></div>`;
   initTheme();
   initRefresh();
-  if (window.hudRefresh) window.hudRefresh();
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
 window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); });
@@ -3760,10 +3691,6 @@ function initTheme() {
   let saved = null; try { saved = localStorage.getItem("mc-theme"); } catch (e) { /* ignore */ }
   const theme = (saved === "violet" || saved === "light" || saved === "emerald") ? saved : "emerald";
   root.setAttribute("data-theme", theme);
-  let savedOrbit = null; try { savedOrbit = localStorage.getItem("mc-orbit"); } catch (e) { /* ignore */ }
-  const redMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const orbit = (savedOrbit === "static" || savedOrbit === "anim") ? savedOrbit : (redMotion ? "static" : "anim");
-  window.__mcOrbit = orbit;
 
   document.querySelectorAll("[data-mc-theme]").forEach(btn => {
     btn.classList.toggle("on", btn.dataset.mcTheme === theme);
@@ -3773,102 +3700,20 @@ function initTheme() {
       root.setAttribute("data-theme", nx);
       try { localStorage.setItem("mc-theme", nx); } catch (e) { /* ignore */ }
       document.querySelectorAll("[data-mc-theme]").forEach(b => b.classList.toggle("on", b.dataset.mcTheme === nx));
-      if (window.hudRefresh) window.hudRefresh();
       const host = $("#mc-view-host");
       if (host && window.__d) {
         POST.length = 0;
-        host.classList.remove("is-entering");
         host.innerHTML = renderViewBody(window.__d, curView());
         POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
       }
     });
   });
-
-  document.querySelectorAll("[data-mc-orbit]").forEach(btn => {
-    btn.classList.toggle("on", btn.dataset.mcOrbit === orbit);
-    btn.addEventListener("click", () => {
-      const nx = btn.dataset.mcOrbit;
-      window.__mcOrbit = nx;
-      try { localStorage.setItem("mc-orbit", nx); } catch (e) { /* ignore */ }
-      document.querySelectorAll("[data-mc-orbit]").forEach(b => b.classList.toggle("on", b.dataset.mcOrbit === nx));
-      if (window.hudRefresh) window.hudRefresh();
-    });
-  });
 }
 
-(function initHud() {
-  const wrap = document.getElementById("hud-bg");
-  if (!wrap) return;
-  try {
-    const t0 = localStorage.getItem("mc-theme");
-    document.documentElement.setAttribute("data-theme", (t0 === "violet" || t0 === "light" || t0 === "emerald") ? t0 : "emerald");
-    const o0 = localStorage.getItem("mc-orbit");
-    if (o0 === "static" || o0 === "anim") window.__mcOrbit = o0;
-  } catch (e) { /* ignore */ }
-
-  let ticks = "", candles = "";
-  for (let i = 0; i < 120; i++) {
-    const a = (i / 120) * Math.PI * 2, major = i % 10 === 0;
-    const r1 = major ? 276 : 284, r2 = 294;
-    const x1 = (320 + Math.cos(a) * r1).toFixed(1), y1 = (320 + Math.sin(a) * r1).toFixed(1);
-    const x2 = (320 + Math.cos(a) * r2).toFixed(1), y2 = (320 + Math.sin(a) * r2).toFixed(1);
-    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${major ? "var(--s1)" : "rgba(255,255,255,0.22)"}" stroke-width="${major ? 1.8 : 0.9}" stroke-opacity="${major ? 0.65 : 0.5}"/>`;
-  }
-  for (let i = 0; i < 48; i++) {
-    const s = Math.sin(i * 12.9898 + 4.14) * 43758.5453, f = s - Math.floor(s);
-    const a = (i / 48) * Math.PI * 2, bull = f > 0.42;
-    const r1 = 224, r2 = 224 + 12 + f * 28;
-    const x1 = (320 + Math.cos(a) * r1).toFixed(1), y1 = (320 + Math.sin(a) * r1).toFixed(1);
-    const x2 = (320 + Math.cos(a) * r2).toFixed(1), y2 = (320 + Math.sin(a) * r2).toFixed(1);
-    candles += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${bull ? "var(--good)" : "var(--crit)"}" stroke-width="3.2" stroke-opacity="0.72" stroke-linecap="round"/>`;
-  }
-
-  wrap.innerHTML = `<div class="hud-stage">
-    <svg class="hud-disc" viewBox="0 0 640 640" aria-hidden="true">
-      <defs>
-        <radialGradient id="hudGlow"><stop offset="0%" stop-color="var(--s1)" stop-opacity="0.22"/><stop offset="65%" stop-color="var(--s2)" stop-opacity="0.06"/><stop offset="100%" stop-color="transparent"/></radialGradient>
-      </defs>
-      <circle cx="320" cy="320" r="290" fill="url(#hudGlow)"/>
-      <circle cx="320" cy="320" r="306" fill="none" stroke="rgba(255,255,255,0.10)" stroke-dasharray="3 9"/>
-      <g class="hud-spin-a">
-        ${ticks}${candles}
-        <circle cx="320" cy="320" r="264" fill="none" stroke="var(--s1)" stroke-width="4" stroke-dasharray="150 90 120 110 180 80" stroke-opacity="0.75"/>
-        <circle cx="320" cy="320" r="264" fill="none" stroke="var(--s2)" stroke-width="2" stroke-dasharray="60 180 90 140" stroke-dashoffset="40" stroke-opacity="0.65"/>
-      </g>
-      <g class="hud-spin-b">
-        <circle cx="320" cy="320" r="190" fill="none" stroke="rgba(235,245,255,0.45)" stroke-width="2"/>
-        <circle cx="320" cy="320" r="136" fill="none" stroke="var(--s2)" stroke-width="1.5" stroke-dasharray="140 50" stroke-opacity="0.65"/>
-        <polygon points="320,144 496,320 320,496 144,320" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-        <circle cx="320" cy="320" r="56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
-      </g>
-    </svg>
-    <svg class="hud-globe" viewBox="0 0 200 220" aria-hidden="true">
-      <line x1="100" y1="0" x2="100" y2="220" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
-      <ellipse cx="100" cy="24" rx="76" ry="20" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
-      <ellipse cx="100" cy="24" rx="54" ry="13" fill="none" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2 4"/>
-      <circle cx="100" cy="134" r="58" fill="rgba(5,9,14,0.82)" stroke="var(--s1)" stroke-width="1.8"/>
-      <ellipse cx="100" cy="134" rx="58" ry="16" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9"/>
-      <ellipse cx="100" cy="112" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="0.9"/>
-      <ellipse cx="100" cy="156" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="0.9"/>
-      <ellipse cx="100" cy="134" rx="22" ry="58" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>
-      <ellipse cx="100" cy="134" rx="44" ry="58" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>
-    </svg>
-    <div class="hud-ring-fx" id="hud-ring-fx"></div>
-  </div>`;
-
-  window.hudRefresh = function() {
-    document.body.classList.toggle("hud-static", window.__mcOrbit === "static");
-  };
-  window.hudPulse = function(col) {
-    const r = document.getElementById("hud-ring-fx");
-    if (!r) return;
-    r.style.setProperty("--tr-col", col || "var(--s1)");
-    r.classList.remove("go");
-    void r.offsetWidth;
-    r.classList.add("go");
-  };
-  window.hudRefresh();
-})();
+try {
+  const t0 = localStorage.getItem("mc-theme");
+  document.documentElement.setAttribute("data-theme", (t0 === "violet" || t0 === "light" || t0 === "emerald") ? t0 : "emerald");
+} catch (e) { /* ignore */ }
 
 fetch("data.json")
   .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
