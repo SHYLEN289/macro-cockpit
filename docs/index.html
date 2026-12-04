@@ -701,6 +701,14 @@ const SUMM = {
     return o;
   },
   "Posture": d => d.posture ? [`${d.posture.level}. ${d.posture.guidance}`] : [],
+  "Pre-market bias builder": d => {
+    const inst = (d.instruments || []).find(i => i.id === BS.inst) || (d.instruments || [])[0];
+    if (!inst) return [];
+    const A = analyze(d, inst.id), o = [];
+    o.push(`${inst.id}: ${A.matrix[0]} Slow layers: ${A.slowS ? "stressed" : "calm"} (${A.slow} pts); fast layers: ${A.fastS ? "stressed" : "calm"} (${A.fast} pts).`);
+    o.push(`Macro tilt: ${inst.tilt_label || "Neutral"} (${sg(inst.tilt || 0, 1)}) · Gamma: ${A.gm === "pos" ? "Positive" : A.gm === "neg" ? "Negative" : "Not set yet"}.`);
+    return o;
+  },
 };
 function sumBlock(t) {
   const d = window.__d, f = SUMM[t]; if (!d || !f) return "";
@@ -2520,8 +2528,12 @@ function viewCalendar(d) {
 /* ---------- bias builder (manual inputs live in this browser) ---------- */
 const BKEY = "mc-bias-v1";
 const bload = () => { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } };
-const BS = Object.assign({ inst: null, map: {}, chk: {}, log: [] }, bload());
-const bsave = () => { try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* ignore */ } };
+const BS = (() => {
+  const o = Object.assign({ inst: null, map: {}, chk: {}, chkDate: null, log: [] }, bload()), td = etToday();
+  if (o.chkDate && o.chkDate !== td) { o.chk = {}; o.chkDate = td; }
+  return o;
+})();
+const bsave = () => { BS.chkDate = etToday(); try { localStorage.setItem(BKEY, JSON.stringify(BS)); } catch (e) { /* ignore */ } };
 const pts = (st, p) => p != null ? p : st === "alert" ? 2 : st === "watch" ? 1 : 0;
 
 function analyze(d, id) {
@@ -2529,34 +2541,59 @@ function analyze(d, id) {
   const L = { monthly: [], weekly: [], nightly: [], am: [] };
   const add = (layer, text, st, p) => L[layer].push({ text, st, p: pts(st, p) });
   const r = d.rates, g = d.regime, v = d.vol, c = d.credit, x = d.dollar, e = d.energy, tg = k => (d.triggers || []).find(t => t.id === k), today = etToday();
+  const y10T = tg("y10_hi"), cpiT = tg("cpi"), infHot = d.inflation && d.inflation.state === "hot";
   // layer 1: monthly
-  if (r && r.cycle) add("monthly", `Rate cycle: ${r.cycle.phase.toLowerCase()}${r.cycle.months_since != null ? ", last move " + r.cycle.months_since + " months ago" : ""}`, r.cycle.phase === "HIKING" ? "watch" : "ok");
+  if (r && r.cycle) {
+    const cyWarn = r.cycle.phase === "HIKING" || (y10T && y10T.status !== "ok");
+    add("monthly", `Rate cycle: ${r.cycle.phase.toLowerCase()}${r.cycle.months_since != null ? ", last move " + r.cycle.months_since + " months ago" : ""}${y10T && y10T.status !== "ok" ? ` (10Y ${y10T.value} restrictive)` : ""}`, cyWarn ? "watch" : "ok");
+  }
   const s = r && r.spreads && r.spreads.s2s10s;
   if (s) add("monthly", `2s10s curve ${sg(s.bp, 0)} bp, ${s.bp < 0 ? "inverted" : s.bp < 15 ? "flat" : "positive"}`, s.bp < 0 ? "watch" : "ok");
   const rein = tg("reinv"); if (rein && rein.status !== "ok" && rein.status !== "na") add("monthly", "The curve went back below zero after un-inverting", "alert", 3);
+  if (r && r.fed && r.fed.stress) add("monthly", `Funding stress: SOFR (${nf(r.fed.sofr, 2)}%) is above the Fed target cap (${nf(r.fed.hi, 2)}%)`, "alert", 2);
   if (d.liquidity) add("monthly", `Liquidity is ${d.liquidity.direction}`, d.liquidity.direction === "tightening" ? "watch" : "ok");
+  if (infHot || (cpiT && cpiT.status !== "ok")) add("monthly", `Inflation is hot (${cpiT ? cpiT.value : "3M pace above YoY"})`, "watch", 1);
   if (g) {
     add("monthly", `Regime ${g.label} and ${g.direction}, score ${g.avg}`, g.label === "risk-off" ? "alert" : g.label === "mixed" || g.direction === "deteriorating" ? "watch" : "ok");
     add("monthly", `The market looks more afraid of ${(g.weakest || []).includes("Inflation") ? "inflation" : "growth"} (weakest: ${(g.weakest || []).join(" and ")})`, "ok", 0);
   }
   // layer 2: weekly
+  const hitTr = (d.triggers || []).filter(t => t.status !== "ok");
+  if (hitTr.length) add("weekly", `Active triggers (${hitTr.length}): ${hitTr.map(t => `${t.label} [${t.value}]`).join("; ")}`, hitTr.some(t => t.status === "alert" || t.status === "crisis") ? "alert" : "watch");
   if (c) { add("weekly", `Credit ${c.band.toLowerCase()} at ${nf(c.bp, 0)} bp, ${c.mo_bp > 0 ? "widening" : "tightening"} ${nf(Math.abs(c.mo_bp), 0)} bp this month`, c.band_idx >= 3 ? "alert" : c.band_idx === 2 || c.mo_bp >= 25 ? "watch" : "ok"); if (c.note) add("weekly", c.note, "watch"); }
   if (x) add("weekly", `Dollar ${nf(x.dxy)}, ${x.above_108 ? "above" : "below"} 108`, x.above_108 ? "watch" : "ok");
   if (e) add("weekly", `Oil $${nf(e.wti)}, ${e.scenario === "none" ? "no supply or demand shock" : e.scenario.replace("_", " ") + " active"}`, e.scenario === "none" ? "ok" : "watch");
   if (v && v.vrp && v.vrp.m1) add("weekly", `1-month volatility premium ${sg(v.vrp.m1.vrp, 1)}${v.vrp.m1.vrp < 0 ? ", realized is above implied" : ""}`, v.vrp.m1.vrp < 0 ? "alert" : "ok");
-  if (d.correlations) add("weekly", d.correlations.breaks ? `${d.correlations.breaks} correlation break${d.correlations.breaks > 1 ? "s" : ""}` : "Correlations are normal", d.correlations.breaks >= 2 ? "alert" : d.correlations.breaks ? "watch" : "ok");
-  if (d.rotation) add("weekly", `Rotation ${d.rotation.verdict === "quiet" ? "has no clear macro expectation" : d.rotation.verdict + " with macro"}; ${d.rotation.leaders.join(" and ")} led`, d.rotation.verdict === "disagrees" ? "watch" : "ok");
+  if (d.correlations) add("weekly", d.correlations.breaks ? `${d.correlations.breaks} correlation break${d.correlations.breaks > 1 ? "s" : ""}` : "Correlations normal (check shifting pairs)", d.correlations.breaks >= 2 ? "alert" : d.correlations.breaks ? "watch" : "ok");
+  if (d.rotation) {
+    const byW = [...(d.rotation.sectors || [])].filter(z => z.w1 != null).sort((a, b) => b.w1 - a.w1);
+    const wL = d.rotation.leaders_1w || byW.slice(0, 2).map(z => z.name);
+    add("weekly", `Rotation ${d.rotation.verdict === "quiet" ? "has no clear macro expectation" : d.rotation.verdict + " with macro"}; ${wL.join(" and ")} led 1W`, d.rotation.verdict === "disagrees" ? "watch" : "ok");
+  }
   const pos = d.positioning && d.positioning[inst.id];
-  if (pos) add("weekly", `${inst.id} positioning index ${nf(pos.lev_index, 0)}${pos.flag ? ", " + pos.flag : ""}`, pos.flag ? "watch" : "ok");
-  if (d.calendar) { const t1 = d.calendar.events.find(q => q.tier === 1 && q.date >= today && dayDiff(q.date, today) <= 7); add("weekly", t1 ? `Tier 1 this week: ${t1.name} on ${fmtDay(t1.date)}` : "No Tier 1 release in the next 7 days", t1 ? "watch" : "ok", 0); }
+  if (pos) {
+    const pTxt = pos.flag === "crowded long" && pos.lev_net < 0 ? `${inst.id} leveraged 3Y high (${nf(pos.lev_index, 0)}/100, least short — net ${nf(pos.lev_net, 0)})` : `${inst.id} positioning index ${nf(pos.lev_index, 0)}/100${pos.flag ? ", " + pos.flag : ""}`;
+    const amNote = pos.am_index != null && (pos.am_index >= 80 || pos.am_index <= 20) ? ` · AM ${nf(pos.am_index, 0)}/100` : "";
+    add("weekly", pTxt + amNote, (pos.flag || pos.am_index >= 80 || pos.am_index <= 20) ? "watch" : "ok");
+  }
+  if (d.calendar) {
+    const evs = [...(d.calendar.events || []), ...((d.calendar.ff_events || []).filter(f => f.impact === "High").map(f => ({ date: f.date, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: 1 })))];
+    const t1 = evs.find(q => q.tier === 1 && q.date >= today && dayDiff(q.date, today) <= 7);
+    add("weekly", t1 ? `Tier 1 this week: ${t1.name} on ${fmtDay(t1.date)}` : "No Tier 1 release in the next 7 days", t1 ? "watch" : "ok", 0);
+  }
   // layer 3: nightly
   if (v) add("nightly", `VIX ${nf(v.vix, 1)}, curve in ${v.state}`, v.state === "backwardation" ? "alert" : v.state === "flat" || v.level === "elevated" || v.level === "stress" ? "watch" : "ok");
   const y10 = (d.tiles || []).find(t => t.id === "y10"); if (y10 && y10.chg != null) add("nightly", `10Y yield ${y10.value}, ${sg(y10.chg, 1)} bp today`, Math.abs(y10.chg) >= 8 ? "watch" : "ok");
   if (x) add("nightly", `Dollar ${sg(x.d1_pct, 2)}% today`, Math.abs(x.d1_pct) >= .7 ? "watch" : "ok");
   if (d.fx && d.fx.usdjpy) add("nightly", `USD/JPY ${nf(d.fx.usdjpy.now, 2)} (${sg(d.fx.usdjpy.d1_pct, 2)}% 1d, ${sg(d.fx.usdjpy.d5_pct, 2)}% 5d)${d.fx.carry_stress ? " — yen carry unwind risk" : ""}`, d.fx.carry_stress ? "alert" : d.fx.carry_watch ? "watch" : "ok");
-  if (inst.d1_pct != null) add("nightly", `${inst.id} ${sg(inst.d1_pct, 2)}% today and ${sg(inst.d5_pct, 2)}% over 5 days`, inst.d1_pct <= -1.5 ? "alert" : inst.d1_pct <= -.8 ? "watch" : "ok");
+  if (inst.d1_pct != null) add("nightly", `${inst.id} ${sg(inst.d1_pct, 2)}% today and ${sg(inst.d5_pct, 2)}% over 5 days${inst.tilt != null ? ` (tilt ${sg(inst.tilt, 1)} ${inst.tilt_label})` : ""}`, inst.d1_pct <= -1.5 ? "alert" : (inst.d1_pct <= -.8 || (inst.tilt != null && inst.tilt <= -1)) ? "watch" : "ok");
   if (d.four_market) add("nightly", `Four-market check: ${d.four_market.text}`, /diverg/.test(d.four_market.verdict) || d.four_market.stress >= 2 ? "alert" : d.four_market.stress >= 1 || d.four_market.verdict === "mixed" ? "watch" : "ok");
-  if (d.calendar) { const tm = d.calendar.events.find(q => q.date === addDays(today, 1) && q.tier <= 2); add("nightly", tm ? `Tomorrow: ${tm.name}` : "No Tier 1 or 2 release tomorrow", tm && tm.tier === 1 ? "watch" : "ok", 0); }
+  if (d.calendar) {
+    const tom = addDays(today, 1);
+    const tmEvs = [...(d.calendar.events || []), ...((d.calendar.ff_events || []).filter(f => f.impact === "High" || f.impact === "Medium").map(f => ({ date: f.date, name: (f.country && f.country !== "USD" ? `[${f.country}] ` : "") + f.title, tier: f.impact === "High" ? 1 : 2 })))];
+    const tm = tmEvs.find(q => q.date === tom && q.tier <= 2);
+    add("nightly", tm ? `Tomorrow: ${tm.name}` : "No Tier 1 or 2 release tomorrow", tm && tm.tier === 1 ? "watch" : "ok", 0);
+  }
   // layer 4: 9 AM check (manual)
   if (K.headline) add("am", "A headline changed the story overnight", "alert", 2);
   if (K.optchg) add("am", "The options map changed since last night", "watch");
@@ -2570,7 +2607,13 @@ function analyze(d, id) {
     : ["Everything is stressed.", "This is when big moves happen. Size down and follow confirmed direction."];
   const pl = d.posture.level, stressed = pl !== "Normal" || slowS, gm = M.gamma || "";
   const call = M.call, put = M.put, flip = M.flip, rng = call && put ? ` between ${put} and ${call}` : "";
-  const backdrop = `${(ST.sentence || "").trim() ? "Story: " + ST.sentence.trim().replace(/\.$/, "") + ". " : ""}${pl} posture. Regime ${g ? g.label + " and " + g.direction : "unknown"}, credit ${c ? c.band.toLowerCase() : "unknown"}, VIX curve in ${v ? v.state : "unknown"}. Macro tilt for ${inst.id} is ${(inst.tilt_label || "neutral").toLowerCase()}.`;
+  let storyAuto = "";
+  try {
+    const sc = stScore(d), sgSt = stStage(d, sc);
+    storyAuto = `${STORIES[sc.top.id].title} (${STAGES[sgSt.n][0]} stage)`;
+  } catch (err) { /* ignore */ }
+  const storyLine = (ST.sentence || "").trim() ? `Story: ${ST.sentence.trim().replace(/\.$/, "")}. ` : (storyAuto ? `Story: ${storyAuto}. ` : "");
+  const backdrop = `${storyLine}${pl} posture. Regime ${g ? g.label + " and " + g.direction : "unknown"}, credit ${c ? c.band.toLowerCase() : "unknown"}, VIX curve in ${v ? v.state : "unknown"}. Macro tilt for ${inst.id} is ${(inst.tilt_label || "neutral").toLowerCase()} (${sg(inst.tilt || 0, 1)}).`;
   const expect = pl === "Critical" ? "a stressed tape. I size down hard and only follow confirmed direction."
     : gm === "neg" && stressed ? "trend days and air pockets, because macro stress is meeting negative gamma. I follow confirmed breaks and cut size."
     : gm === "neg" ? "moves that can extend. I stay nimble and follow confirmed direction."
@@ -2584,7 +2627,12 @@ function analyze(d, id) {
   if (pl === "Normal") {
     if (v && v.state !== "backwardation") inv.push("the VIX curve flips into backwardation");
     const nxt = c && [300, 450, 600, 800].find(q => q > c.bp); if (nxt) inv.push(`the HY spread crosses ${nxt} bp`);
-    const t10 = tg("y10_hi"); if (t10 && t10.status === "ok") inv.push("the 10Y yield closes above 4.50%");
+    if (y10T) {
+      if (y10T.status === "ok") inv.push("the 10Y yield closes above 4.50%");
+      else if (y10T.status === "watch") inv.push("the 10Y yield breaks 5.00% (alert threshold)");
+      else inv.push(`the 10Y yield breaks higher above ${y10T.value}`);
+    }
+    if (d.fx && d.fx.usdjpy && !d.fx.carry_stress) inv.push("USD/JPY drops >1.5% in a session (yen carry unwind)");
   } else inv.push("the VIX curve returns to contango and HY spreads start tightening");
   if (!inv.length) inv.push("price closes through the prior day's range against the plan");
   const invS = inv.slice(0, 3);
@@ -2593,7 +2641,7 @@ function analyze(d, id) {
 }
 
 const DIS = {
-  macro_bear_price_bull: ["Macro bearish, price bullish", "Possible reasons: the fear is already priced in, the rally is narrow and fragile, or macro is about to catch up.", "Trade the rally smaller and take profits faster. Do not short it only because macro is bearish. Watch for a failed breakout or a loss of value, because a break gets fuel from the macro backdrop."],
+  macro_bear_price_bull: ["Macro headwind / bearish, price bullish", "Possible reasons: the fear is already priced in, the rally is narrow/fragile, or macro rates/dollar headwinds are waiting at resistance.", "Trade the rally smaller and take profits faster. Respect resistance and watch for a failed breakout, because a break gets fuel from the macro headwinds."],
   macro_bull_price_bear: ["Macro bullish, price bearish", "Possible reasons: a story specific to a sector or a big name, a positioning flush such as an options expiry unwind, or a new worry the gauges have not caught yet.", "Respect the selloff, but prefer buying clean at strong structure because the backdrop supports a recovery. Watch credit. If it starts widening too, the selloff was early information."],
   options_pin_price_trend: ["Options say pin, price says trend", "Possible reasons: new call buying is moving the wall higher, falling implied volatility is pushing dealers to adjust, or real buyers are overwhelming the dealer hedging.", "Stop fading it. The market is telling you the map changed. Check flow for new positioning and look for continuation setups on pullbacks."],
   structure_flow: ["Structure says buy, order flow says no", "The level looks strong on the chart, but the approach is impulsive and sellers keep leading with no absorption.", "Trust order flow. Structure tells you where to look and flow tells you what is happening there. A level nobody defends does not matter."],
@@ -2602,7 +2650,9 @@ const DIS = {
 };
 function disagree(A, d) {
   const g = d.regime, i = A.inst, K = A.K;
-  const macro = d.posture.level === "Critical" ? -1 : g ? (g.label === "risk-on" ? 1 : g.label === "risk-off" ? -1 : 0) : 0;
+  const tilt = i.tilt != null ? i.tilt : 0;
+  const macro = (d.posture.level === "Critical" || (g && g.label === "risk-off") || tilt <= -1) ? -1
+    : (g && g.label === "risk-on" && tilt >= 0) ? 1 : 0;
   const price = i.d5_pct > .5 ? 1 : i.d5_pct < -.5 ? -1 : 0;
   let key = "none";
   if (macro < 0 && price > 0) key = "macro_bear_price_bull";
@@ -2617,10 +2667,14 @@ function ladder(A, d) {
   const w = [], i = A.inst, g = d.regime, f = d.four_market, v = d.vol, K = A.K;
   if (g && ((g.label === "risk-on" && i.d5_pct < -1) || (g.label === "risk-off" && i.d5_pct > 1))) w.push(["price", "Price stopped agreeing with the macro story"]);
   if ((f && (f.stress >= 1 || /diverg/.test(f.verdict))) || (d.credit && d.credit.vs_vix)) w.push(["cross", "Other markets disagree with stocks"]);
-  if (v && (v.state !== "contango" || (v.d5 != null && v.d5 >= 2))) w.push(["vol", "Volatility changed shape"]);
-  const p = d.positioning && d.positioning[i.id]; if (p && p.flag) w.push(["pos", `${i.id} positioning is extreme (${p.flag})`]);
+  if (v && (v.state !== "contango" || (v.d5 != null && v.d5 >= 2))) w.push(["vol", "Volatility curve shifted"]);
+  if (v && v.vrp && v.vrp.m1 && v.vrp.m1.vrp <= -5) w.push(["vrp", `1M realized vol running above VIX (VRP ${sg(v.vrp.m1.vrp, 1)})`]);
+  if (d.rates && d.rates.fed && d.rates.fed.stress) w.push(["sofr", `Funding plumbing stress: SOFR (${nf(d.rates.fed.sofr, 2)}%) above Fed cap`]);
+  if (d.fx && d.fx.carry_stress) w.push(["fx", `Yen carry unwind active (USD/JPY ${nf(d.fx.usdjpy.now, 2)})`]);
+  const p = d.positioning && d.positioning[i.id];
+  if (p && p.flag) w.push(["pos", p.flag === "crowded long" && p.lev_net < 0 ? `${i.id} positioning near 3Y high (${nf(p.lev_index, 0)}/100, least short)` : `${i.id} positioning is extreme (${p.flag})`]);
   if (K.goodnews) w.push(["good", "Good news stopped working"]);
-  const cross = w.some(x => x[0] === "cross");
+  const cross = w.some(x => x[0] === "cross" || x[0] === "sofr" || x[0] === "fx");
   let lvl = !w.length ? 0 : w.length >= 2 && cross ? 2 : 1;
   const conf = [K.catalyst, K.levelbreak, K.flowconfirm];
   if (lvl >= 2 && conf.every(Boolean)) lvl = 3;
@@ -2631,11 +2685,11 @@ const LAD = [["No warning", "The current story is intact."], ["Level 1: alert", 
 function biasInputs(d, A) {
   const M = A.M, K = A.K, fld = (k, lab, ph) => `<label class="field">${lab}<input type="text" inputmode="decimal" data-map="${k}" value="${esc(M[k] || "")}" placeholder="${ph}"></label>`;
   const chk = (k, t) => `<label class="chk"><input type="checkbox" data-chk="${k}" ${K[k] ? "checked" : ""}><span>${esc(t)}</span></label>`;
-  return `<div class="card"><div class="cardhead"><h3>Your inputs</h3><span class="muted small">Saved in this browser</span></div>
+  return `<div class="card"><div class="cardhead"><h3>Your inputs</h3><span class="muted small">Levels stay saved · checks reset daily</span></div>
     <p class="muted small" style="margin-bottom:10px">There is no free source for gamma levels, so you type them in from your own options map for ${esc(A.inst.id)}.</p>
     <div class="fields"><label class="field">Gamma<select data-map="gamma"><option value="">Not set</option><option value="pos" ${M.gamma === "pos" ? "selected" : ""}>Positive</option><option value="neg" ${M.gamma === "neg" ? "selected" : ""}>Negative</option></select></label>
       ${fld("flip", "Gamma flip", "e.g. 25000")}${fld("call", "Call wall", "e.g. 25200")}${fld("put", "Put wall", "e.g. 24800")}${fld("val", "Value area low", "e.g. 24950")}</div>
-    <h3 style="margin:16px 0 4px">9 AM check</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px"><h3>9 AM check</h3><button type="button" class="btn" id="b-clr-chk" style="font-size:11.5px;padding:3px 9px">Reset checks</button></div>
     ${chk("headline", "A headline changed the story overnight")}${chk("optchg", "The options map changed since last night")}${chk("lost", "Futures opened on the wrong side of my key level")}
     <h3 style="margin:16px 0 4px">Conflict and story checks</h3>
     ${chk("broke", "Price broke through a wall while gamma is positive")}${chk("undefended", "A strong level is not being defended (no absorption, sellers leading)")}${chk("goodnews", "Good news is not lifting the market")}
@@ -2650,18 +2704,21 @@ function layersHtml(A) {
     <p class="muted small" style="margin-top:6px">Do not count votes. Look for agreement between different mechanisms, not for indicators that happen to share a colour.</p></div>`;
 }
 function readHtml(A, d) {
-  const stamp = etToday();
+  const stamp = etToday(), M = A.M;
+  const lvls = [["Put wall", M.put], ["VAL", M.val], ["Flip", M.flip], ["Call wall", M.call]].filter(x => x[1]);
+  const lvlBar = lvls.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${lvls.map(([lb, v]) => `<span class="chip"><b>${lb}:</b> ${esc(v)}</span>`).join("")}</div>` : "";
   return `${A.danger ? `<div class="flag crit2" style="margin-bottom:12px"><div><b>Macro stress with negative gamma.</b> The macro backdrop is stressed and dealers are short gamma, so moves can run. Size down and respect the flip level.</div></div>` : ""}
     ${A.carryDanger ? `<div class="flag crit2" style="margin-bottom:12px"><div><b>Yen carry unwind + Negative gamma:</b> Sharp overnight yen strength can gap futures below the flip, spike IV, and make intraday support walls fail on Day 1. Avoid catching falling knives until forced selling stops and IV crushes (vanna snapback).</div></div>` : ""}
     <div class="card"><div class="cardhead"><h3>Pre-market bias, ${esc(A.inst.id)}</h3><span class="muted small">${stamp}</span></div>
       <p style="margin-bottom:6px"><b>${esc(A.matrix[0])}</b> ${esc(A.matrix[1])}</p>
-      <p class="muted small" style="margin-bottom:12px">Slow layers: ${A.slowS ? "stressed" : "calm"}. Fast layers: ${A.fastS ? "stressed" : "calm"}.</p>
+      <p class="muted small" style="margin-bottom:8px">Slow layers: ${A.slowS ? "stressed" : "calm"} (${A.slow} pts). Fast layers: ${A.fastS ? "stressed" : "calm"} (${A.fast} pts).</p>
+      ${lvlBar}
       <div class="bias-out"><p><b>Backdrop.</b> ${esc(A.backdrop)}</p><p><b>Expect.</b> ${esc(A.expect[0].toUpperCase() + A.expect.slice(1))}</p><p><b>Invalid if.</b> ${esc(A.inv.join("; "))}.</p></div>
       <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="b-save">Save to journal log</button><button class="btn" id="b-copy">Copy bias</button></div>
       <p class="muted small" style="margin-top:10px">A bias is a starting point, not a commitment. If it hits the invalidation, switch and do not argue.</p></div>`;
 }
 function disHtml(A, d) {
-  const x = disagree(A, d), cur = DIS[x.key], lab = n => n > 0 ? "bullish" : n < 0 ? "bearish" : "neutral";
+  const x = disagree(A, d), cur = DIS[x.key], lab = n => n > 0 ? "bullish" : n < 0 ? "headwind" : "neutral";
   return `<div class="card"><div class="cardhead"><h3>When the layers disagree</h3><span class="muted small">Macro ${lab(x.macro)}, price ${lab(x.price)}, gamma ${A.gm === "pos" ? "positive" : A.gm === "neg" ? "negative" : "not set"}</span></div>
     <p style="font-size:16px"><b>${esc(cur[0])}</b></p><p class="small muted" style="margin:4px 0 8px">${esc(cur[1])}</p><p class="small"><b>What to do:</b> ${esc(cur[2])}</p>
     <div class="warn" style="margin-top:12px">Price has the final word, because price is what is actually happening. Every other layer is an expectation. For timing, go price and order flow, then options, then structure, then macro. For size, go the other way: macro and the options regime say how aggressive to be.</div>
@@ -2708,6 +2765,8 @@ function wireBias(d) {
     else return;
     bsave(); refresh();
   });
+  const clr = $("#b-clr-chk");
+  if (clr) clr.addEventListener("click", () => { BS.chk = {}; bsave(); render(d); });
   document.querySelectorAll("[data-inst]").forEach(b => b.addEventListener("click", () => { BS.inst = b.dataset.inst; bsave(); render(d); }));
   wireSave(d, analyze(d, BS.inst)); wireLog(d);
 }
