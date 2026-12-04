@@ -1,8 +1,10 @@
 {
  "mode": "summary",
- "model": "gemini-3.8-flash",
- "generated_at": "2026-12-04 19:55 UTC",
- "errors": [],
+ "model": "gemini-3.6-flash",
+ "generated_at": "2026-12-04 20:14 UTC",
+ "errors": [
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out"
+ ],
  "cockpit": {
   "as_of": "2026-12-04",
   "posture": "Normal",
@@ -30,12 +32,12 @@
   ]
  },
  "summary": {
-  "big_picture": "Shock November payrolls decline of 6,000 sparked an immediate drop in Treasury yields and softened the dollar, giving temporary relief to rate fears despite stubborn forecasts for upcoming Fed hikes. NQ remains heavily constrained by NVDA reporting delays and geopolitical/regulatory scrutiny, while ES finds relatively better footing as yields pull back from recent highs.",
+  "big_picture": "An unexpected drop of 6,000 U.S. payrolls has pulled Treasury yields lower and softened the dollar, providing rate-relief support to broad equity benchmarks. However, tech sentiment remains capped by potential Nvidia earnings report delays and regulatory scrutiny, keeping NQ heavily constrained while ES maintains a relatively neutral stance.",
   "session_brief": {
-   "headline_driver": "November US nonfarm payrolls contracted unexpectedly by 6,000 with unemployment at 4.0%, sending Treasury yields lower as traders reassess Fed tightening odds.",
-   "overnight_fx": "The US dollar softened alongside falling yields post-NFP, while ECB officials Radev and Nagel flagged continued European rate hike risks and RBI delivered an outsized hike.",
-   "what_changed_today": "Semafor reported Nvidia is likely to delay its quarterly financial report amid CEO Jensen Huang's congressional scrutiny, compounding AI sector pressure from OpenAI slowdown concerns.",
-   "key_risk": "Persistent hawkish expectations for a Fed rate hike next week and two more ahead despite the negative payroll print, threatening any short-covering index rallies."
+   "headline_driver": "U.S. payrolls unexpectedly declined by 6,000 in November, pulling Treasury yields lower and tempering near-term Fed tightening bets.",
+   "overnight_fx": "The U.S. dollar softened following the weak payrolls print while gold recovered, even as ECB hawkish comments and an outsized RBI rate hike maintained global policy pressure.",
+   "what_changed_today": "Donald Trump publicly backed Nvidia CEO Jensen Huang following congressional testimony, while reports surfaced that Nvidia may delay its upcoming quarterly financial report.",
+   "key_risk": "Immediate volatility surrounding today's 8:30 AM ET NFP release alongside mounting credit stress as CCC junk bond yields cross 18%."
   },
   "watch_tickers": [
    "NQ",
@@ -43,28 +45,28 @@
    "10Y",
    "DXY",
    "NVDA",
-   "TSLA",
-   "TSM"
+   "TSM",
+   "TSLA"
   ],
   "sections": [
    {
-    "id": "econ",
-    "title": "Economy and data",
+    "id": "fed",
+    "title": "Fed and rates",
     "items": [
      {
-      "title": "US Nonfarm Payrolls Unexpectedly Contract by 6,000 in November",
+      "title": "Treasury Yields Extend Falls After Shock 6,000 November Payroll Contraction",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
-       "ES",
-       "NQ",
        "10Y",
-       "DXY"
+       "DXY",
+       "ES",
+       "NQ"
       ],
-      "what_changed": "US employers cut 6,000 jobs in November while the unemployment rate came in at 4.0%, significantly missing expectations and stalling labor momentum.",
-      "nq_es": "Yield-sensitive NQ initially gains upside relief from sinking rates, while ES must balance broad economic slowdown signals against looser monetary policy pricing.",
-      "approach": "Track whether 10Y yield holds below 5.07% to support index intraday bounces.",
-      "horizon": "both",
+      "what_changed": "U.S. Treasury yields extended drops after November nonfarm payrolls unexpectedly fell by 6,000, easing immediate pressure on rate bets.",
+      "nq_es": "Yield relief supports ES valuation, but high-multiple NQ gains are muted due to underlying tech headlines.",
+      "approach": "Track 10Y yield reactions post-8:30 AM ET NFP release to assess sustainability of equity futures bounces.",
+      "horizon": "short",
       "tone": "mixed",
       "ts": "2026-12-04T19:45:00+00:00",
       "links": [
@@ -74,48 +76,6 @@
         "source": "WSJ",
         "ts": "2026-12-04T19:45:00+00:00"
        },
-       {
-        "title": "10-year Treasury yield slides after unexpected November decline in jobs",
-        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBIRmJMdHdqRXBXUGxqQ0ZOa2d2NC1FSFJzVXRjTzdvTmlYOFhZM1hXaGFYd3d4QXdRakFYNGJaeUxuREhNZmJYVWlTV1gyUUdhQWNpaW0zd3pJbkp3TkFWN1NwaDhDVWZkSEVzWjA2VdIBdEFVX3lxTE16ME1ocHNacXZWSU5KM2RNQWFZTGI3NWRBR2VfdDVUY2tZWWk2Z3hKSnZPVEc0ckhkODhnWXN6MG5CdzlnRE16QVN5MURDdUJNU1JVWndPcW1aQ3IzdjZrUG1wUUNYVWx1alZJYUhmN0tGblJT?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-04T09:51:03+00:00"
-       },
-       {
-        "title": "US Employers Unexpectedly Cut 6,000 Jobs, Unemployment Falls",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPdlg5S3ZUSTdvc05iTzlEWDdYM0dwUEhlbjZJOEdEU0FQamctZ2tXX0kxaHlCNW5JNFVfQjlQVzJwbzY2Z3VmMUhwMzFyV3p5b19RS0NUYXoxdVpmU3E3NXZEejZseW5KWVR6UDVCNENQVkQ4b1ZJOVhINHBMNnRhS1FmZl9MV2gtNFdEU1RCMHd3cUVETk4xUWl3Y1VvYWJjNmlmaVBIN2dXZFN1YUF3?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-04T18:45:48+00:00"
-       },
-       {
-        "title": "Jobs market hits the brakes with 'shocking' 6,000 drop in November, clouding the picture for the Fed",
-        "url": "https://www.cnbc.com/2026/12/04/jobs-report-november-2026-.html",
-        "source": "CNBC economy",
-        "ts": "2026-12-04T15:52:20+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "fed",
-    "title": "Fed and rates",
-    "items": [
-     {
-      "title": "Fed Tightening Expectations Persist Despite Contractionary Employment Data",
-      "impact": "high",
-      "is_new": true,
-      "assets": [
-       "10Y",
-       "ES",
-       "NQ"
-      ],
-      "what_changed": "Markets and economists continue to see a Fed rate hike next week with up to two more on tap in 2027/coming months, as commentators note weak jobs won't deter policy tightening.",
-      "nq_es": "Caps upside momentum across both contracts, with NQ particularly vulnerable to valuation compression if rates refuse to break down further.",
-      "approach": "Fade aggressive breakout rallies in ES and NQ until rate hike odds for next week definitively roll over.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-04T18:46:33+00:00",
-      "links": [
        {
         "title": "Fed rate hike seen next week, with two on tap in 2027",
         "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQbmR0bU1XcFhZTEdVbG1mMU9JSlJieDRSR3VHVUs5X2tQYXNBM2JXS0FLdk5mVDBpRklrRnFpcVFUcDdQY1lwMEo0WGpyeGZiSmFpZWkxd2JKM084QUdnd3gzUnVoNWFoVE1Xdjd1MTJIR2tHcUUtNlFsQlUyYlVUWktOY25BRTNDNHc?oc=5",
@@ -129,16 +89,10 @@
         "ts": "2026-12-04T15:36:52+00:00"
        },
        {
-        "title": "Economists See Fed Hiking Twice More Over Coming Months",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNVDVSdDFnMEJUbHpMbFhKVzBWdnlyNmZyU0hNM3ZnTXNYWmVMR2NhblkyU3I3MF9zMjVzTHRta2drbHpWSDhBRmtIa1hFaVMyeHhZOXhoN1VTSXhBWVZLQUNhcTJEQ0xiRHNGOUJQTEhEbGx0c3JnUHAta0lJanYzczhpdEpZekJOZ2NIVDgycmtvbnJxTEFTMDF2b0xweFB5Z2pDamFJemRrbjl6LW5KYUJKSQ?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-04T14:05:58+00:00"
-       },
-       {
-        "title": "Jobs market hits the brakes with 'shocking' 6,000 drop in November, clouding the picture for the Fed",
-        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5uNFQ2b081aWRTVU0wQldTN0tHZmthMTdWRXd1N0dRbjczelgxNnRjUFZndTE0ZXdibFZUY3A1UFd5TWRTWEVDVHV5WXdUdTFLVDJrQWhUb2phVExLaUdodGN1OUlIQUNLUmZhdlRLNkPSAXZBVV95cUxQdEFGVDMzRVJXUTlZeUdBZU1fOEVFbXVaZmdydkhPR3lMbEdCV3podG43ZS12cHM2LXRGRGcxSVVIaGlMRl9NOEFxeXlwT0piTkJCSmlxdnVlbWNjakVEMmw1TVhiVEZmMVNITzc4WUxwRGtvOWl3?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-04T13:30:59+00:00"
+        "title": "Treasury Yields Fall as U.S. Sheds Jobs",
+        "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNVzRWdlEwSlN1SU82NFR2TDduamVva1JQVV9Nc3NUT210anRfY2lMSzFHYmlCdkdnZXY5d2xVczFzSTFxdVR5X3NtODJTSkZ2cnJESlBqZTRybVZlOTRaZ3Atc3FhQU9rOUlvdkVEMFFNeTdqTmhXTWZwckx2MHVTRw?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-04T13:59:00+00:00"
        }
       ]
      }
@@ -149,62 +103,27 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Nvidia Faces Potential Earnings Delay and Congressional Backlash",
+      "title": "Trump Backs Huang at TSMC Event Amid Nvidia Earnings Delay Reports",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NVDA",
-       "NQ"
+       "NQ",
+       "TSM"
       ],
-      "what_changed": "Reports indicate Nvidia is likely to delay its quarterly financial report following harsh Senate scrutiny over China ties, raising odds of Jensen Huang departing despite Trump's public defense.",
-      "nq_es": "Directly drags NQ lower given NVDA's massive index weighting, leaving tech heavily lagging ES.",
-      "approach": "Avoid long NQ tech exposure until NVDA stabilizes around reporting clarification.",
+      "what_changed": "Trump defended Nvidia CEO Jensen Huang after Senate testimony, while Semafor reported Nvidia is likely to delay its quarterly financial report.",
+      "nq_es": "Nvidia reporting uncertainty directly weighs on NQ performance due to its heavy index weighting.",
+      "approach": "Exercise caution on NQ long breakouts while NVDA regulatory and earnings timeline headwinds persist.",
       "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-04T18:14:43+00:00",
+      "ts": "2026-12-04T20:01:50+00:00",
       "links": [
-       {
-        "title": "Odds that Jensen Huang departs Nvidia again rise after congressional testimony",
-        "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNUUZ2WkxfTWlFVjNlLWc0U1dndHRhVGJnVmdyYi1MNjJpYzVQM1ZMOGxVVmJXRFhCcWVhVE5OTTJyWW9fdW5JSDVzWFNWMlR1R1VHNWFNdlc2cktlSUVuQ3hUVlQtUmkxWTR4ZjRTQ2VyaW9EeVlyVlhheWZwUDRITEJJYlNlemYzRTdsX1Jkb29BcF9oelB0V2JGUk3SAaIBQVVfeXFMTlVITlA4Zk9ubVVPTTYtYXhLQ3JHb0VURHBqUHoteVRvdl9WOEVrTE5qci1vV0hOS2phbUdMaHRvZUVEMW5hRXBuZ2lYUHN6WG1rdVN5SWVERWNpZ3pKRlpxdlpaVVZ5MUJKRW1mQnVWRVl2WTU3Nl9ocENsRnpxankzaExlV2pabG5Cd1U4UGlNZnFvNDFXdHZ1dHFrb0I1V19B?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-04T18:14:43+00:00"
-       },
        {
         "title": "Trump backs Nvidia's Jensen Huang despite bipartisan grilling",
         "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQT3VzTkgwMHBnLUxQUWFjc1MtczRKTFZEZlRVVWhFcnQ4VzBmVnFBYkpOSDJadURIekFNbHczRkpmTm9rd2ZGdWdtYVo1c0ZPejYxaFlDc05pdjR1cWFsMUxILWNrTVAtanFId1BRX1ZwQTYxN1dJWTM1dGxveC1KRnd0SlhmX2lZeC1mYWwwOVN0Z3JQcGVyMTJoaDRLMTdaM2tWcU0talRocTFiZXc?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-04T18:13:53+00:00"
+        "ts": "2026-12-04T20:01:50+00:00"
        },
-       {
-        "title": "Trump Defends Nvidia\u2019s Jensen Huang After Rocky Senate Hearing",
-        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxObHhsWTdLRHJmU2t2eVZwbDdReUJmWVFoSG1BSzdSUzF1Z0pUUEFjandGOXZ4YUlNQkFybFdBb2NnZ2xOZ0RISkZfT3FTSVJKak5pX2dFeHNvSWw5bGJodWNac1hJMTFuRjJzMmJ6N25qN1hKVWpwanZad0VaMG5MTjRROU1JNkVFaEFlY0lxdURxSW10X0lqVTlQSXJqMm1zVkZnZTZTYXpjUQ?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-04T17:10:00+00:00"
-       },
-       {
-        "title": "Nvidia likely to delay its quarterly financial report, Semafor reports",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPWkxIOEZzWXlvM1g1bDFmWGZjUVNDeVFJNXJfeEF0blY3LVIyYjMxRnFXLS1Bd21KVXBwQU5JcW4zSkR0OFFtekMtT3B5Umd6a3RoSFNQTm15YzBDbkNFV09HWkVzUndURWp6OWVmWUdkODFEUmtybEpka2E3dW8zLUVuVXp1emFrMjQydDE0SDIyVjdXN3BWQ3FmXzAxX2tJdlhJX3Y2ejdGSGdVci1UV2JHeVc?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-04T16:13:49+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Trump Joins Tech CEOs for TSMC Arizona Expansion Groundbreaking",
-      "impact": "medium",
-      "is_new": true,
-      "assets": [
-       "TSM",
-       "AAPL",
-       "NQ"
-      ],
-      "what_changed": "Tim Cook and Lisa Su joined Donald Trump to break ground on TSMC's next-phase Arizona semiconductor campus.",
-      "nq_es": "Offers baseline domestic hardware support for NQ components AAPL and AMD amidst semiconductor trade turmoil.",
-      "approach": "Monitor semiconductor breadth intraday to see if domestic fab optimism offsets NVDA drag.",
-      "horizon": "long",
-      "tone": "bullish",
-      "ts": "2026-12-04T19:08:07+00:00",
-      "links": [
        {
         "title": "Tim Cook, Lisa Su join Trump for TSMC groundbreaking at next phase of Arizona chip campus",
         "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE94bEE2RzZvX3FjaTZvT3FfVWN6dTNYaFdSTkpnWDhzc1dod1E1bW5ScWQ0S0dZQjFxenBIWlBpMjFkaFpyMzJOZ0lsSXp2UnRRb1NObTlfUGlzRW1UUHMxY194VmFCNFdMaVlJMFVUZl9ZSGpxaURDNlVKTG5QUdIBgwFBVV95cUxOeFV3dmNqckxoQXRDdGlaTnJkNXlQeUFuZzFHZEl5U254UzBqR3YyYURZMWZjdUx1VnRwUE9iSTk1ZWhOQ2pybmNOb3JtempJcjdKTkR3a2Rkb0t3LU1pb3FaNHBrVU56QldHWm1QXzVaQ09ZUzNiNjRGZTc0X2J6VVV1Zw?oc=5",
@@ -212,25 +131,30 @@
         "ts": "2026-12-04T19:08:07+00:00"
        },
        {
-        "title": "Trump to break ground on TSMC Arizona expansion at heart of US chipmaking push",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNYm5lTTVLMzRxbmZQQXNUSkJQZER0bkRYZktnUFhYcVA4LUpoZXZ5UG1uLUdiaWdQb1RuNTF4bXU4amt5QnBHaHNwakMtZi1xS3pjdnV5MEpZOHNjY1Ztb2lwa0g5d3dvTDI5VkNoX1pvVzN3S1RwSEJTalNaY3VCUDNTNGl3M2cyeS1nQlRwYTliaXNqM3JtcXlOX1N0aWF1blMzNnMyUHdHUDNfc3p3aFdzYUdScnpnaVBJ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-04T16:32:01+00:00"
+        "title": "Odds that Jensen Huang departs Nvidia again rise after congressional testimony",
+        "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNUUZ2WkxfTWlFVjNlLWc0U1dndHRhVGJnVmdyYi1MNjJpYzVQM1ZMOGxVVmJXRFhCcWVhVE5OTTJyWW9fdW5JSDVzWFNWMlR1R1VHNWFNdlc2cktlSUVuQ3hUVlQtUmkxWTR4ZjRTQ2VyaW9EeVlyVlhheWZwUDRITEJJYlNlemYzRTdsX1Jkb29BcF9oelB0V2JGUk3SAaIBQVVfeXFMTlVITlA4Zk9ubVVPTTYtYXhLQ3JHb0VURHBqUHoteVRvdl9WOEVrTE5qci1vV0hOS2phbUdMaHRvZUVEMW5hRXBuZ2lYUHN6WG1rdVN5SWVERWNpZ3pKRlpxdlpaVVZ5MUJKRW1mQnVWRVl2WTU3Nl9ocENsRnpxankzaExlV2pabG5Cd1U4UGlNZnFvNDFXdHZ1dHFrb0I1V19B?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-04T18:14:43+00:00"
+       },
+       {
+        "title": "Trump Defends Nvidia\u2019s Jensen Huang After Rocky Senate Hearing",
+        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxObHhsWTdLRHJmU2t2eVZwbDdReUJmWVFoSG1BSzdSUzF1Z0pUUEFjandGOXZ4YUlNQkFybFdBb2NnZ2xOZ0RISkZfT3FTSVJKak5pX2dFeHNvSWw5bGJodWNac1hJMTFuRjJzMmJ6N25qN1hKVWpwanZad0VaMG5MTjRROU1JNkVFaEFlY0lxdURxSW10X0lqVTlQSXJqMm1zVkZnZTZTYXpjUQ?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-04T17:10:00+00:00"
        }
       ]
      },
      {
-      "title": "Tesla Expands Assisted-Driving Footprint in China and Europe",
+      "title": "Tesla Rolls Out Assisted-Driving Upgrade in China Regulatory Breakthrough",
       "impact": "medium",
       "is_new": true,
       "assets": [
        "TSLA",
-       "ES",
        "NQ"
       ],
-      "what_changed": "Tesla rolled out its assisted-driving software upgrade in China following regulatory approval, while France pledged support for authorization at the EU level.",
-      "nq_es": "Provides an idiosyncratic bullish cushion for both NQ and ES through mega-cap consumer discretionary strength.",
-      "approach": "Watch for TSLA relative strength against broader tech weakness as an intraday pair long.",
+      "what_changed": "Tesla initiated the rollout of its assisted-driving upgrade in China following key regulatory approvals.",
+      "nq_es": "Provides localized support for TSLA, helping cushion NQ against broader semi weakness.",
+      "approach": "Monitor TSLA intraday relative strength against semiconductor weakness as a factor for NQ stability.",
       "horizon": "short",
       "tone": "bullish",
       "ts": "2026-12-04T16:26:11+00:00",
@@ -240,12 +164,6 @@
         "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxPbWdUMl80RTJvU3dpeDBPZXRDYVcycDVUNnBCTXQ0N3VvU3UyQWlmOThub0ZUX21ZazIzYkdlMmgzOHpWaTItZ3hyZnlaUmdBVTVtWm5CTFp0bW4zaTZqcVpKOGpxdExnMHc5MFdLV3RDMGFqREpkc0J1TDlyRC01UWRkR3FvRU96ampJdGZYUS1HUGU5aXc?oc=5",
         "source": "Reuters",
         "ts": "2026-12-04T16:26:11+00:00"
-       },
-       {
-        "title": "France to support authorisation of Tesla's assisted driving technology at EU level",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxON21vUzNGNFdtWFlfN2RYN3VTNDVkblZiUTJWUlYwN04xVi1JbWU0V2F0aTItZjFJbWczQlljM2JvalBOV2NhNW9KRmFxWkUzTnhxb25tSzcxLVFHS3JTeGdmbUdTSXJvSzJwcDY1QVhnWHY4WFFCWVItYUdsNkdnMVF2ZWlzeVVUVU1SeFlERHZSelVPQzVNUzM3RUQ1X3BsMUU3RVBxLTV2RGNQc29CYjE2MGs?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-04T12:38:29+00:00"
        },
        {
         "title": "Tesla rolls out assisted-driving upgrade in China in regulatory breakthrough",
@@ -262,19 +180,20 @@
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "Junk Bond Yields Breach 18% as CCC Credit Stress Mounts",
-      "impact": "high",
-      "is_new": true,
+      "title": "Junk Bond Yields Breach 18% as ECB Officials Signal Further Tightening",
+      "impact": "medium",
+      "is_new": false,
       "assets": [
+       "DXY",
        "ES",
-       "10Y"
+       "NQ"
       ],
-      "what_changed": "Junk bond yields surpassed 18% driven by acute distress in CCC-rated debt, signaling tightening credit conditions despite HY spreads sitting at 348 bp.",
-      "nq_es": "Spillover credit risk poses a direct threat to ES broader cyclical breadth and small-cap components.",
-      "approach": "Watch for equity liquidation pressure if credit market distress broadens beyond lower-tier junk.",
+      "what_changed": "Yields on CCC-rated junk bonds surpassed 18% under rising credit stress, while ECB officials Nagel and Radev highlighted potential rate hikes.",
+      "nq_es": "Tightening credit condition stress caps broad risk appetite on ES, limiting index expansion.",
+      "approach": "Keep close tabs on high-yield credit spreads (348 bp) for signs of credit distress spilling into index futures.",
       "horizon": "both",
       "tone": "bearish",
-      "ts": "2026-12-04T18:25:37+00:00",
+      "ts": "2026-12-04T18:24:02+00:00",
       "links": [
        {
         "title": "Junk bond yields top 18% as CCC stress grows. What it means for fund investors",
@@ -283,92 +202,64 @@
         "ts": "2026-12-04T18:24:02+00:00"
        },
        {
-        "title": "Junk bond yields top 18% as CCC stress grows. What it means for fund investors",
-        "url": "https://www.cnbc.com/2026/12/04/junk-bond-ccc-yields-bond-funds.html",
-        "source": "CNBC markets",
-        "ts": "2026-12-04T18:25:37+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Dollar Softens on Jobs Weakness while ECB and RBI Stay Hawkish",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "DXY",
-       "ES"
-      ],
-      "what_changed": "DXY dropped following the US payrolls miss, but ECB officials hinted at growth-squeezing hikes and India delivered an outsized rate hike to combat inflation.",
-      "nq_es": "Softening dollar gives mild breathing room to ES multinationals, but global central bank hawkishness limits multiple expansion.",
-      "approach": "Track DXY 104.90 support level; a breakdown could provide fuel for ES intraday support.",
-      "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-04T14:49:57+00:00",
-      "links": [
-       {
-        "title": "Outsized RBI rate hike helps Indian rupee hold ground in face of firmer dollar",
-        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxON1pCVVN1Rm1pZG9KaVRKODM5UzN6Ti13Wmppdldtd010blRQQTlWMURGTEFoVzhrXzNYNGNDUm03SlB5VUNUT2Qtb1k2aG5TQlk1OWJZUUthd2FpbnVuQzRmM0FUUVdEZWJPdEZoSFNEN3FIaW1qTHRTOGZET1MtanhPOS1CbzJNSmFHblpqenBKQkFhMkk2YW9IVnFxcUJTM0JaenpKTncwdUU0Z3BFcGNMTTRXa2JVRGc?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-04T10:05:42+00:00"
-       },
-       {
-        "title": "India Central Bank\u2019s Jumbo Rate Hike Means It\u2019s Serious About Inflation",
-        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNU2NkM1JYaHpQRjJXbF9qLWxEaFJTSDM3a2N5Qng5SU5EUk1Xc3B0RnFmZXFGN1d0MEo1NVpHX3pxbEtZT2NPRXhUWlM5MXZqVE5XWTlPdHBzVGNZODNyNkRlQXd6QWxYN2tyOThMMUthMFhHSXA1NUdpbk53Sjc2RWRxRVMwS3lmTHpqWDRCZ3M3ZjRVbDE5WXlEVGJHQzBhZWs2N2Y3MjFiZw?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-04T08:43:00+00:00"
-       },
-       {
         "title": "Dollar drops after jobs report but still up for the week",
         "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOMl91X3NXYy1fdUJPQllpcmVoOEJQUjJad2paX1ktMDNNSDFGeGVhcmxPTjJGSVFqb1Z6OEY3bkJRS3p5UlZJWG11V0lvdEdxX2NjOUNxYmFtNmdSN3ZLRFZrR1VhbS1LbHZYU2dEUFVHNVFuWG5QbXp3QVQ3RXR6dE9qcWFLR2pISzZ3RFBjRlJIUGVKazZ1WkRWNWEwQS14VmE4SkZENA?oc=5",
         "source": "Reuters",
         "ts": "2026-12-04T14:49:57+00:00"
        },
        {
-        "title": "India surprises with outsized hike, stays hawkish as inflation risks grow",
-        "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxOX1ExVElCOGptSnllTFctYW9FSVMyNVVlS1h2NHBKUThUc1o2YXNsMmtEYjM5RnYzeG5zTHl4SDczbmtMc05yRmR0V2x1UnR6Zy1NMHNpY2tnTG83SXhPMGN5c2phTTYxUTFQLVJsU1libkh1SXZ5M1BnYkpZcEZOQkJPWE11cEpSMnZhRVZjWFlJZVRUbTNEaHgxb2lodWlncGlpSnB1a0ppby10YVJrS1pPSm9RY3Fza2ZUaFhwdlRTNERKM0MyNGhFQ3gyZw?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-04T07:58:44+00:00"
+        "title": "ECB May Lift Rates to Level That Squeezes Growth, Nagel Says",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOT1pfSF9yUzdoMERtZmlBNk5RMVA2SnV0R2htZTlPV1BkY0RoMWNwcEhLZC1JdlBCT3RPbERxNU52cFpPdzR3LTVoU05TZUxBNUdSZmtjMlRicjRacGgxMEJqUExiZUR1b1hBeHdqeEhWRFdwdndZU1g4dWF6enRjLXZ4Ulo0bnJnVHA2OHZHRks4MEYxQ29pWFZDVGFHel9XZUM3eXdCa2t4VmJoOFA0?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-04T14:33:27+00:00"
+       },
+       {
+        "title": "ECB\u2019s Radev Says Another Rate Hike Is a Real Possibility",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxOdzRuYVRNa3AydTdZNGgzUkt4ZFZBbUF1SWxKT2twR0FzckdVVV9iOUpGdllxN0pYUWFPcmJfXzFwMVA4T2lpak5TUEw1Y3BseFc4aGM0SldPeHUxd05ZZ2p3QzUxWDUxa2xWemJWbDNPLUdPUXAzZ01VRWl3WmZ4dDFPeFQyMWJPc0huODlJcFc1bHRXZ2R6M2xsbEhVQkdpNG5RQkt0OUNVdXc?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-04T10:44:52+00:00"
        }
       ]
      }
     ]
    },
    {
-    "id": "mkts",
-    "title": "Market wrap & breadth",
+    "id": "macro",
+    "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "European Equities and Tech Sentiment Slump on OpenAI Slowdown",
+      "title": "China Tests Space Satellite Weapon as US Agencies Issue AI Warning",
       "impact": "medium",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "NQ",
-       "ES"
+       "ES",
+       "WTI"
       ],
-      "what_changed": "Fears over OpenAI missing revenue targets weighed on European markets and Nasdaq futures, compound by OECD warnings on AI-driven sell-offs.",
-      "nq_es": "Disproportionately damages NQ multiple valuations while leaving value-heavy ES sectors relatively insulated.",
-      "approach": "Keep short tech/long broad market spreads favored while AI growth guidance questions remain unresolved.",
+      "what_changed": "Reports indicated China fired a satellite weapon at a missile in a space test, while US agencies and AI firms warned of encryption threats.",
+      "nq_es": "Geopolitical tech risks introduce headline tail-risk, keeping intraday equity rallies on NQ and ES restrained.",
+      "approach": "Maintain tight stop parameters to mitigate headline risk from defense and cybersecurity disclosures.",
       "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-04T17:25:21+00:00",
+      "ts": "2026-12-04T18:00:37+00:00",
       "links": [
        {
-        "title": "World economy\u2019s \u2018buffers wearing thin\u2019 as OECD warns AI sell-off could hamper global growth",
-        "url": "https://www.cnbc.com/2026/12/04/oecd-growth-forecast-ai-sell-off.html",
-        "source": "CNBC economy",
-        "ts": "2026-12-04T13:57:27+00:00"
-       },
-       {
-        "title": "European Stocks Fall as OpenAI Slowdown Hits Tech Sentiment",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQM1hkYTFWVWdEZEJ4UWZsVTBCWlZIUUJ5QWJod2NsdjlONVJfbTNOYjdGNnVZZVduY1BTbFg1eGZoQ2NUTVN6clVfQ1BkcWxuUHprbHp6RENsczVYQ0RjQjFkV1YxbVFuRUdvSjZkODkxVWRBOU8yUV9CcFhlVUlIeUwteU5aUWVXcFBKdHM4NVFBLUcwbnZQVXFwbWVxSGROMXdUeXVVVlFGM29hUVJB?oc=5",
+        "title": "AI Giants and US Agencies Issue Rare Joint Security Warning",
+        "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNUHFJU0NwVWtlb3ZsUUlZQTNQWFFXV1loYUR0bkstTWVLc1lLcGk1QTNodzl1MlVLUEI0ejBBZHhFZHhza3pzajJwZUt5bVNKV3U3TmVWeEY5SW4wZ09aSGtYS1Y3bEpCUFVONXBacFhobGVtdGlqamtRNkRFRElvNl9sc0R0TFR4cmF2SE5TQnplMC1qVDEyUXJYLXEzQy1FX09GM0RHVDloa2VWUXZNV1hKQkpLWEs2V2dIdQ?oc=5",
         "source": "Bloomberg.com",
-        "ts": "2026-12-04T17:25:21+00:00"
+        "ts": "2026-12-04T17:34:06+00:00"
        },
        {
-        "title": "Fears over OpenAI's revenue target weighs on Nasdaq futures",
-        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQZjJoNURieUM0OG9CdG9renNiTWRWMGNnM0lBVWIySGd5YXhlV1ZLcTZzczZJLTBGYTZfazUzc2psTmhnQkhfTF82OVRhaVBqdFVpejM3dkY3RDFrVW9ZS3c0NGx4SXhBRDFaVUU2QUlwT3ozblItTlBoLTVDT1J2NzB5TTVnbV9vWm9zV2xjUS1NbWZrTnYyMnQwSdIBoAFBVV95cUxOQmwwTkVEWHgtdG5jUlZOS2VzYTZGa3NtU3RJOWxPbDBEc0I2bU43cjFPTE8yWDUwOVlSQlliZGkwVWFJR2syd1c0aFFSY1MzYTNwR2lTb2lBMXlkYzJKOEJLNU43d1pwdjZRUlRwWnlDdHpQcld3Sm93d0ptWFh4MEg2QzI4eF9UalJHNHppUW9UeXVvRjBpWlZHNUdxdnhx?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-04T15:19:13+00:00"
+        "title": "NSA and Big Tech sound alarm over AI threat to encryption",
+        "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQOGZzYmdnckFCalFGY2VzcTF6Wk1seEJPSWxXVUdPVHdYTUlJYjZmRWdCbnFiQ1BaWDBha09YUHlvVElVTWdQbU0wVzFrN3E4TzBZU3VwbXpQdlpoS0lJNi1DUFdtNVlYUUVnSWltZmVqam5pU2ljMUs2MWlaTTFmX1BYdloySkJmUUI3SFRGV0ZvTXBGNjdqVl9yY3l5QkdqN0pzNEowaDVxbTFtOHRKUDBYQTNwVmQtNUt4b2VHODE4SktjRy1FbVU0WS1RQQ?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-04T14:22:11+00:00"
+       },
+       {
+        "title": "EXCLUSIVE: China fired satellite weapon at missile in unprecedented space test, sources say",
+        "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPOWNyQUxIU0VpSHM5V0d2dGV6Ry1ELVhGeXRiQmhhenBVNko4Q3F6bGJuNFZOVmp5OE1UUWRmcDk1dFRwZDktVDVYTTFzOEVnT2V2N1JLaGtkclFEV195LU13a3NYcldyY3NXVFNUSkoxb0pEZmFmNHpGMG1Fa2FEYURFaUdUcnFuX3NtbldLS2JEcmRCejhIS2pTWmgyeTBlLVlwX3pNei1WeDFZMmxUREEzQ0VlbG9pVFpxam1R?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-04T18:00:37+00:00"
        }
       ]
      }
@@ -377,7 +268,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-04 19:55 UTC",
+ "summary_at": "2026-12-04 20:14 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -654,6 +545,12 @@
    "title": "Index heavyweights & semis",
    "headlines": [
     {
+     "title": "Trump backs Nvidia's Jensen Huang despite bipartisan grilling",
+     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQT3VzTkgwMHBnLUxQUWFjc1MtczRKTFZEZlRVVWhFcnQ4VzBmVnFBYkpOSDJadURIekFNbHczRkpmTm9rd2ZGdWdtYVo1c0ZPejYxaFlDc05pdjR1cWFsMUxILWNrTVAtanFId1BRX1ZwQTYxN1dJWTM1dGxveC1KRnd0SlhmX2lZeC1mYWwwOVN0Z3JQcGVyMTJoaDRLMTdaM2tWcU0talRocTFiZXc?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-04T20:01:50+00:00"
+    },
+    {
      "title": "Tim Cook, Lisa Su join Trump for TSMC groundbreaking at next phase of Arizona chip campus",
      "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE94bEE2RzZvX3FjaTZvT3FfVWN6dTNYaFdSTkpnWDhzc1dod1E1bW5ScWQ0S0dZQjFxenBIWlBpMjFkaFpyMzJOZ0lsSXp2UnRRb1NObTlfUGlzRW1UUHMxY194VmFCNFdMaVlJMFVUZl9ZSGpxaURDNlVKTG5QUdIBgwFBVV95cUxOeFV3dmNqckxoQXRDdGlaTnJkNXlQeUFuZzFHZEl5U254UzBqR3YyYURZMWZjdUx1VnRwUE9iSTk1ZWhOQ2pybmNOb3JtempJcjdKTkR3a2Rkb0t3LU1pb3FaNHBrVU56QldHWm1QXzVaQ09ZUzNiNjRGZTc0X2J6VVV1Zw?oc=5",
      "source": "CNBC",
@@ -664,12 +561,6 @@
      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNUUZ2WkxfTWlFVjNlLWc0U1dndHRhVGJnVmdyYi1MNjJpYzVQM1ZMOGxVVmJXRFhCcWVhVE5OTTJyWW9fdW5JSDVzWFNWMlR1R1VHNWFNdlc2cktlSUVuQ3hUVlQtUmkxWTR4ZjRTQ2VyaW9EeVlyVlhheWZwUDRITEJJYlNlemYzRTdsX1Jkb29BcF9oelB0V2JGUk3SAaIBQVVfeXFMTlVITlA4Zk9ubVVPTTYtYXhLQ3JHb0VURHBqUHoteVRvdl9WOEVrTE5qci1vV0hOS2phbUdMaHRvZUVEMW5hRXBuZ2lYUHN6WG1rdVN5SWVERWNpZ3pKRlpxdlpaVVZ5MUJKRW1mQnVWRVl2WTU3Nl9ocENsRnpxankzaExlV2pabG5Cd1U4UGlNZnFvNDFXdHZ1dHFrb0I1V19B?oc=5",
      "source": "CNBC",
      "ts": "2026-12-04T18:14:43+00:00"
-    },
-    {
-     "title": "Trump backs Nvidia's Jensen Huang despite bipartisan grilling",
-     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQT3VzTkgwMHBnLUxQUWFjc1MtczRKTFZEZlRVVWhFcnQ4VzBmVnFBYkpOSDJadURIekFNbHczRkpmTm9rd2ZGdWdtYVo1c0ZPejYxaFlDc05pdjR1cWFsMUxILWNrTVAtanFId1BRX1ZwQTYxN1dJWTM1dGxveC1KRnd0SlhmX2lZeC1mYWwwOVN0Z3JQcGVyMTJoaDRLMTdaM2tWcU0talRocTFiZXc?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-04T18:13:53+00:00"
     },
     {
      "title": "AI Giants and US Agencies Issue Rare Joint Security Warning",
@@ -714,6 +605,12 @@
      "ts": "2026-12-04T16:13:49+00:00"
     },
     {
+     "title": "NSA and Big Tech sound alarm over AI threat to encryption",
+     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQOGZzYmdnckFCalFGY2VzcTF6Wk1seEJPSWxXVUdPVHdYTUlJYjZmRWdCbnFiQ1BaWDBha09YUHlvVElVTWdQbU0wVzFrN3E4TzBZU3VwbXpQdlpoS0lJNi1DUFdtNVlYUUVnSWltZmVqam5pU2ljMUs2MWlaTTFmX1BYdloySkJmUUI3SFRGV0ZvTXBGNjdqVl9yY3l5QkdqN0pzNEowaDVxbTFtOHRKUDBYQTNwVmQtNUt4b2VHODE4SktjRy1FbVU0WS1RQQ?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-04T14:22:11+00:00"
+    },
+    {
      "title": "Under fire in Washington, Nvidia's Huang finds sympathy in China",
      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPdlVsLTVmbXJjU2NKYUtWc21MZndoYkxiLWM5MTB6ajIwQzZvWDZrc042bHQ5ZUNMak5hX1VDZFdIR3YzT1pEMlk4S2hKZmp2bko5ekVFUlB6bGNLdDY5WnZoZlFhMF9IVVhoUUJCYlBpM04yNzkwa0tmT3Rhc3RfbDFnaDN1YkpZLUdDUmswRlR2WGdoakRlcDBXamdGd1FFMmhFTVUyNA?oc=5",
      "source": "Reuters",
@@ -730,12 +627,6 @@
      "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxON0JHOVNZbXJWcmFyUW9HVzI3ZW5KZFZGSllLTlVIbG1Zc0RhWXNDUzRLbUlXTHJnLVdILTVnOUpOZU51WHBSYmVzWHloX0o1Z281QW9DbENMYmFpUE92TkdreS1xODFKWHlpMVllQjNwMFFFcFVBMXAtTEoxLTNPcUpNbjd4aTYxRXc?oc=5",
      "source": "CNBC",
      "ts": "2026-12-04T13:21:23+00:00"
-    },
-    {
-     "title": "France to support authorisation of Tesla's assisted driving technology at EU level",
-     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxON21vUzNGNFdtWFlfN2RYN3VTNDVkblZiUTJWUlYwN04xVi1JbWU0V2F0aTItZjFJbWczQlljM2JvalBOV2NhNW9KRmFxWkUzTnhxb25tSzcxLVFHS3JTeGdmbUdTSXJvSzJwcDY1QVhnWHY4WFFCWVItYUdsNkdnMVF2ZWlzeVVUVU1SeFlERHZSelVPQzVNUzM3RUQ1X3BsMUU3RVBxLTV2RGNQc29CYjE2MGs?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-04T12:38:29+00:00"
     }
    ]
   },
