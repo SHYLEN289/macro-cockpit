@@ -5,38 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Macro cockpit</title>
 <style>
-:root {
+:root,
+:root[data-theme="emerald"],
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page:#05080b; --surf:#0b1118;
+  --glass: rgba(9, 14, 20, 0.48);
+  --glass-hi: rgba(16, 25, 36, 0.64);
+  --ink:#f1f5f9; --ink2:#9eb0c4;
+  --grid: rgba(255,255,255,.08); --axis: rgba(255,255,255,.22);
+  --line: rgba(255,255,255,.12); --line-hi: rgba(255,255,255,.22);
+  --wash: rgba(255,255,255,.05);
+  --s1:#34d399; --s2:#22d3ee; --s3:#fbbf24;
+  --good:#34d399; --warn:#fbbf24; --serious:#fb923c; --crit:#fb7185;
+  --up:#34d399; --down:#fb7185;
+  --on-warn:#0b0b0b; --on-fill:#05140e;
+  --glow-a: rgba(16, 185, 129, 0.22);
+  --glow-b: rgba(34, 211, 238, 0.14);
+  --glow-c: rgba(244, 63, 94, 0.10);
+  --blur: blur(18px) saturate(145%);
+  --card-shadow: 0 14px 36px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="violet"] {
+  color-scheme: dark;
+  --page:#06060d; --surf:#120e24;
+  --glass: rgba(16, 12, 32, 0.46);
+  --glass-hi: rgba(27, 20, 52, 0.64);
+  --ink:#f3f4ff; --ink2:#b2aed2;
+  --grid: rgba(255,255,255,.08); --axis: rgba(255,255,255,.22);
+  --line: rgba(255,255,255,.12); --line-hi: rgba(255,255,255,.24);
+  --wash: rgba(255,255,255,.055);
+  --s1:#c084fc; --s2:#f472b6; --s3:#34d399;
+  --good:#34d399; --warn:#fbbf24; --serious:#fb923c; --crit:#fb7185;
+  --up:#34d399; --down:#fb7185;
+  --on-warn:#0b0b0b; --on-fill:#07090e;
+  --glow-a: rgba(139, 92, 246, 0.26);
+  --glow-b: rgba(236, 72, 153, 0.16);
+  --glow-c: rgba(52, 211, 153, 0.12);
+}
+:root[data-theme="light"] {
   color-scheme: light;
-  --page:#f9f9f9; --surf:#ffffff; --ink:#191919; --ink2:#666666;
-  --grid:#e7e7e7; --axis:#c2c2c2; --line:rgba(11,11,11,.10); --wash:rgba(11,11,11,.04);
+  --page:#f4f6f9; --surf:#ffffff;
+  --glass: rgba(255, 255, 255, 0.94);
+  --glass-hi: #ffffff;
+  --ink:#16191f; --ink2:#5e6673;
+  --grid:#e5e7eb; --axis:#bfc5ce; --line:rgba(15,23,42,.10); --line-hi:rgba(15,23,42,.20); --wash:rgba(15,23,42,.04);
   --s1:#257de0; --s2:#f47230; --s3:#00b894;
   --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
   --up:#006c10; --down:#b92a2c;
   --on-warn:#0b0b0b; --on-fill:#ffffff;
-}
-@media (prefers-color-scheme: dark) {
-  :root:where(:not([data-theme="light"])) {
-    color-scheme: dark;
-    --page:#0b0b0b; --surf:#191919; --ink:#efefef; --ink2:#9c9c9c;
-    --grid:#303030; --axis:#474747; --line:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
-    --s1:#338ced; --s2:#e76624; --s3:#00a888;
-    --up:#53c556; --down:#eb6263;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --page:#0b0b0b; --surf:#191919; --ink:#efefef; --ink2:#9c9c9c;
-  --grid:#303030; --axis:#474747; --line:rgba(255,255,255,.10); --wash:rgba(255,255,255,.05);
-  --s1:#338ced; --s2:#e76624; --s3:#00a888;
-  --up:#53c556; --down:#eb6263;
+  --blur: none;
+  --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
 }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 56px; }
+.aurora-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 54% at 14% 8%, var(--glow-a), transparent 62%),
+    radial-gradient(ellipse 56% 52% at 78% 72%, var(--glow-b), transparent 65%),
+    radial-gradient(ellipse 46% 42% at 88% 18%, var(--glow-c), transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,0.015), transparent 72%);
+  transition: background 0.35s ease;
+}
+.grain-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+#hud-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  width: 100vw; height: 100vh; display: block;
+}
+:root[data-theme="light"] .aurora-layer,
+:root[data-theme="light"] .grain-layer,
+:root[data-theme="light"] #hud-bg { display: none; }
+
+.wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 14px 20px 56px; }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
 h3 { font-size: 15px; font-weight: 650; }
@@ -47,24 +96,97 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; border-radius: 4px; }
 
-/* header */
+/* full-width sidebar + top tape workspace */
+.mc-shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 16px; align-items: start; }
+.mc-main { min-width: 0; }
+.mc-sidebar {
+  position: sticky; top: 14px;
+  background: var(--glass);
+  backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+  box-shadow: var(--card-shadow);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.mc-brand { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.mc-brand h1 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; display: flex; align-items: center; gap: 8px; }
+.mc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); flex: none; }
+.mc-dot.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+.mc-dot.crit { background: var(--crit); box-shadow: 0 0 10px var(--crit); }
+.mc-meta { font-size: 12px; color: var(--ink2); line-height: 1.45; }
+.mc-snav { display: flex; flex-direction: column; gap: 3px; }
+.mc-snav a {
+  text-decoration: none; padding: 8px 11px; border-radius: 9px; font-size: 13.5px; font-weight: 500;
+  color: var(--ink2); border: 1px solid transparent; display: flex; align-items: center; justify-content: space-between;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.mc-snav a:hover { background: var(--wash); color: var(--ink); }
+.mc-snav a.on {
+  background: var(--glass-hi); color: var(--ink); font-weight: 650;
+  border-color: var(--line-hi); border-left: 3px solid var(--s1);
+  box-shadow: 0 0 16px rgba(52, 211, 153, 0.10);
+}
+.mc-sbadge {
+  font-size: 11px; font-weight: 650; padding: 1px 7px; border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14); color: var(--s1); border: 1px solid rgba(52, 211, 153, 0.28);
+  font-variant-numeric: tabular-nums;
+}
+:root[data-theme="violet"] .mc-sbadge {
+  background: rgba(168, 85, 247, 0.18); border-color: rgba(168, 85, 247, 0.36);
+}
+.mc-side-blk { padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+.mc-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--ink2); font-weight: 650; }
+.mc-seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px;
+  padding: 3px; border-radius: 9px; background: var(--wash); border: 1px solid var(--line);
+}
+.mc-seg button {
+  cursor: pointer; border: 0; background: transparent; color: var(--ink2);
+  padding: 4px 6px; border-radius: 6px; font-size: 11.5px; font-weight: 600; transition: all .15s ease;
+}
+.mc-seg button:hover:not(.on) { color: var(--ink); }
+.mc-seg button.on { background: var(--glass-hi); color: var(--ink); box-shadow: 0 0 0 1px var(--line-hi); }
+.mc-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mc-actions .theme { flex: 1 1 auto; text-align: center; }
+
+.mc-tape {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 9px 15px; margin-bottom: 14px; border-radius: 13px;
+  background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  border: 1px solid var(--line); box-shadow: var(--card-shadow);
+  overflow-x: auto; scrollbar-width: none;
+}
+.mc-tape::-webkit-scrollbar { display: none; }
+.mc-tape-items { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.mc-ti { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; }
+.mc-ti .k { color: var(--ink2); font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; }
+.mc-ti .v { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 650; }
+.mc-ti .d { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; }
+
+/* header (legacy chip / theme button utilities kept) */
 .top { display: flex; align-items: baseline; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 16px; }
 .top h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
 .top .meta { color: var(--ink2); font-size: 13px; flex: 1; min-width: 200px; }
-.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surf); white-space: nowrap; }
-.theme { cursor: pointer; background: var(--surf); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; }
-.banner { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--surf); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: var(--blur); white-space: nowrap; }
+.theme { cursor: pointer; background: var(--glass); backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 500; transition: border-color .15s ease, background .15s ease; }
+.theme:hover { border-color: var(--line-hi); background: var(--glass-hi); }
+.banner { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--glass); backdrop-filter: var(--blur); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; box-shadow: var(--card-shadow); }
 .banner.err { border-left-color: var(--crit); }
 
-/* cards */
-.card { background: var(--surf); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+/* frosted cards */
+.card { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--card-shadow); transition: border-color .18s ease; }
+.card:hover { border-color: var(--line-hi); }
+:root:not([data-theme="light"]) .card.posture {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  border-radius: 6px;
+}
 .grid { display: grid; gap: 14px; }
 .g2 { grid-template-columns: 1fr 1fr; }
 .g3 { grid-template-columns: repeat(3, 1fr); }
 .hero { display: grid; align-items: stretch; grid-template-columns: 1.35fr 1fr; gap: 14px; margin-bottom: 14px; }
-section.block { margin-top: 34px; }
+section.block { margin-top: 28px; }
 .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
-.sec-sub { color: var(--ink2); font-size: 13.5px; margin-bottom: 14px; max-width: 70ch; }
+.sec-sub { color: var(--ink2); font-size: 13.5px; margin-bottom: 14px; max-width: 74ch; }
 .cardhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
 
 /* posture */
@@ -102,7 +224,8 @@ section.block { margin-top: 34px; }
 
 /* tiles */
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-.tile { background: var(--surf); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+@media (min-width: 1240px) { .tiles { grid-template-columns: repeat(5, 1fr); } }
+.tile { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; box-shadow: var(--card-shadow); }
 .tile .tv { font-size: 24px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .d { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .d.up { color: var(--up); } .d.down { color: var(--down); } .d.flat { color: var(--ink2); }
@@ -155,7 +278,7 @@ th { font-weight: 600; color: var(--ink2); border-top: 0; }
 .pb div { display: flex; gap: 8px; }
 .pb b { min-width: 42px; }
 footer { margin-top: 40px; color: var(--ink2); font-size: 13px; display: grid; gap: 8px; }
-footer details { background: var(--surf); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+footer details { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 10px; padding: 9px 14px; }
 footer summary { cursor: pointer; }
 
 /* nav and views */
@@ -163,11 +286,11 @@ footer summary { cursor: pointer; }
 .nav a { text-decoration: none; padding: 8px 14px; font-size: 14.5px; color: var(--ink2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
 .nav a.on { color: var(--ink); font-weight: 650; border-bottom-color: var(--s1); }
 .nav a:hover { color: var(--ink); }
-.btn { cursor: pointer; background: var(--surf); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 12px; font-size: 13.5px; }
+.btn { cursor: pointer; background: var(--glass); backdrop-filter: var(--blur); border: 1px solid var(--axis); border-radius: 8px; padding: 6px 12px; font-size: 13.5px; }
 .btn:hover { border-color: var(--ink2); }
-.btn.pri { background: var(--s1); border-color: var(--s1); color: #fff; font-weight: 600; }
+.btn.pri { background: var(--s1); border-color: var(--s1); color: var(--on-fill); font-weight: 600; }
 .flags { display: grid; gap: 8px; margin-bottom: 14px; }
-.flag { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); background: var(--surf); border-radius: 10px; padding: 9px 14px; font-size: 14px; }
+.flag { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 11px; padding: 10px 14px; font-size: 14px; box-shadow: var(--card-shadow); }
 .flag.warn2 { border-left: 4px solid var(--warn); } .flag.crit2 { border-left: 4px solid var(--crit); } .flag.info2 { border-left: 4px solid var(--s1); }
 .tag-line { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--wash); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; word-break: break-word; }
 .g4 { grid-template-columns: repeat(4, 1fr); }
@@ -232,7 +355,7 @@ table.cal-ff th.c, table.cal-ff td.c { text-align: center; }
 
 
 /* plain-words summary */
-.now { border: 1px solid var(--line); border-left: 4px solid var(--axis); background: var(--surf); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+.now { border: 1px solid var(--line); border-left: 4px solid var(--axis); background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-radius: 11px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
 .now b.t { display: block; font-size: 12.5px; color: var(--ink2); font-weight: 600; margin-bottom: 4px; }
 .now ul { margin: 0; padding-left: 18px; } .now li { margin: 3px 0; }
 
@@ -266,7 +389,7 @@ table.cal-ff th.c, table.cal-ff td.c { text-align: center; }
 
 /* fomc */
 .tl { display: grid; gap: 8px; margin: 8px 0; }
-.tl .st { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 8px; background: var(--surf); font-size: 14px; }
+.tl .st { display: grid; grid-template-columns: 150px 1fr; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; background: var(--glass); backdrop-filter: var(--blur); font-size: 14px; }
 .tl .st.now { border-left-color: var(--warn); background: var(--wash); }
 .tl .st b { display: block; } .tl .st span.t { color: var(--ink2); font-size: 12.5px; }
 .fx { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: stretch; text-align: center; font-size: 12.5px; margin: 8px 0; }
@@ -282,13 +405,13 @@ ins.ad { background: rgba(10,172,35,.18); text-decoration: none; padding: 0 2px;
 del.dl { background: rgba(220,60,61,.16); padding: 0 2px; border-radius: 3px; }
 td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,60,61,.22); } td.ph.dv { background: rgba(10,172,35,.22); }
 .dot-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
-.dot-tile { background: var(--surf); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+.dot-tile { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; }
 .dot-tile .dt-v { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 2px 0; }
 .dot-tile .dt-r.up { color: var(--down); font-weight: 600; } .dot-tile .dt-r.dn { color: var(--up); font-weight: 600; }
 @media (max-width: 820px) { .dot-tiles { grid-template-columns: repeat(2, 1fr); } }
 /* news */
 .nws { display: grid; gap: 12px; }
-.nitem { background: var(--surf); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 10px; padding: 14px 16px; }
+.nitem { background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-left: 4px solid var(--axis); border-radius: 12px; padding: 14px 16px; box-shadow: var(--card-shadow); }
 .nitem.bullish { border-left-color: var(--good); } .nitem.bearish { border-left-color: var(--crit); } .nitem.mixed { border-left-color: var(--warn); }
 .nhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
 .nhead h4 { margin: 0; font-size: 15.5px; line-height: 1.3; }
@@ -316,14 +439,21 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 .nwgrid:first-of-type { border-top: 0; }
 .nwgrid b { color: var(--ink2); font-size: 13px; font-weight: 600; }
 .nwcat { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); align-items: center; font-size: 13px; }
-.nwbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; background: var(--surf); border: 1px solid var(--line); border-radius: 10px; }
-.nwbar input[type=search] { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 10px; min-width: 180px; flex: 1 1 200px; }
-.nwbar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--page); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 8px; }
-.nwpill { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--axis); background: var(--page); color: var(--ink2); }
+.nwbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 12px; background: var(--glass); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--line); border-radius: 11px; }
+.nwbar input[type=search] { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--wash); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 10px; min-width: 180px; flex: 1 1 200px; }
+.nwbar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surf); border: 1px solid var(--axis); border-radius: 8px; padding: 5px 8px; }
+.nwpill { cursor: pointer; font: inherit; font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--axis); background: var(--wash); color: var(--ink2); }
 .nwpill.on { background: var(--ink); color: var(--page); border-color: var(--ink); }
 .hl li { margin: 5px 0; font-size: 14px; }
 .hl .hts { font-size: 12px; color: var(--ink2); margin-left: 4px; font-variant-numeric: tabular-nums; }
 @media (max-width: 600px) { .nrow, .nwgrid { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 980px) {
+  .mc-shell { grid-template-columns: 1fr; }
+  .mc-sidebar { position: static; }
+  .mc-snav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
+  .mc-snav a { flex: 0 1 auto; }
+  .wrap { padding: 10px 12px 44px; }
+}
 @media (max-width: 900px) { .g4 { grid-template-columns: 1fr 1fr; } .ev { grid-template-columns: 76px 1fr; } .ev .lt, .ev .ntag { grid-column: 2; } .ladder { grid-template-columns: 1fr 1fr; } .stage { grid-template-columns: 1fr 1fr; } }
 
 @media (max-width: 900px) {
@@ -333,6 +463,94 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 }
 @media (prefers-reduced-motion: no-preference) {
   .seg { transition: opacity .2s; }
+  #mc-view-host { transform-origin: 50% 18%; will-change: opacity, transform, filter; }
+  #mc-view-host.is-leaving {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.985);
+    filter: blur(5px);
+    transition: opacity .14s cubic-bezier(.4, 0, 1, 1), transform .14s cubic-bezier(.4, 0, 1, 1), filter .14s ease;
+  }
+  #mc-view-host.is-entering {
+    animation: mcViewEnter .48s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #mc-view-host.is-entering .hero > *,
+  #mc-view-host.is-entering .grid > .card,
+  #mc-view-host.is-entering .tiles > .tile,
+  #mc-view-host.is-entering .flags > .flag,
+  #mc-view-host.is-entering .nws > .nitem {
+    animation: mcCardRise .52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  #mc-view-host.is-entering .tiles > .tile:nth-child(2),
+  #mc-view-host.is-entering .grid > .card:nth-child(2),
+  #mc-view-host.is-entering .hero > *:nth-child(2) { animation-delay: 35ms; }
+  #mc-view-host.is-entering .tiles > .tile:nth-child(3),
+  #mc-view-host.is-entering .grid > .card:nth-child(3) { animation-delay: 70ms; }
+  #mc-view-host.is-entering .tiles > .tile:nth-child(4),
+  #mc-view-host.is-entering .grid > .card:nth-child(4) { animation-delay: 105ms; }
+  #mc-view-host.is-entering .tiles > .tile:nth-child(5) { animation-delay: 140ms; }
+}
+@keyframes mcViewEnter {
+  0%   { opacity: 0; transform: translateY(22px) scale(0.985); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes mcCardRise {
+  0%   { opacity: 0; transform: translateY(16px) scale(0.985); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Video-inspired radial aperture + diagonal corner sweep overlay */
+#mc-tr-fx {
+  position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden;
+  opacity: 0; --tr-col: var(--s1);
+}
+#mc-tr-fx.play { opacity: 1; }
+#mc-tr-fx .mc-tr-glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 56% 48%, color-mix(in srgb, var(--tr-col) 22%, transparent) 0%, transparent 62%);
+  opacity: 0;
+}
+#mc-tr-fx.play .mc-tr-glow { animation: mcTrGlow .54s cubic-bezier(0.22, 1, 0.36, 1) both; }
+#mc-tr-fx .mc-tr-ring {
+  position: absolute; left: 56%; top: 48%; width: 120px; height: 120px;
+  margin-left: -60px; margin-top: -60px; border-radius: 50%;
+  border: 14px solid var(--tr-col);
+  box-shadow: 0 0 42px var(--tr-col), inset 0 0 28px var(--tr-col);
+  opacity: 0; transform: scale(0.2);
+}
+#mc-tr-fx.play .mc-tr-ring { animation: mcTrRing .56s cubic-bezier(0.16, 1, 0.3, 1) both; }
+#mc-tr-fx .mc-tr-cL,
+#mc-tr-fx .mc-tr-cR {
+  position: absolute; top: 0; width: 220px; height: 170px;
+  background: linear-gradient(135deg, var(--tr-col), transparent 72%);
+  opacity: 0; filter: drop-shadow(0 0 24px var(--tr-col));
+}
+#mc-tr-fx .mc-tr-cL { left: 0; clip-path: polygon(0 0, 100% 0, 0 100%); transform-origin: 0 0; }
+#mc-tr-fx .mc-tr-cR { right: 0; background: linear-gradient(225deg, var(--tr-col), transparent 72%); clip-path: polygon(0 0, 100% 0, 100% 100%); transform-origin: 100% 0; }
+#mc-tr-fx.play .mc-tr-cL { animation: mcTrCornerL .52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+#mc-tr-fx.play .mc-tr-cR { animation: mcTrCornerR .52s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes mcTrGlow {
+  0%   { opacity: 0; transform: scale(0.85); }
+  28%  { opacity: 1; transform: scale(1.05); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+@keyframes mcTrRing {
+  0%   { opacity: 0.78; transform: scale(0.28); border-width: 14px; }
+  55%  { opacity: 0.42; border-width: 4px; }
+  100% { opacity: 0; transform: scale(14.5); border-width: 1px; }
+}
+@keyframes mcTrCornerL {
+  0%   { opacity: 0; transform: translate(-45%, -45%) scale(0.6); }
+  26%  { opacity: 0.88; transform: translate(0, 0) scale(1.08); }
+  100% { opacity: 0; transform: translate(-65%, -65%) scale(0.7); }
+}
+@keyframes mcTrCornerR {
+  0%   { opacity: 0; transform: translate(45%, -45%) scale(0.6); }
+  26%  { opacity: 0.88; transform: translate(0, 0) scale(1.08); }
+  100% { opacity: 0; transform: translate(65%, -65%) scale(0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mc-tr-fx { display: none !important; }
+  #mc-view-host.is-leaving, #mc-view-host.is-entering { animation: none !important; transition: none !important; transform: none !important; filter: none !important; }
 }
 @media (forced-colors: active) {
   .seg.on, .thermo .b.on { outline: 2px solid CanvasText; }
@@ -340,6 +558,15 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 </style>
 </head>
 <body>
+<div class="aurora-layer" aria-hidden="true"></div>
+<div class="grain-layer" aria-hidden="true"></div>
+<canvas id="hud-bg" aria-hidden="true"></canvas>
+<div id="mc-tr-fx" aria-hidden="true">
+  <div class="mc-tr-glow"></div>
+  <div class="mc-tr-ring"></div>
+  <div class="mc-tr-cL"></div>
+  <div class="mc-tr-cR"></div>
+</div>
 <div class="wrap" id="app" aria-live="polite">
   <p class="muted">Loading data…</p>
 </div>
@@ -3425,27 +3652,170 @@ function viewToday(d) {
   return html;
 }
 
+function fmtBuiltLocal(genStr) {
+  const m = String(genStr || "").match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})\s+UTC$/i);
+  if (!m) return esc(genStr || "");
+  const dt = new Date(`${m[1]}T${m[2]}:${m[3]}:00Z`);
+  if (isNaN(dt.getTime())) return esc(genStr);
+  const t = dt.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", hour12: true });
+  const tz = Intl.DateTimeFormat(undefined, { timeZoneName: "short" }).formatToParts(dt).find(p => p.type === "timeZoneName")?.value || "local";
+  return `<span title="${esc(genStr)}">${esc(t)} ${esc(tz)}</span>`;
+}
+
+function renderTape(d) {
+  const items = [];
+  (d.instruments || []).forEach(i => {
+    if (i.price == null) return;
+    items.push(`<div class="mc-ti"><span class="k">${esc(i.id)}</span><span class="v">${nf(i.price, i.id === "NQ" ? 0 : 2)}</span>${i.d1_pct != null ? `<span class="d ${cls(i.d1_pct)}">${sg(i.d1_pct, 2)}%</span>` : ""}</div>`);
+  });
+  const r10 = d.rates?.curve?.find(x => x.m === "10Y");
+  if (r10 && r10.now != null) {
+    const chgBp = r10.wk != null ? (r10.now - r10.wk) * 100 : null;
+    items.push(`<div class="mc-ti"><span class="k">10Y</span><span class="v">${nf(r10.now, 2)}%</span>${chgBp != null ? `<span class="d muted">1W ${sg(chgBp, 0)}bp</span>` : ""}</div>`);
+  }
+  if (d.vol && d.vol.vix != null) {
+    items.push(`<div class="mc-ti"><span class="k">VIX</span><span class="v">${nf(d.vol.vix, 1)}</span><span class="d ${d.vol.state === "Contango" ? "up" : "down"}">${esc(d.vol.state || "")}</span></div>`);
+  }
+  if (d.credit && d.credit.bp != null) {
+    items.push(`<div class="mc-ti"><span class="k">HY OAS</span><span class="v">${nf(d.credit.bp, 0)} bp</span><span class="d muted">${esc(d.credit.band || "")}</span></div>`);
+  }
+  if (d.dollar && d.dollar.dxy != null) {
+    items.push(`<div class="mc-ti"><span class="k">DXY</span><span class="v">${nf(d.dollar.dxy, 2)}</span>${d.dollar.d1_pct != null ? `<span class="d ${cls(d.dollar.d1_pct)}">${sg(d.dollar.d1_pct, 2)}%</span>` : ""}</div>`);
+  }
+  if (d.fx && d.fx.usdjpy && d.fx.usdjpy.now != null) {
+    const uy = d.fx.usdjpy;
+    items.push(`<div class="mc-ti"><span class="k">USD/JPY</span><span class="v">${nf(uy.now, 2)}</span>${uy.d1_pct != null ? `<span class="d ${cls(uy.d1_pct)}">${sg(uy.d1_pct, 2)}%</span>` : ""}</div>`);
+  }
+  if (d.rates?.fed?.sofr != null) {
+    items.push(`<div class="mc-ti"><span class="k">SOFR</span><span class="v">${nf(d.rates.fed.sofr, 2)}%</span></div>`);
+  }
+  if (d.liquidity?.net_tn != null) {
+    items.push(`<div class="mc-ti"><span class="k">Net Liq</span><span class="v">$${nf(d.liquidity.net_tn, 2)}T</span></div>`);
+  }
+  const regLab = d.regime ? ({ "risk-on": "Risk-on", "risk-off": "Risk-off", "mixed": "Mixed" }[d.regime.label] || d.regime.label) : "";
+  const regDot = d.regime?.label === "risk-off" ? "var(--crit)" : d.regime?.label === "mixed" ? "var(--warn)" : "var(--good)";
+  const regPill = d.regime ? `<span class="chip" style="border-color:${regDot}"><span style="width:7px;height:7px;border-radius:50%;background:${regDot};display:inline-block"></span>Regime ${esc(d.regime.avg)} · ${esc(regLab)}</span>` : "";
+  return `<div class="mc-tape" aria-label="Live market tape"><div class="mc-tape-items">${items.join("")}</div>${regPill}</div>`;
+}
+
+const VIEW_COLORS = {
+  today: "#34d399", news: "#22d3ee", story: "#fbbf24", cycle: "#10b981",
+  fomc: "#38bdf8", fedbs: "#a855f7", weekly: "#34d399", calendar: "#f97316",
+  bias: "#ec4899", history: "#2dd4bf"
+};
+
+function renderViewBody(d, view) {
+  const m = d.meta;
+  let b = m.mode === "demo" ? `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>` : "";
+  b += view === "fomc" ? viewFomc(d) : view === "fedbs" ? viewFedBS(d) : view === "cycle" ? viewCycle(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
+  return b;
+}
+
+function triggerTabFx(view) {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fx = document.getElementById("mc-tr-fx");
+  if (!fx) return;
+  const col = VIEW_COLORS[view] || css("s1") || "#34d399";
+  fx.style.setProperty("--tr-col", col);
+  fx.classList.remove("play");
+  void fx.offsetWidth;
+  fx.classList.add("play");
+  clearTimeout(window.__trTimer);
+  window.__trTimer = setTimeout(() => { fx.classList.remove("play"); }, 600);
+  if (window.hudPulse) window.hudPulse();
+}
+
+let __navSeq = 0;
+function switchTabSmooth(d) {
+  const host = $("#mc-view-host");
+  if (!host || !$(".mc-sidebar")) { render(d); window.scrollTo(0, 0); return; }
+  const view = curView(), seq = ++__navSeq;
+  document.querySelectorAll(".mc-snav a").forEach(a => {
+    const active = a.getAttribute("href") === "#" + view;
+    a.classList.toggle("on", active);
+    if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  triggerTabFx(view);
+  const swap = () => {
+    if (seq !== __navSeq) return;
+    POST.length = 0;
+    host.classList.remove("is-leaving", "is-entering");
+    host.innerHTML = renderViewBody(d, view);
+    window.scrollTo(0, 0);
+    POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+    if (!reduce) {
+      void host.offsetWidth;
+      host.classList.add("is-entering");
+    }
+  };
+  if (reduce) { swap(); return; }
+  host.classList.remove("is-entering");
+  host.classList.add("is-leaving");
+  setTimeout(swap, 135);
+}
+
 function render(d) {
   const m = d.meta, age = Math.round((Date.now() - new Date(m.as_of + "T00:00:00Z").getTime()) / 864e5);
   const stale = age > 4, view = curView();
   POST.length = 0;
-  let html = `<header class="top"><h1>Macro cockpit</h1><div class="meta">Data as of ${esc(m.as_of)}. Built ${esc(m.generated_at)}.</div>
-    ${stale ? `<span class="chip" style="border-color:var(--warn)">${age} days old</span>` : ""}
-    ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
-    <span id="rfmsg" class="muted small" role="status"></span><button class="theme" id="refresh" aria-label="Reload the latest data">Refresh</button><a class="theme" id="runup" href="https://github.com/SHYLEN289/macro-cockpit/actions/workflows/update.yml" target="_blank" rel="noopener" title="Opens GitHub. Click Run workflow, wait for the green tick, then press Refresh here." style="text-decoration:none;color:inherit">Run update</a><button class="theme" id="theme" aria-label="Change colour theme">Theme</button></header>
-    <nav class="nav" aria-label="Pages">${VIEWS.map(v => `<a href="#${v[0]}" ${v[0] === view ? 'class="on" aria-current="page"' : ""}>${v[1]}</a>`).join("")}</nav>`;
-  if (m.mode === "demo") html += `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>`;
-  html += view === "fomc" ? viewFomc(d) : view === "fedbs" ? viewFedBS(d) : view === "cycle" ? viewCycle(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
-  html += `<footer><p>Context, not entries. The regime tells you how much to trust your levels and how big to trade. Price and order flow tell you when to act.</p>
+  const pLv = d.posture?.level || "Normal";
+  const dotCls = pLv === "Critical" ? "crit" : pLv === "Elevated" ? "warn" : "";
+  const newsCount = window.__news && Array.isArray(window.__news.items) ? window.__news.items.length : null;
+  const badgeFor = id => id === "today" && d.regime?.avg != null ? `<span class="mc-sbadge">${esc(d.regime.avg)}</span>` : id === "news" && newsCount != null ? `<span class="mc-sbadge">${newsCount}</span>` : "";
+
+  const sidebarHtml = `<aside class="mc-sidebar" aria-label="Cockpit navigation and settings">
+    <div class="mc-brand">
+      <h1><span class="mc-dot ${dotCls}" aria-hidden="true"></span>Macro cockpit</h1>
+      <span class="chip">${esc(pLv)}</span>
+    </div>
+    <div class="mc-meta">
+      <div>As of <b>${esc(m.as_of)}</b></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
+        ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
+        ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
+      </div>
+    </div>
+    <nav class="mc-snav" aria-label="Pages">
+      ${VIEWS.map(v => `<a href="#${v[0]}" ${v[0] === view ? 'class="on" aria-current="page"' : ""}><span>${v[1]}</span>${badgeFor(v[0])}</a>`).join("")}
+    </nav>
+    <div class="mc-side-blk">
+      <div class="mc-lbl">Theme</div>
+      <div class="mc-seg" role="group" aria-label="Color theme">
+        <button type="button" data-mc-theme="emerald">Emerald</button>
+        <button type="button" data-mc-theme="violet">Violet</button>
+        <button type="button" data-mc-theme="light">Light</button>
+      </div>
+      <div class="mc-lbl" style="margin-top:2px">Trading HUD Orbit</div>
+      <div class="mc-seg" role="group" aria-label="Background orbit animation">
+        <button type="button" data-mc-orbit="anim">Live Orbit</button>
+        <button type="button" data-mc-orbit="static">Static</button>
+      </div>
+    </div>
+    <div class="mc-side-blk">
+      <div class="mc-actions">
+        <button class="theme" id="refresh" aria-label="Reload the latest data">Refresh</button>
+        <a class="theme" id="runup" href="https://github.com/SHYLEN289/macro-cockpit/actions/workflows/update.yml" target="_blank" rel="noopener" title="Opens GitHub. Click Run workflow, wait for the green tick, then press Refresh here." style="text-decoration:none;color:inherit">Run update</a>
+      </div>
+      <span id="rfmsg" class="muted small" style="font-size:11.5px;line-height:1.35" role="status"></span>
+    </div>
+  </aside>`;
+
+  let mainHtml = renderTape(d);
+  mainHtml += `<div id="mc-view-host" class="is-entering">${renderViewBody(d, view)}</div>`;
+  mainHtml += `<footer><p>Context, not entries. The regime tells you how much to trust your levels and how big to trade. Price and order flow tell you when to act.</p>
     <details><summary>Data notes${m.errors.length ? ` (${m.errors.length})` : ""}</summary><div style="padding-top:8px">
       <p>Sources: FRED for yields, credit, jobs, inflation, the Fed balance sheet and Treasury cash. Yahoo Finance for VIX, dollar, oil, sector funds and futures prices. CFTC for positioning. Expected numbers for releases from a free public calendar feed (unofficial). Fed funds futures are not free, so cuts priced is a proxy. Gamma levels are not free either, so you type them into the Bias builder. Some calendar dates (retail sales, PCE) are approximate. Check the official schedule.</p>
       ${m.errors.length ? `<ul>${m.errors.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : "<p>All series loaded.</p>"}</div></details></footer>`;
-  $("#app").innerHTML = html;
+
+  $("#app").innerHTML = `<div class="mc-shell">${sidebarHtml}<main class="mc-main">${mainHtml}</main></div>`;
   initTheme();
   initRefresh();
+  if (window.hudRefresh) window.hudRefresh();
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
 }
-window.addEventListener("hashchange", () => { if (window.__d) { render(window.__d); window.scrollTo(0, 0); } });
+window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); });
 
 
 function initRefresh() {
@@ -3462,24 +3832,311 @@ function initRefresh() {
       window.__fomc = f || window.__fomc;
       const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN);
       window.__d = d; window.__news = n;
-      window.__rfmsg = changed ? "Updated. Data built " + d.meta.generated_at + "." : "Already the latest. Built " + d.meta.generated_at + ". Use Run update for newer.";
+      window.__rfmsg = changed ? "Updated. Built " + d.meta.generated_at + "." : "Already the latest (" + d.meta.generated_at + ").";
       render(d);
     }).catch(e => { b.disabled = false; b.textContent = "Refresh"; m.textContent = "Could not refresh: " + e.message; });
   });
 }
 function initTheme() {
-  const root = document.documentElement, btn = $("#theme");
+  const root = document.documentElement;
   let saved = null; try { saved = localStorage.getItem("mc-theme"); } catch (e) { /* ignore */ }
-  if (saved) root.setAttribute("data-theme", saved);
-  const label = () => { const t = root.getAttribute("data-theme"); btn.textContent = t === "dark" ? "Theme: dark" : t === "light" ? "Theme: light" : "Theme: auto"; };
-  label();
-  btn.addEventListener("click", () => {
-    const t = root.getAttribute("data-theme"), nx = t === null ? "dark" : t === "dark" ? "light" : null;
-    if (nx) root.setAttribute("data-theme", nx); else root.removeAttribute("data-theme");
-    try { nx ? localStorage.setItem("mc-theme", nx) : localStorage.removeItem("mc-theme"); } catch (e) { /* ignore */ }
-    label(); render(window.__d);
+  const theme = (saved === "violet" || saved === "light" || saved === "emerald") ? saved : "emerald";
+  root.setAttribute("data-theme", theme);
+  let savedOrbit = null; try { savedOrbit = localStorage.getItem("mc-orbit"); } catch (e) { /* ignore */ }
+  const redMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const orbit = (savedOrbit === "static" || savedOrbit === "anim") ? savedOrbit : (redMotion ? "static" : "anim");
+  window.__mcOrbit = orbit;
+
+  document.querySelectorAll("[data-mc-theme]").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.mcTheme === theme);
+    btn.addEventListener("click", () => {
+      const nx = btn.dataset.mcTheme;
+      root.setAttribute("data-theme", nx);
+      try { localStorage.setItem("mc-theme", nx); } catch (e) { /* ignore */ }
+      if (window.__d) render(window.__d);
+      if (window.hudRefresh) window.hudRefresh();
+    });
+  });
+
+  document.querySelectorAll("[data-mc-orbit]").forEach(btn => {
+    btn.classList.toggle("on", btn.dataset.mcOrbit === orbit);
+    btn.addEventListener("click", () => {
+      const nx = btn.dataset.mcOrbit;
+      window.__mcOrbit = nx;
+      try { localStorage.setItem("mc-orbit", nx); } catch (e) { /* ignore */ }
+      document.querySelectorAll("[data-mc-orbit]").forEach(b => b.classList.toggle("on", b.dataset.mcOrbit === nx));
+      if (window.hudRefresh) window.hudRefresh();
+    });
   });
 }
+
+(function initHud() {
+  const canvas = document.getElementById("hud-bg");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  let W = 0, H = 0, dpr = 1, t = 0, raf = 0, pulse = 0;
+
+  const candles = Array.from({ length: 48 }, (_, i) => {
+    const s1 = Math.sin(i * 12.9898 + 4.14) * 43758.5453;
+    const f1 = s1 - Math.floor(s1);
+    const s2 = Math.sin(i * 78.233 + 1.73) * 19341.123;
+    const f2 = s2 - Math.floor(s2);
+    return { ang: (i / 48) * Math.PI * 2, bull: f1 > 0.42, h: 12 + f1 * 34, wick: 10 + f2 * 26, alpha: 0.34 + f2 * 0.54 };
+  });
+
+  const nodes = Array.from({ length: 36 }, (_, i) => ({
+    x: Math.abs((Math.sin(i * 45.1) * 10000) % 1),
+    y: Math.abs((Math.cos(i * 91.7) * 10000) % 1),
+    r: 1 + (i % 4) * 1.1,
+    bright: i % 5 === 0,
+    phase: i * 0.7
+  }));
+
+  function currentTheme() {
+    const tAttr = document.documentElement.getAttribute("data-theme");
+    return tAttr === "violet" ? "violet" : tAttr === "light" ? "light" : "emerald";
+  }
+
+  function palette(mode) {
+    if (mode === "violet") {
+      return {
+        core: "rgba(233, 213, 255, 0.90)",
+        pri: "#a855f7", sec: "#ec4899", bull: "#34d399", bear: "#fb7185",
+        chromaA: "rgba(236, 72, 153, 0.44)", chromaB: "rgba(56, 189, 248, 0.44)",
+        grid: "rgba(196, 181, 253, 0.09)", tick: "rgba(233, 213, 255, 0.52)",
+        haloA: "rgba(168, 85, 247, 0.22)", haloB: "rgba(236, 72, 153, 0.07)",
+        vwap: "rgba(168, 85, 247, 0.18)", bokeh: "rgba(236, 72, 153, 0.44)"
+      };
+    }
+    return {
+      core: "rgba(220, 252, 231, 0.90)",
+      pri: "#34d399", sec: "#22d3ee", bull: "#34d399", bear: "#fb7185",
+      chromaA: "rgba(244, 63, 94, 0.44)", chromaB: "rgba(34, 211, 238, 0.44)",
+      grid: "rgba(110, 231, 183, 0.085)", tick: "rgba(209, 250, 229, 0.52)",
+      haloA: "rgba(52, 211, 153, 0.22)", haloB: "rgba(34, 211, 238, 0.07)",
+      vwap: "rgba(52, 211, 153, 0.16)", bokeh: "rgba(52, 211, 153, 0.46)"
+    };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw(t);
+  }
+  window.addEventListener("resize", resize);
+
+  function ellipseArc(cx, cy, rx, ry, a0, a1, color, lw, dash) {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = lw;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawChroma(cx, cy, rx, ry, a0, a1, mainColor, lw, P) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ellipseArc(cx + 2.5, cy - 0.9, rx, ry, a0, a1, P.chromaA, lw * 0.85);
+    ellipseArc(cx - 2.5, cy + 0.9, rx, ry, a0, a1, P.chromaB, lw * 0.85);
+    ellipseArc(cx, cy, rx, ry, a0, a1, mainColor, lw);
+    ctx.restore();
+  }
+
+  function liveTags() {
+    const d = window.__d;
+    if (!d) return ["NQ", "ES", "VIX", "10Y", "DXY", "HY OAS"];
+    const out = [];
+    (d.instruments || []).forEach(i => { if (i.price != null) out.push(`${i.id} ${nf(i.price, 0)}`); });
+    if (d.vol?.vix != null) out.push(`VIX ${nf(d.vol.vix, 1)}`);
+    const r10 = d.rates?.curve?.find(x => x.m === "10Y");
+    if (r10?.now != null) out.push(`10Y ${nf(r10.now, 2)}%`);
+    if (d.dollar?.dxy != null) out.push(`DXY ${nf(d.dollar.dxy, 1)}`);
+    if (d.credit?.bp != null) out.push(`HY ${nf(d.credit.bp, 0)}bp`);
+    return out.length ? out : ["NQ", "ES", "VIX", "10Y", "DXY", "HY OAS"];
+  }
+
+  function draw(time) {
+    const mode = currentTheme();
+    ctx.clearRect(0, 0, W, H);
+    if (mode === "light") return;
+    const P = palette(mode);
+    const tilt = 0.41;
+
+    ctx.save();
+    ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+    for (let i = -3; i <= 5; i++) {
+      ctx.beginPath(); ctx.moveTo(W * 0.69, H * 0.64); ctx.lineTo(W * (0.08 + i * 0.16), H + 40); ctx.stroke();
+    }
+    for (let y = 130; y < H - 80; y += 28) {
+      const major = ((y - 130) / 28) % 4 === 0;
+      ctx.fillStyle = major ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.06)";
+      ctx.fillRect(28, y, major ? 16 : 8, 1);
+    }
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 18) {
+      const nx = x / W;
+      const y = H * 0.72 - Math.sin(nx * 5.2 + time * 0.35) * 40 - nx * H * 0.14;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = P.vwap; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+
+    const cx = Math.max(W * 0.69, W - 360);
+    const cy = Math.max(H * 0.64, H - 230);
+    const scale = Math.min(1.18, Math.max(0.72, Math.min(W, H) / 760));
+    const R0 = 285 * scale * (1 + pulse * 0.045);
+
+    const glow = ctx.createRadialGradient(cx, cy, 12, cx, cy, R0 * 1.15);
+    glow.addColorStop(0, P.haloA);
+    glow.addColorStop(0.5, P.haloB);
+    glow.addColorStop(1, "transparent");
+    ctx.fillStyle = glow;
+    ctx.fillRect(cx - R0 * 1.2, cy - R0 * 1.2, R0 * 2.4, R0 * 2.4);
+
+    ctx.save();
+    for (let i = 0; i < 120; i++) {
+      const a = (i / 120) * Math.PI * 2 + time * 0.04;
+      const major = i % 10 === 0;
+      const rIn = R0 * (major ? 0.94 : 0.975), rOut = R0 * 1.03;
+      ctx.strokeStyle = major ? P.tick : "rgba(255,255,255,0.14)";
+      ctx.lineWidth = major ? 1.5 : 0.8;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn * tilt);
+      ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut * tilt);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ellipseArc(cx, cy, R0 * 1.09, R0 * 1.09 * tilt, 0, Math.PI * 2, "rgba(255,255,255,0.10)", 1, [3, 9]);
+    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08, time * 0.08 + 1.45, P.core, 4.0, P);
+    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08 + 2.2, time * 0.08 + 3.4, P.pri, 2.3, P);
+    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08 + 4.1, time * 0.08 + 5.6, P.core, 3.5, P);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const rCandle = R0 * 0.77;
+    candles.forEach(c => {
+      const a = c.ang + time * 0.05;
+      const x = cx + Math.cos(a) * rCandle;
+      const y = cy + Math.sin(a) * rCandle * tilt;
+      const depth = 0.55 + 0.45 * Math.sin(a);
+      const col = c.bull ? P.bull : P.bear;
+      ctx.globalAlpha = c.alpha * depth;
+      ctx.strokeStyle = col; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(x, y - c.wick * scale); ctx.lineTo(x, y + 4 * scale); ctx.stroke();
+      ctx.fillStyle = P.chromaB;
+      ctx.fillRect(x - 3.0, y - c.h * scale, 4.2, c.h * scale * 0.72);
+      ctx.fillStyle = col;
+      ctx.fillRect(x - 1.7, y - c.h * scale, 4.0, c.h * scale * 0.72);
+    });
+    ctx.restore();
+
+    drawChroma(cx, cy, R0 * 0.62, R0 * 0.62 * tilt, 0, Math.PI * 2, P.core, 2.0, P);
+    drawChroma(cx, cy, R0 * 0.44, R0 * 0.44 * tilt, -time * 0.12, -time * 0.12 + 4.4, P.sec, 1.4, P);
+    drawChroma(cx, cy, R0 * 0.17, R0 * 0.17 * tilt, 0, Math.PI * 2, P.core, 2.1, P);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.17)"; ctx.lineWidth = 1;
+    const sqR = R0 * 0.58;
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const a = k * (Math.PI / 2) + 0.785 + time * 0.03;
+      const px = cx + Math.cos(a) * sqR, py = cy + Math.sin(a) * sqR * tilt;
+      k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.stroke(); ctx.restore();
+
+    const gx = cx, gy = cy - 132 * scale, haloY = gy - 112 * scale;
+    ctx.save();
+    const gradV = ctx.createLinearGradient(cx, haloY - 90, cx, cy + R0 * tilt + 70);
+    gradV.addColorStop(0, "transparent");
+    gradV.addColorStop(0.3, "rgba(255,255,255,0.20)");
+    gradV.addColorStop(0.7, "rgba(255,255,255,0.22)");
+    gradV.addColorStop(1, "transparent");
+    ctx.strokeStyle = gradV; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, haloY - 90); ctx.lineTo(cx, cy + R0 * tilt + 70); ctx.stroke();
+    drawChroma(cx, haloY, R0 * 0.46, R0 * 0.46 * 0.34, 0, Math.PI * 2, "rgba(255,255,255,0.42)", 1.2, P);
+    ellipseArc(cx, haloY, R0 * 0.36, R0 * 0.36 * 0.34, 0, Math.PI * 2, "rgba(255,255,255,0.15)", 1, [2, 5]);
+    ctx.restore();
+
+    const sphR = 62 * scale;
+    ctx.save();
+    const sphBg = ctx.createRadialGradient(gx - 14, gy - 14, 6, gx, gy, sphR);
+    sphBg.addColorStop(0, "rgba(18, 28, 36, 0.55)");
+    sphBg.addColorStop(1, "rgba(4, 7, 12, 0.85)");
+    ctx.fillStyle = sphBg;
+    ctx.beginPath(); ctx.arc(gx, gy, sphR, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 0.85;
+    [-0.55, 0, 0.55].forEach(lat => {
+      const lr = Math.sqrt(1 - lat * lat) * sphR;
+      ctx.beginPath(); ctx.ellipse(gx, gy + lat * sphR, lr, lr * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    for (let m = 0; m < 4; m++) {
+      const a = (m / 4) * Math.PI + time * 0.14;
+      ctx.beginPath(); ctx.ellipse(gx, gy, Math.abs(Math.cos(a)) * sphR + 1, sphR, 0.18, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawChroma(gx, gy, sphR, sphR, 0, Math.PI * 2, P.core, 1.8, P);
+
+    ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.fillStyle = "rgba(226, 232, 240, 0.42)";
+    const tags = liveTags();
+    tags.forEach((lbl, idx) => {
+      const a = (idx / tags.length) * Math.PI * 2 + 0.35 + time * 0.025;
+      ctx.fillText(lbl, cx + Math.cos(a) * (R0 * 1.15) - 22, cy + Math.sin(a) * (R0 * 1.15) * tilt);
+    });
+    ctx.restore();
+
+    ctx.save();
+    nodes.forEach(n => {
+      ctx.fillStyle = n.bright ? P.bokeh : "rgba(255,255,255,0.19)";
+      ctx.beginPath();
+      ctx.arc(n.x * W, n.y * H + Math.sin(time * 0.6 + n.phase) * 5, n.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  function step() {
+    t += 0.016 + pulse * 0.048;
+    pulse = pulse > 0.004 ? pulse * 0.92 : 0;
+    draw(t);
+    if (!document.hidden && currentTheme() !== "light" && (window.__mcOrbit !== "static" || pulse > 0)) {
+      raf = requestAnimationFrame(step);
+    } else {
+      raf = 0;
+    }
+  }
+
+  window.hudPulse = function() {
+    if (currentTheme() === "light") return;
+    pulse = 1;
+    if (!raf && !document.hidden) raf = requestAnimationFrame(step);
+  };
+
+  window.hudRefresh = function() {
+    cancelAnimationFrame(raf); raf = 0;
+    if (!document.hidden && currentTheme() !== "light" && window.__mcOrbit !== "static") {
+      raf = requestAnimationFrame(step);
+    } else {
+      draw(t);
+    }
+  };
+
+  document.addEventListener("visibilitychange", () => { window.hudRefresh(); });
+  try {
+    const t0 = localStorage.getItem("mc-theme");
+    document.documentElement.setAttribute("data-theme", (t0 === "violet" || t0 === "light" || t0 === "emerald") ? t0 : "emerald");
+    const o0 = localStorage.getItem("mc-orbit");
+    if (o0 === "static" || o0 === "anim") window.__mcOrbit = o0;
+  } catch (e) { /* ignore */ }
+  resize();
+  window.hudRefresh();
+})();
 
 fetch("data.json?" + Date.now()).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(d => Promise.all([fetch("news.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null), fetch("fomc.json?" + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([n, f]) => { window.__news = n; window.__fomc = f; window.__d = d; render(d); }))
