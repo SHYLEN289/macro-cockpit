@@ -195,6 +195,8 @@ def load_demo(cfg, scenario="calm"):
     spx = path(1300, [(0, 4300), (1, 6600)], E(28, 80), rnd)
     put("spx", D5, spx)
     put("dxy", D, path(N, [(0, 104), (.5, 106), (1, E(101.5, 108.9))], .25, rnd))
+    put("usdjpy", D, path(N, [(0, 148.0), (.85, 152.0), (.99, E(151.8, 151.5)), (1, E(152.4, 143.5))], .45, rnd))
+    put("eurusd", D, path(N, [(0, 1.09), (.5, 1.07), (1, E(1.084, 1.102))], .003, rnd))
     put("wti", D, path(N, [(0, 74), (1, E(78.4, 112.3))], .8, rnd))
     put("brent", D, path(N, [(0, 78), (1, E(82.1, 116.0))], .8, rnd))
     for inst in cfg["instruments"]:
@@ -662,6 +664,35 @@ def build_dollar(dxy_s):
             "above_108": v > 108, "to_108": r(108 - v, 2), "spark": spark(dxy_s, 120)}
 
 
+def build_fx(raw, rates):
+    uy, eu = raw.get("usdjpy"), raw.get("eurusd")
+    if not uy and not eu:
+        return None
+    out = {}
+    if uy:
+        u1, u5 = r(pchg(uy), 2), r(pchg(uy, 5), 2)
+        u20 = r(pchg(uy, 20), 2)
+        stress = bool((u1 is not None and u1 <= -1.5) or (u5 is not None and u5 <= -2.5))
+        watch = bool(not stress and ((u1 is not None and u1 <= -0.9) or (u5 is not None and u5 <= -1.5)))
+        status = "Unwinding" if stress else "Watch" if watch else "Calm"
+        phase = (rates or {}).get("cycle", {}).get("phase")
+        gap_note = (" Fed is cutting/pausing while BOJ tightens — rate-gap carry pressure can build."
+                    if phase in ("CUTTING", "HOLD") else "")
+        note = ("Yen strengthening sharply (USD/JPY falling fast) — carry unwind risk! Forced cross-asset selling hits overnight and ignores US chart support on Day 1."
+                if stress else
+                "Yen firming quickly against USD — keep an eye on overnight Tokyo session and NQ dip sensitivity."
+                if watch else
+                f"USD/JPY steady ({u5:+.2f}% 5d). No forced yen carry unwind signal.{gap_note}")
+        out["usdjpy"] = {"now": r(val(uy), 2), "d1_pct": u1, "d5_pct": u5, "m1_pct": u20, "spark": spark(uy, 120)}
+        out["carry_stress"] = stress
+        out["carry_watch"] = watch
+        out["carry_status"] = status
+        out["carry_note"] = note
+    if eu:
+        out["eurusd"] = {"now": r(val(eu), 4), "d1_pct": r(pchg(eu), 2), "d5_pct": r(pchg(eu, 5), 2), "spark": spark(eu, 120)}
+    return out
+
+
 # --------------------------------------------------------------------------
 # Four-market check and instruments
 # --------------------------------------------------------------------------
@@ -888,6 +919,7 @@ def main():
     rates = build_rates(raw, cfg)
     energy = build_energy(raw, wti_s)
     dollar = build_dollar(dxy_s)
+    fx = build_fx(raw, rates)
     fm = four_market(raw, vals, vol, credit, cfg)
     instruments, pairs = build_instruments(raw, cfg, fm, vol, credit, rates, dollar)
     post = posture(regime, triggers, vol)
@@ -909,7 +941,7 @@ def main():
                  "as_of": latest, "errors": errors, "series_loaded": len(raw)},
         "posture": post, "regime": regime, "triggers": triggers, "tiles": tiles, "four_market": fm,
         "instruments": instruments, "pairs": pairs, "rates": rates, "credit": credit, "vol": vol,
-        "energy": energy, "dollar": dollar, **ex,
+        "energy": energy, "dollar": dollar, "fx": fx, **ex,
     }
     out["tag"] = extras.daily_tag(latest, post, regime, vol, rates, fm=fm, credit=credit)
     if not a.demo and not a.no_history:

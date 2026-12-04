@@ -8,6 +8,7 @@ import bisect
 import csv
 import datetime as dt
 import json
+import re
 import statistics
 import urllib.parse
 from collections import Counter
@@ -295,6 +296,10 @@ def build_correlations(raw, cfg):
             note = ("Decoupled near zero: dollar swings aren't driving S&P direction right now."
                     if abs(cur) < 0.15 else
                     "Positive flip: stocks rising alongside dollar strength (US exceptionalism flow).")
+        elif p["id"] == "nq_usdjpy" and (status != "normal" or abs(cur) >= 0.35):
+            note = ("Positive link: NQ is moving with USD/JPY — sudden yen strength can trigger carry-unwind selling in tech."
+                    if cur >= 0.25 else
+                    f"Shifted to {cur:+.2f} vs baseline {base:+.2f}: watch FX-to-equity transmission.")
         elif status != "normal":
             note = f"Changed by {delta:+.2f} against its {B}-day baseline — watch for a regime shift."
         rows.append({"id": p["id"], "label": p["label"], "now": r(cur, 2), "base": r(base, 2), "delta": r(delta, 2),
@@ -531,8 +536,8 @@ def build_calendar(path, today, back=3, horizon=45):
     closed = {d for d, h in hol.items() if h.get("close") == "full"}
     ev = []
 
-    def add(day, time, name, tier, kind, approx=False, note=""):
-        ev.append({"date": day.isoformat(), "time": time, "name": name, "tier": tier, "kind": kind, "approx": approx, "note": note})
+    def add(day, time, name, tier, kind, approx=False, note="", country="USD"):
+        ev.append({"date": day.isoformat(), "time": time, "name": name, "tier": tier, "kind": kind, "approx": approx, "note": note, "country": country})
 
     lo, hi = today - dt.timedelta(days=back), today + dt.timedelta(days=horizon)
     for m in cal.get("fomc", []):
@@ -544,6 +549,14 @@ def build_calendar(path, today, back=3, horizon=45):
             add(e + dt.timedelta(days=21), "2:00 pm", "FOMC minutes", 2, "fomc")
         else:
             add(e, "", "FOMC strategy meeting, no rate decision", 2, "fomc")
+    for m in cal.get("boj", []):
+        s, e = D(m["start"]), D(m["end"])
+        add(s, "10:30 pm", "BOJ policy decision", 1, "cb_boj", country="JPY",
+            note=f"Tokyo midday ({e.isoformat()}) — carry trade risk" + (", Outlook Report" if m.get("outlook") else ""))
+    for m in cal.get("ecb", []):
+        e = D(m["end"])
+        add(e, "8:15 am", "ECB rate decision", 2, "cb_ecb", country="EUR",
+            note="Press conference 8:45 am ET; EUR is >50% of DXY" + (", projections" if m.get("proj") else ""))
     for d in cal.get("cpi", []):
         add(D(d), "8:30 am", "CPI", 1, "data", note="Inflation")
     for d in cal.get("nfp", []):
@@ -583,7 +596,7 @@ def build_calendar(path, today, back=3, horizon=45):
             black = {"start": b0.isoformat(), "end": b1.isoformat(), "meeting": f"{m['start']} to {m['end']}",
                      "active": b0 <= today <= b1, "days_to_start": (b0 - today).days}
             break
-    nxt = next((e for e in uniq if e["tier"] == 1 and e["date"] >= today.isoformat()), None)
+    nxt = next((e for e in uniq if e["tier"] == 1 and e["date"] >= today.isoformat() and e["kind"] in ("data", "fomc")), None)
     if nxt:
         nxt = dict(nxt, days=(D(nxt["date"]) - today).days)
     return {"today": today.isoformat(), "events": uniq, "blackout": black, "next_tier1": nxt,
@@ -732,14 +745,24 @@ def _fmt_et(dto):
     return f"{h12}:{m:02d} {ampm}"
 
 
+CB_FF_RE = re.compile(
+    r"\b(boj|ecb|pboc|boe|boc|snb|monetary policy|policy rate|interest rate|refinancing|deposit facility|loan prime|press conference)\b",
+    re.I,
+)
+
+
 def fetch_consensus(http_get, errors):
     items, seen = [], set()
     for u in FF_URLS:
         try:
             for it in json.loads(http_get(u)):
-                if str(it.get("country", "")).upper() != "USD":
-                    continue
-                k = (str(it.get("date", ""))[:19], str(it.get("title", "")).strip().lower())
+                cty = str(it.get("country", "")).upper()
+                title = str(it.get("title", "")).strip()
+                imp = str(it.get("impact", "")).strip().capitalize()
+                if cty != "USD":
+                    if cty not in ("JPY", "EUR", "CNY", "GBP", "CAD", "CHF") or imp != "High" or not CB_FF_RE.search(title):
+                        continue
+                k = (cty, str(it.get("date", ""))[:19], title.lower())
                 if k in seen:
                     continue
                 seen.add(k)
@@ -761,16 +784,18 @@ def build_ff_events(items):
         d_str = dto.strftime("%Y-%m-%d") if dto else str(it.get("date", ""))[:10]
         if len(d_str) != 10:
             continue
+        cty = str(it.get("country", "USD")).upper() or "USD"
         title = str(it.get("title", "")).strip()
         fc = str(it.get("forecast", "") or "").strip()
         pv = str(it.get("previous", "") or "").strip()
         ac = str(it.get("actual", "") or "").strip()
         if not title:
             continue
-        rid = _ff_match(title)
+        rid = _ff_match(title) if cty == "USD" else None
         out.append({
             "date": d_str,
             "time": _fmt_et(dto),
+            "country": cty,
             "title": title,
             "impact": imp,
             "forecast": fc or None,
