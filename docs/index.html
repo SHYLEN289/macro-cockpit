@@ -69,10 +69,30 @@ body {
 }
 :root[data-theme="light"] body { background-image: none; }
 #hud-bg {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  width: 100vw; height: 100vh; display: block;
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
 }
+@media (min-width: 981px) { #hud-bg { padding-left: 238px; } }
 :root[data-theme="light"] #hud-bg { display: none; }
+.hud-stage { position: relative; width: 660px; height: 520px; max-width: 96vw; opacity: .92; }
+.hud-disc { width: 100%; height: 100%; transform: perspective(900px) rotateX(63deg) translateY(38px); }
+.hud-globe { position: absolute; left: 50%; top: 34%; width: 190px; height: 220px; transform: translate(-50%, -50%); pointer-events: none; }
+.hud-ring-fx {
+  position: absolute; left: 50%; top: 48%; width: 320px; height: 320px; margin: -160px 0 0 -160px;
+  border-radius: 50%; border: 2px solid var(--tr-col, var(--s1));
+  opacity: 0; transform: scale(0.35); pointer-events: none;
+}
+.hud-ring-fx.go { animation: hudPulseRing .34s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes hudPulseRing { 0% { opacity: .72; transform: scale(.35); } 100% { opacity: 0; transform: scale(2.1); } }
+.hud-spin-a { transform-origin: 320px 320px; animation: hudSpin 36s linear infinite; }
+.hud-spin-b { transform-origin: 320px 320px; animation: hudSpinRev 24s linear infinite; }
+@keyframes hudSpin { to { transform: rotate(360deg); } }
+@keyframes hudSpinRev { to { transform: rotate(-360deg); } }
+body.hud-static .hud-spin-a, body.hud-static .hud-spin-b { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .hud-spin-a, .hud-spin-b { animation: none !important; }
+  .hud-ring-fx { display: none !important; }
+}
 
 .wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 14px 20px 56px; }
 h1, h2, h3, p { margin: 0; }
@@ -464,7 +484,7 @@ td.ph { text-align: center; font-size: 12px; } td.ph.hk { background: rgba(220,6
 </style>
 </head>
 <body>
-<canvas id="hud-bg" aria-hidden="true"></canvas>
+<div id="hud-bg" aria-hidden="true"></div>
 <div class="wrap" id="app" aria-live="polite">
   <p class="muted">Loading data…</p>
 </div>
@@ -494,10 +514,15 @@ const ICON = {
 const STATE_LABEL = { ok: "OK", watch: "Watch", alert: "Alert", crisis: "Crisis", na: "No data", support: "Supports", neutral: "Neutral", stress: "Stress" };
 
 function nice(min, max, n = 4) {
-  const span = (max - min) || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+  if (!isFinite(min) || !isFinite(max)) return { lo: 0, hi: 1, ticks: [0, 1] };
+  if (min > max) [min, max] = [max, min];
+  const diff = Math.abs(max - min);
+  const span = diff > 1e-6 ? diff : Math.max(1, Math.abs(min) * 0.05);
+  const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = ([1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) || raw) || 1;
   const lo = Math.floor(min / step) * step, hi = Math.ceil(max / step) * step, t = [];
-  for (let v = lo; v <= hi + step / 2; v += step) t.push(+v.toFixed(10));
+  for (let v = lo, k = 0; v <= hi + step / 2 && k < 25; v += step, k++) t.push(+v.toFixed(10));
+  if (t.length < 2) return { lo, hi: lo + step, ticks: [lo, +(lo + step).toFixed(10)] };
   return { lo, hi, ticks: t };
 }
 
@@ -3664,7 +3689,7 @@ function render(d, opts) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v7</span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v8</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3772,315 +3797,77 @@ function initTheme() {
 }
 
 (function initHud() {
-  const canvas = document.getElementById("hud-bg");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return;
-  let W = 0, H = 0, t = 0, raf = 0, pulse = 0, pulseCol = "#34d399", lastTs = 0;
-  let cachedMode = "", cachedGlow = null, cachedSph = null, cachedGradV = null, cachedW = 0, cachedH = 0;
-
-  const candles = Array.from({ length: 48 }, (_, i) => {
-    const s1 = Math.sin(i * 12.9898 + 4.14) * 43758.5453;
-    const f1 = s1 - Math.floor(s1);
-    const s2 = Math.sin(i * 78.233 + 1.73) * 19341.123;
-    const f2 = s2 - Math.floor(s2);
-    return { ang: (i / 48) * Math.PI * 2, bull: f1 > 0.42, h: 12 + f1 * 34, wick: 10 + f2 * 26, alpha: 0.45 + f2 * 0.45 };
-  });
-
-  const nodes = Array.from({ length: 28 }, (_, i) => ({
-    x: Math.abs((Math.sin(i * 45.1) * 10000) % 1),
-    y: Math.abs((Math.cos(i * 91.7) * 10000) % 1),
-    r: 1 + (i % 3) * 1.1,
-    bright: i % 4 === 0,
-    phase: i * 0.7
-  }));
-
-  function currentTheme() {
-    const tAttr = document.documentElement.getAttribute("data-theme");
-    return tAttr === "violet" ? "violet" : tAttr === "light" ? "light" : "emerald";
-  }
-
-  function palette(mode) {
-    if (mode === "violet") {
-      return {
-        core: "rgba(233, 213, 255, 0.88)",
-        pri: "#a855f7", sec: "#ec4899", bull: "rgba(52, 211, 153, 0.80)", bear: "rgba(251, 113, 133, 0.80)",
-        chromaA: "rgba(236, 72, 153, 0.35)", chromaB: "rgba(56, 189, 248, 0.35)",
-        grid: "rgba(196, 181, 253, 0.08)", tick: "rgba(233, 213, 255, 0.48)",
-        haloA: "rgba(168, 85, 247, 0.22)", haloB: "rgba(236, 72, 153, 0.07)",
-        vwap: "rgba(168, 85, 247, 0.18)", bokeh: "rgba(236, 72, 153, 0.42)"
-      };
-    }
-    return {
-      core: "rgba(220, 252, 231, 0.88)",
-      pri: "#34d399", sec: "#22d3ee", bull: "rgba(52, 211, 153, 0.80)", bear: "rgba(251, 113, 133, 0.80)",
-      chromaA: "rgba(244, 63, 94, 0.35)", chromaB: "rgba(34, 211, 238, 0.35)",
-      grid: "rgba(110, 231, 183, 0.08)", tick: "rgba(209, 250, 229, 0.48)",
-      haloA: "rgba(52, 211, 153, 0.22)", haloB: "rgba(34, 211, 238, 0.07)",
-      vwap: "rgba(52, 211, 153, 0.16)", bokeh: "rgba(52, 211, 153, 0.44)"
-    };
-  }
-
-  function resize() {
-    const cScale = 0.65;
-    W = window.innerWidth; H = window.innerHeight;
-    canvas.width = Math.max(1, Math.floor(W * cScale));
-    canvas.height = Math.max(1, Math.floor(H * cScale));
-    ctx.setTransform(cScale, 0, 0, cScale, 0, 0);
-    cachedMode = "";
-    draw(t);
-  }
-  window.addEventListener("resize", resize);
-
-  function ellipseArc(cx, cy, rx, ry, a0, a1, color, lw) {
-    ctx.strokeStyle = color; ctx.lineWidth = lw;
-    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, a0, a1); ctx.stroke();
-  }
-
-  function drawChroma(cx, cy, rx, ry, a0, a1, mainColor, lw, P) {
-    ellipseArc(cx + 2.2, cy - 0.8, rx, ry, a0, a1, P.chromaA, lw * 0.85);
-    ellipseArc(cx - 2.2, cy + 0.8, rx, ry, a0, a1, P.chromaB, lw * 0.85);
-    ellipseArc(cx, cy, rx, ry, a0, a1, mainColor, lw);
-  }
-
-  function liveTags() {
-    const d = window.__d;
-    if (!d) return ["NQ", "ES", "VIX", "10Y", "DXY", "HY OAS"];
-    const out = [];
-    (d.instruments || []).forEach(i => { if (i.price != null) out.push(`${i.id} ${nf(i.price, 0)}`); });
-    if (d.vol?.vix != null) out.push(`VIX ${nf(d.vol.vix, 1)}`);
-    const r10 = d.rates?.curve?.find(x => x.m === "10Y");
-    if (r10?.now != null) out.push(`10Y ${nf(r10.now, 2)}%`);
-    if (d.dollar?.dxy != null) out.push(`DXY ${nf(d.dollar.dxy, 1)}`);
-    if (d.credit?.bp != null) out.push(`HY ${nf(d.credit.bp, 0)}bp`);
-    return out.length ? out : ["NQ", "ES", "VIX", "10Y", "DXY", "HY OAS"];
-  }
-
-  function ensureCache(mode, cx, cy, R0, gx, gy, sphR, haloY, tilt, P) {
-    if (cachedMode === mode && cachedW === W && cachedH === H) return;
-    cachedMode = mode; cachedW = W; cachedH = H;
-    cachedGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, R0 * 1.15);
-    cachedGlow.addColorStop(0, P.haloA);
-    cachedGlow.addColorStop(0.5, P.haloB);
-    cachedGlow.addColorStop(1, "transparent");
-
-    cachedSph = ctx.createRadialGradient(gx - 14, gy - 14, 6, gx, gy, sphR);
-    cachedSph.addColorStop(0, "rgba(18, 28, 36, 0.55)");
-    cachedSph.addColorStop(1, "rgba(4, 7, 12, 0.85)");
-
-    cachedGradV = ctx.createLinearGradient(cx, haloY - 90, cx, cy + R0 * tilt + 70);
-    cachedGradV.addColorStop(0, "transparent");
-    cachedGradV.addColorStop(0.3, "rgba(255,255,255,0.20)");
-    cachedGradV.addColorStop(0.7, "rgba(255,255,255,0.22)");
-    cachedGradV.addColorStop(1, "transparent");
-  }
-
-  function draw(time) {
-    const mode = currentTheme();
-    ctx.clearRect(0, 0, W, H);
-    if (mode === "light" || W === 0 || H === 0) return;
-    const P = palette(mode);
-    const tilt = 0.41;
-
-    const cx = W > 980 ? 119 + W * 0.5 : W * 0.5;
-    const cy = H * 0.58;
-    const scale = Math.min(1.22, Math.max(0.75, Math.min(W, H) / 740));
-    const R0 = 285 * scale * (1 + pulse * 0.04);
-    const gx = cx, gy = cy - 132 * scale, haloY = gy - 112 * scale, sphR = 62 * scale;
-    ensureCache(mode, cx, cy, R0, gx, gy, sphR, haloY, tilt, P);
-
-    // 1. Batched grid lines + ladder + VWAP wave
-    ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let i = -4; i <= 4; i++) {
-      ctx.moveTo(cx, cy); ctx.lineTo(cx + i * (W * 0.18), H + 40);
-    }
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(255,255,255,0.09)";
-    ctx.beginPath();
-    for (let y = 130; y < H - 80; y += 28) {
-      ctx.rect(28, y, ((y - 130) / 28) % 4 === 0 ? 16 : 8, 1);
-    }
-    ctx.fill();
-
-    ctx.beginPath();
-    for (let x = 0; x <= W; x += 24) {
-      const nx = x / W;
-      const y = H * 0.72 - Math.sin(nx * 5.2 + time * 0.35) * 40 - nx * H * 0.14;
-      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.strokeStyle = P.vwap; ctx.lineWidth = 1.5; ctx.stroke();
-
-    ctx.fillStyle = cachedGlow;
-    ctx.fillRect(cx - R0 * 1.2, cy - R0 * 1.2, R0 * 2.4, R0 * 2.4);
-
-    // 2. Batched 120 ticks -> 2 draw calls
-    ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 0.8;
-    ctx.beginPath();
-    for (let i = 0; i < 120; i++) {
-      if (i % 10 === 0) continue;
-      const a = (i / 120) * Math.PI * 2 + time * 0.04;
-      ctx.moveTo(cx + Math.cos(a) * R0 * 0.975, cy + Math.sin(a) * R0 * 0.975 * tilt);
-      ctx.lineTo(cx + Math.cos(a) * R0 * 1.03, cy + Math.sin(a) * R0 * 1.03 * tilt);
-    }
-    ctx.stroke();
-
-    ctx.strokeStyle = P.tick; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let i = 0; i < 120; i += 10) {
-      const a = (i / 120) * Math.PI * 2 + time * 0.04;
-      ctx.moveTo(cx + Math.cos(a) * R0 * 0.94, cy + Math.sin(a) * R0 * 0.94 * tilt);
-      ctx.lineTo(cx + Math.cos(a) * R0 * 1.03, cy + Math.sin(a) * R0 * 1.03 * tilt);
-    }
-    ctx.stroke();
-
-    ctx.save(); ctx.setLineDash([3, 9]);
-    ellipseArc(cx, cy, R0 * 1.09, R0 * 1.09 * tilt, 0, Math.PI * 2, "rgba(255,255,255,0.10)", 1);
-    ctx.restore();
-
-    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08, time * 0.08 + 1.45, P.core, 3.8, P);
-    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08 + 2.2, time * 0.08 + 3.4, P.pri, 2.2, P);
-    drawChroma(cx, cy, R0 * 0.91, R0 * 0.91 * tilt, time * 0.08 + 4.1, time * 0.08 + 5.6, P.core, 3.4, P);
-
-    // 3. Batched candlesticks -> 4 draw calls
-    const rCandle = R0 * 0.77;
-    const drawCandleSet = (isBull) => {
-      const col = isBull ? P.bull : P.bear;
-      ctx.strokeStyle = col; ctx.lineWidth = 1.1;
-      ctx.beginPath();
-      for (let i = 0; i < candles.length; i++) {
-        const c = candles[i]; if (c.bull !== isBull) continue;
-        const a = c.ang + time * 0.05;
-        const x = cx + Math.cos(a) * rCandle, y = cy + Math.sin(a) * rCandle * tilt;
-        ctx.moveTo(x, y - c.wick * scale); ctx.lineTo(x, y + 4 * scale);
-      }
-      ctx.stroke();
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      for (let i = 0; i < candles.length; i++) {
-        const c = candles[i]; if (c.bull !== isBull) continue;
-        const a = c.ang + time * 0.05;
-        const x = cx + Math.cos(a) * rCandle, y = cy + Math.sin(a) * rCandle * tilt;
-        ctx.rect(x - 1.8, y - c.h * scale, 4.0, c.h * scale * 0.72);
-      }
-      ctx.fill();
-    };
-    drawCandleSet(true);
-    drawCandleSet(false);
-
-    drawChroma(cx, cy, R0 * 0.62, R0 * 0.62 * tilt, 0, Math.PI * 2, P.core, 2.0, P);
-    drawChroma(cx, cy, R0 * 0.44, R0 * 0.44 * tilt, -time * 0.12, -time * 0.12 + 4.4, P.sec, 1.4, P);
-    drawChroma(cx, cy, R0 * 0.17, R0 * 0.17 * tilt, 0, Math.PI * 2, P.core, 2.1, P);
-
-    ctx.strokeStyle = "rgba(255,255,255,0.17)"; ctx.lineWidth = 1;
-    const sqR = R0 * 0.58;
-    ctx.beginPath();
-    for (let k = 0; k < 4; k++) {
-      const a = k * (Math.PI / 2) + 0.785 + time * 0.03;
-      const px = cx + Math.cos(a) * sqR, py = cy + Math.sin(a) * sqR * tilt;
-      k === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-    }
-    ctx.closePath(); ctx.stroke();
-
-    ctx.strokeStyle = cachedGradV; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(cx, haloY - 90); ctx.lineTo(cx, cy + R0 * tilt + 70); ctx.stroke();
-    drawChroma(cx, haloY, R0 * 0.46, R0 * 0.46 * 0.34, 0, Math.PI * 2, "rgba(255,255,255,0.42)", 1.2, P);
-
-    ctx.fillStyle = cachedSph;
-    ctx.beginPath(); ctx.arc(gx, gy, sphR, 0, Math.PI * 2); ctx.fill();
-
-    ctx.strokeStyle = "rgba(255,255,255,0.14)"; ctx.lineWidth = 0.85;
-    ctx.beginPath();
-    [-0.55, 0, 0.55].forEach(lat => {
-      const lr = Math.sqrt(1 - lat * lat) * sphR;
-      ctx.moveTo(gx + lr, gy + lat * sphR);
-      ctx.ellipse(gx, gy + lat * sphR, lr, lr * 0.28, 0, 0, Math.PI * 2);
-    });
-    for (let m = 0; m < 4; m++) {
-      const a = (m / 4) * Math.PI + time * 0.14;
-      const rx = Math.abs(Math.cos(a)) * sphR + 1;
-      ctx.moveTo(gx + rx, gy);
-      ctx.ellipse(gx, gy, rx, sphR, 0.18, 0, Math.PI * 2);
-    }
-    ctx.stroke();
-    drawChroma(gx, gy, sphR, sphR, 0, Math.PI * 2, P.core, 1.8, P);
-
-    ctx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillStyle = "rgba(226, 232, 240, 0.42)";
-    const tags = liveTags();
-    tags.forEach((lbl, idx) => {
-      const a = (idx / tags.length) * Math.PI * 2 + 0.35 + time * 0.025;
-      ctx.fillText(lbl, cx + Math.cos(a) * (R0 * 1.15) - 22, cy + Math.sin(a) * (R0 * 1.15) * tilt);
-    });
-
-    ctx.fillStyle = "rgba(255,255,255,0.18)";
-    ctx.beginPath();
-    nodes.forEach(n => {
-      const px = n.x * W, py = n.y * H + Math.sin(time * 0.6 + n.phase) * 5;
-      ctx.moveTo(px + n.r, py); ctx.arc(px, py, n.r, 0, Math.PI * 2);
-    });
-    ctx.fill();
-
-    if (pulse > 0.02) {
-      const prog = 1 - pulse;
-      ctx.save();
-      ctx.strokeStyle = pulseCol;
-      ctx.globalAlpha = pulse * 0.65;
-      ctx.lineWidth = Math.max(1.5, 5 * pulse);
-      const pr = 90 + prog * Math.max(W, H) * 0.56;
-      ctx.beginPath();
-      ctx.arc(cx, H * 0.48, pr, 0, Math.PI * 2);
-      ctx.stroke();
-
-      const cw = 210 * (0.5 + 0.5 * Math.sin(prog * Math.PI));
-      const ch = 155 * (0.5 + 0.5 * Math.sin(prog * Math.PI));
-      ctx.globalAlpha = pulse * 0.32;
-      ctx.fillStyle = pulseCol;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cw, 0); ctx.lineTo(0, ch); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W - cw, 0); ctx.lineTo(W, ch); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function step(ts) {
-    if (!lastTs || ts - lastTs >= 50 || pulse > 0.08) {
-      lastTs = ts;
-      t += 0.044 + pulse * 0.06;
-      pulse = pulse > 0.008 ? pulse * 0.85 : 0;
-      try { draw(t); } catch (e) { console.error(e); }
-    }
-    if (!document.hidden && currentTheme() !== "light" && (window.__mcOrbit !== "static" || pulse > 0)) {
-      raf = requestAnimationFrame(step);
-    } else {
-      raf = 0;
-    }
-  }
-
-  window.hudPulse = function(col) {
-    if (currentTheme() === "light") return;
-    if (col) pulseCol = col;
-    pulse = 1;
-    if (!raf && !document.hidden) raf = requestAnimationFrame(step);
-  };
-
-  window.hudRefresh = function() {
-    cancelAnimationFrame(raf); raf = 0;
-    if (!document.hidden && currentTheme() !== "light" && window.__mcOrbit !== "static") {
-      raf = requestAnimationFrame(step);
-    } else {
-      draw(t);
-    }
-  };
-
-  document.addEventListener("visibilitychange", () => { window.hudRefresh(); });
+  const wrap = document.getElementById("hud-bg");
+  if (!wrap) return;
   try {
     const t0 = localStorage.getItem("mc-theme");
     document.documentElement.setAttribute("data-theme", (t0 === "violet" || t0 === "light" || t0 === "emerald") ? t0 : "emerald");
     const o0 = localStorage.getItem("mc-orbit");
     if (o0 === "static" || o0 === "anim") window.__mcOrbit = o0;
   } catch (e) { /* ignore */ }
-  window.__hudBoot = () => { window.__hudReady = true; resize(); window.hudRefresh(); };
+
+  let ticks = "", candles = "";
+  for (let i = 0; i < 120; i++) {
+    const a = (i / 120) * Math.PI * 2, major = i % 10 === 0;
+    const r1 = major ? 276 : 284, r2 = 294;
+    const x1 = (320 + Math.cos(a) * r1).toFixed(1), y1 = (320 + Math.sin(a) * r1).toFixed(1);
+    const x2 = (320 + Math.cos(a) * r2).toFixed(1), y2 = (320 + Math.sin(a) * r2).toFixed(1);
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${major ? "var(--s1)" : "rgba(255,255,255,0.22)"}" stroke-width="${major ? 1.8 : 0.9}" stroke-opacity="${major ? 0.65 : 0.5}"/>`;
+  }
+  for (let i = 0; i < 48; i++) {
+    const s = Math.sin(i * 12.9898 + 4.14) * 43758.5453, f = s - Math.floor(s);
+    const a = (i / 48) * Math.PI * 2, bull = f > 0.42;
+    const r1 = 224, r2 = 224 + 12 + f * 28;
+    const x1 = (320 + Math.cos(a) * r1).toFixed(1), y1 = (320 + Math.sin(a) * r1).toFixed(1);
+    const x2 = (320 + Math.cos(a) * r2).toFixed(1), y2 = (320 + Math.sin(a) * r2).toFixed(1);
+    candles += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${bull ? "var(--good)" : "var(--crit)"}" stroke-width="3.2" stroke-opacity="0.72" stroke-linecap="round"/>`;
+  }
+
+  wrap.innerHTML = `<div class="hud-stage">
+    <svg class="hud-disc" viewBox="0 0 640 640" aria-hidden="true">
+      <defs>
+        <radialGradient id="hudGlow"><stop offset="0%" stop-color="var(--s1)" stop-opacity="0.22"/><stop offset="65%" stop-color="var(--s2)" stop-opacity="0.06"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+      </defs>
+      <circle cx="320" cy="320" r="290" fill="url(#hudGlow)"/>
+      <circle cx="320" cy="320" r="306" fill="none" stroke="rgba(255,255,255,0.10)" stroke-dasharray="3 9"/>
+      <g class="hud-spin-a">
+        ${ticks}${candles}
+        <circle cx="320" cy="320" r="264" fill="none" stroke="var(--s1)" stroke-width="4" stroke-dasharray="150 90 120 110 180 80" stroke-opacity="0.75"/>
+        <circle cx="320" cy="320" r="264" fill="none" stroke="var(--s2)" stroke-width="2" stroke-dasharray="60 180 90 140" stroke-dashoffset="40" stroke-opacity="0.65"/>
+      </g>
+      <g class="hud-spin-b">
+        <circle cx="320" cy="320" r="190" fill="none" stroke="rgba(235,245,255,0.45)" stroke-width="2"/>
+        <circle cx="320" cy="320" r="136" fill="none" stroke="var(--s2)" stroke-width="1.5" stroke-dasharray="140 50" stroke-opacity="0.65"/>
+        <polygon points="320,144 496,320 320,496 144,320" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+        <circle cx="320" cy="320" r="56" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>
+      </g>
+    </svg>
+    <svg class="hud-globe" viewBox="0 0 200 220" aria-hidden="true">
+      <line x1="100" y1="0" x2="100" y2="220" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+      <ellipse cx="100" cy="24" rx="76" ry="20" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
+      <ellipse cx="100" cy="24" rx="54" ry="13" fill="none" stroke="rgba(255,255,255,0.15)" stroke-dasharray="2 4"/>
+      <circle cx="100" cy="134" r="58" fill="rgba(5,9,14,0.82)" stroke="var(--s1)" stroke-width="1.8"/>
+      <ellipse cx="100" cy="134" rx="58" ry="16" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="0.9"/>
+      <ellipse cx="100" cy="112" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="0.9"/>
+      <ellipse cx="100" cy="156" rx="48" ry="12" fill="none" stroke="rgba(255,255,255,0.13)" stroke-width="0.9"/>
+      <ellipse cx="100" cy="134" rx="22" ry="58" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="0.9"/>
+      <ellipse cx="100" cy="134" rx="44" ry="58" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9"/>
+    </svg>
+    <div class="hud-ring-fx" id="hud-ring-fx"></div>
+  </div>`;
+
+  window.hudRefresh = function() {
+    document.body.classList.toggle("hud-static", window.__mcOrbit === "static");
+  };
+  window.hudPulse = function(col) {
+    const r = document.getElementById("hud-ring-fx");
+    if (!r) return;
+    r.style.setProperty("--tr-col", col || "var(--s1)");
+    r.classList.remove("go");
+    void r.offsetWidth;
+    r.classList.add("go");
+  };
+  window.hudRefresh();
 })();
 
 fetch("data.json")
@@ -4088,7 +3875,6 @@ fetch("data.json")
   .then(d => {
     window.__d = d;
     render(d);
-    if (window.__hudBoot) setTimeout(window.__hudBoot, 40);
     Promise.all([
       fetch("news.json").then(r => r.ok ? r.json() : null).catch(() => null),
       fetch("fomc.json").then(r => r.ok ? r.json() : null).catch(() => null)
