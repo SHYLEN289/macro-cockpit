@@ -9,9 +9,9 @@
 :root[data-theme="emerald"],
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page:#05080b; --surf:#0b1118;
-  --glass: rgba(8, 13, 20, 0.78);
-  --glass-hi: rgba(15, 23, 34, 0.90);
+  --page:#05080b; --surf:#0c1219;
+  --glass: #0c1219;
+  --glass-hi: #141e29;
   --ink:#f1f5f9; --ink2:#9eb0c4;
   --grid: rgba(255,255,255,.08); --axis: rgba(255,255,255,.22);
   --line: rgba(255,255,255,.12); --line-hi: rgba(255,255,255,.22);
@@ -20,16 +20,13 @@
   --good:#34d399; --warn:#fbbf24; --serious:#fb923c; --crit:#fb7185;
   --up:#34d399; --down:#fb7185;
   --on-warn:#0b0b0b; --on-fill:#05140e;
-  --glow-a: rgba(16, 185, 129, 0.22);
-  --glow-b: rgba(34, 211, 238, 0.14);
-  --glow-c: rgba(244, 63, 94, 0.10);
-  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.26);
+  --card-shadow: none;
 }
 :root[data-theme="violet"] {
   color-scheme: dark;
-  --page:#06060d; --surf:#120e24;
-  --glass: rgba(14, 10, 28, 0.78);
-  --glass-hi: rgba(24, 18, 46, 0.90);
+  --page:#06060d; --surf:#110d20;
+  --glass: #110d20;
+  --glass-hi: #1c1532;
   --ink:#f3f4ff; --ink2:#b2aed2;
   --grid: rgba(255,255,255,.08); --axis: rgba(255,255,255,.22);
   --line: rgba(255,255,255,.12); --line-hi: rgba(255,255,255,.24);
@@ -38,23 +35,20 @@
   --good:#34d399; --warn:#fbbf24; --serious:#fb923c; --crit:#fb7185;
   --up:#34d399; --down:#fb7185;
   --on-warn:#0b0b0b; --on-fill:#07090e;
-  --glow-a: rgba(139, 92, 246, 0.26);
-  --glow-b: rgba(236, 72, 153, 0.16);
-  --glow-c: rgba(52, 211, 153, 0.12);
+  --card-shadow: none;
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --page:#f4f6f9; --surf:#ffffff;
-  --glass: rgba(255, 255, 255, 0.94);
-  --glass-hi: #ffffff;
+  --glass: #ffffff;
+  --glass-hi: #f1f5f9;
   --ink:#16191f; --ink2:#5e6673;
   --grid:#e5e7eb; --axis:#bfc5ce; --line:rgba(15,23,42,.10); --line-hi:rgba(15,23,42,.20); --wash:rgba(15,23,42,.04);
   --s1:#257de0; --s2:#f47230; --s3:#00b894;
   --good:#0aac23; --warn:#fbb315; --serious:#f18a59; --crit:#dc3c3d;
   --up:#006c10; --down:#b92a2c;
   --on-warn:#0b0b0b; --on-fill:#ffffff;
-  --blur: none;
-  --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --card-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -62,7 +56,7 @@ body {
   margin: 0; min-height: 100vh; color: var(--ink);
   background: var(--page);
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .wrap { position: relative; z-index: 1; max-width: 1600px; margin: 0 auto; padding: 14px 20px 56px; }
@@ -151,8 +145,8 @@ button { font: inherit; color: inherit; }
 .banner { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--glass); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; box-shadow: var(--card-shadow); }
 .banner.err { border-left-color: var(--crit); }
 
-/* frosted cards */
-.card { background: var(--glass); background-image: linear-gradient(155deg, rgba(255,255,255,0.04), transparent 48%); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--card-shadow); transition: border-color .18s ease; }
+/* cards */
+.card { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
 .card:hover { border-color: var(--line-hi); }
 :root:not([data-theme="light"]) .card.posture { border-top: 2px solid var(--s1); }
 .grid { display: grid; gap: 14px; }
@@ -539,13 +533,14 @@ function lineChart(el, cfg) {
     hit.addEventListener("pointermove", show); hit.addEventListener("pointerdown", show); hit.addEventListener("pointerleave", hide);
   };
   draw();
-  let lastW = el.clientWidth, roRaf = 0;
-  new ResizeObserver(() => {
+  if (el._ro) el._ro.disconnect();
+  let lastW = el.clientWidth;
+  el._ro = new ResizeObserver(() => {
+    if (!el.isConnected) { el._ro.disconnect(); return; }
     const w = el.clientWidth;
-    if (w > 0 && Math.abs(w - lastW) > 2 && !roRaf) {
-      roRaf = requestAnimationFrame(() => { roRaf = 0; lastW = el.clientWidth; if (el.isConnected) draw(); });
-    }
-  }).observe(el);
+    if (w > 0 && Math.abs(w - lastW) > 6) { lastW = w; draw(); }
+  });
+  el._ro.observe(el);
 }
 
 /* ---------- sections ---------- */
@@ -3611,6 +3606,7 @@ function switchTabSmooth(d) {
 }
 
 function render(d) {
+  const t0 = performance.now();
   const m = d.meta, age = Math.round((Date.now() - new Date(m.as_of + "T00:00:00Z").getTime()) / 864e5);
   const stale = age > 4, view = curView();
   POST.length = 0;
@@ -3626,7 +3622,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v9</span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v10</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3663,6 +3659,7 @@ function render(d) {
   initTheme();
   initRefresh();
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
+  const pf = $("#mc-perf"); if (pf) pf.textContent = `(${Math.round(performance.now() - t0)}ms)`;
 }
 window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); });
 
@@ -3715,9 +3712,20 @@ try {
   document.documentElement.setAttribute("data-theme", (t0 === "violet" || t0 === "light" || t0 === "emerald") ? t0 : "emerald");
 } catch (e) { /* ignore */ }
 
-fetch("data.json")
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+window.addEventListener("error", ev => {
+  const m = $("#rfmsg") || $("#app");
+  if (m) m.textContent = "JS error: " + (ev.message || "unknown");
+});
+
+const ac = typeof AbortController !== "undefined" ? new AbortController() : null;
+const tmo = ac ? setTimeout(() => ac.abort(), 15000) : null;
+const appEl = $("#app");
+if (appEl) appEl.innerHTML = `<p class="muted">Loading data.json…</p>`;
+
+fetch("data.json", ac ? { signal: ac.signal } : {})
+  .then(r => { if (tmo) clearTimeout(tmo); if (!r.ok) throw new Error("HTTP " + r.status); if (appEl) appEl.innerHTML = `<p class="muted">Parsing data.json…</p>`; return r.json(); })
   .then(d => {
+    if (appEl) appEl.innerHTML = `<p class="muted">Rendering dashboard…</p>`;
     window.__d = d;
     render(d);
     Promise.all([
@@ -3738,7 +3746,8 @@ fetch("data.json")
       }
     });
   }).catch(err => {
-  $("#app").innerHTML = `<div class="banner err"><b>Could not load data.json.</b> ${esc(err.message)}. If you opened this file straight from your computer, browsers block it. Serve the folder instead (run <code>python3 -m http.server</code> inside docs) or open the GitHub Pages address.</div>`;
+  if (tmo) clearTimeout(tmo);
+  $("#app").innerHTML = `<div class="banner err"><b>Could not load data.json.</b> ${esc(err.name === "AbortError" ? "Request timed out after 15s (slow network or GitHub CDN)." : err.message)} <button class="btn" onclick="location.reload()">Retry</button></div>`;
 });
 </script>
 </body>
