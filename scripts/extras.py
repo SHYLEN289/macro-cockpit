@@ -774,7 +774,17 @@ def fetch_consensus(http_get, errors):
     return items
 
 
-def build_ff_events(items):
+def build_ff_events(items, fomc_path=None):
+    fomc_rates = {}
+    if fomc_path and Path(fomc_path).exists():
+        try:
+            fm = json.loads(Path(fomc_path).read_text(encoding="utf-8"))
+            for st in fm.get("statements") or []:
+                rt = st.get("rate")
+                if st.get("date") and isinstance(rt, list) and len(rt) == 2 and rt[1] is not None:
+                    fomc_rates[st["date"]] = f"{float(rt[1]):.2f}%"
+        except Exception:  # noqa: BLE001
+            pass
     out = []
     for it in items:
         imp = str(it.get("impact", "Low")).strip().capitalize()
@@ -789,6 +799,8 @@ def build_ff_events(items):
         fc = str(it.get("forecast", "") or "").strip()
         pv = str(it.get("previous", "") or "").strip()
         ac = str(it.get("actual", "") or "").strip()
+        if not ac and cty == "USD" and "federal funds rate" in title.lower() and d_str in fomc_rates:
+            ac = fomc_rates[d_str]
         if not title:
             continue
         rid = _ff_match(title) if cty == "USD" else None
@@ -1075,7 +1087,8 @@ def build_all(raw, cfg, today, http_get, errors, demo, S, post_level=None, regim
         ff_items = fetch_consensus(http_get, errors)
         store = update_store(store, ff_items, today)
         if out["calendar"] is not None:
-            out["calendar"]["ff_events"] = build_ff_events(ff_items)
+            fomc_p = Path(cal_path).parent / "docs" / "fomc.json" if cal_path else None
+            out["calendar"]["ff_events"] = build_ff_events(ff_items, fomc_p)
     out["consensus_store"] = store
     out["releases"] = build_releases(raw, init, out["calendar"], store) if out["calendar"] else []
     return out
