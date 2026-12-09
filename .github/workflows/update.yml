@@ -27,6 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Build FOMC statements and dot plot
+        continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+        run: python scripts/fomc.py
       - name: Build data.json
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
@@ -36,11 +41,6 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python scripts/news.py
-      - name: Build FOMC statements and dot plot
-        continue-on-error: true
-        env:
-          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
-        run: python scripts/fomc.py
       - name: Commit changes
         run: |
           git config user.name "macro-bot"
