@@ -2636,6 +2636,13 @@ function calMapEventToRels(name, R) {
   return [];
 }
 
+function calFomcActual(e) {
+  if (!e || e.ff_actual || (e.country && e.country !== "USD") || !/federal funds rate/i.test(e.title || "")) return null;
+  const st = (window.__fomc && window.__fomc.statements || []).find(s => s.date === e.date);
+  const rt = st ? fmRate(st) : null;
+  return rt && rt[1] != null ? { num: rt[1], text: nf(rt[1], 2) + "%" } : null;
+}
+
 function calBuildRows(d, c, scope) {
   const R = d.releases || [], byId = new Map(R.map(r => [r.id, r])), t = etToday();
   if (scope === "latest") {
@@ -2659,9 +2666,10 @@ function calBuildRows(d, c, scope) {
       const fcKey = r && e.period ? (r.id + "|" + e.period) : null;
       const manualFc = fcKey ? toNum(FC[fcKey]) : null;
       const fcNum = e.forecast ? toNum(e.forecast) : (pt && pt.e != null ? pt.e : manualFc);
-      const acNum = pt ? pt.a : (e.ff_actual ? toNum(e.ff_actual) : null);
+      const fb = calFomcActual(e);
+      const acNum = pt ? pt.a : (e.ff_actual ? toNum(e.ff_actual) : (fb ? fb.num : null));
       // Only show Actual once released (matching exact period or past ff_actual) — NEVER put previous print in Actual
-      const acText = pt ? uStr(pt.a, r) : (e.ff_actual || "");
+      const acText = pt ? uStr(pt.a, r) : (e.ff_actual || (fb ? fb.text : ""));
       const fcText = e.forecast || (fcNum != null && r ? uStr(fcNum, r) : "");
       const pvText = e.previous || (r && e.date >= t && e.date === r.next_date ? uStr(r.actual, r) : "");
       return { date: e.date, time: e.time, country: e.country || "USD", impact: e.impact, title: e.title, r, period: e.period, acNum, acText, fcNum, fcText, pvText, fcKey, note: "" };
@@ -2682,10 +2690,11 @@ function calBuildRows(d, c, scope) {
         const fcKey = r && fe.period ? (r.id + "|" + fe.period) : null;
         const manualFc = fcKey ? toNum(FC[fcKey]) : null;
         const fcNum = fe.forecast ? toNum(fe.forecast) : (pt && pt.e != null ? pt.e : manualFc);
-        const acNum = pt ? pt.a : (fe.ff_actual ? toNum(fe.ff_actual) : null);
+        const fb = calFomcActual(fe);
+        const acNum = pt ? pt.a : (fe.ff_actual ? toNum(fe.ff_actual) : (fb ? fb.num : null));
         rows.push({
           date: fe.date, time: fe.time, country: fe.country || "USD", impact: fe.impact, title: fe.title, r, period: fe.period,
-          acNum, acText: pt ? uStr(pt.a, r) : (fe.ff_actual || ""), fcNum, fcText: fe.forecast || (fcNum != null && r ? uStr(fcNum, r) : ""),
+          acNum, acText: pt ? uStr(pt.a, r) : (fe.ff_actual || (fb ? fb.text : "")), fcNum, fcText: fe.forecast || (fcNum != null && r ? uStr(fcNum, r) : ""),
           pvText: fe.previous || "", fcKey, note: "",
         });
       });
@@ -2799,7 +2808,7 @@ function viewCalendar(d) {
   return `${secHead("Economic calendar", "Forex-Factory layout with Surprise column, clickable 📁 beginner guides, and 📊 historical charts.")}${blk}${pendingHtml}
     <div class="calbar">
       <div class="calbar-grp">${spBtn("week", "This & next week")}${spBtn("all", "Upcoming (12 months)")}${spBtn("latest", "Latest released prints")}</div>
-      <div class="calbar-grp">${imBtn("all", "All impact")}${imBtn("hm", "High + Med")}${imBtn("hi", "High only")}</div>
+      <div class="calbar-grp">${imBtn("all", "All impact")}${imBtn("hm", "High + Med")}${imBtn("hi", "High only")}<a class="nwpill" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener" style="text-decoration:none" title="Real-time second-by-second prints on Forex Factory">Live FF ↗</a></div>
     </div>
     <div class="card"><div class="scroll"><table class="rel cal-ff">
       <tr><th class="tal">Date</th><th class="tal">Time</th><th class="c">Imp</th><th class="tal">Event</th><th class="c">Guide</th><th>Actual</th><th>Forecast</th><th>Previous</th><th class="tal">Surprise</th><th class="c">Graph</th></tr>
@@ -3745,7 +3754,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v14</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v16</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3891,7 +3900,7 @@ fetch("data.json?" + _nocache, ac ? { signal: ac.signal, cache: "no-store" } : {
       const nb = $("#mc-news-badge");
       if (nb && n && Array.isArray(n.items)) { nb.textContent = n.items.length; nb.style.display = ""; }
       const v = curView();
-      if (v === "news" || v === "fomc" || v === "story" || v === "cycle") {
+      if (v === "news" || v === "fomc" || v === "story" || v === "cycle" || v === "calendar") {
         const host = $("#mc-view-host");
         if (host) {
           POST.length = 0;
