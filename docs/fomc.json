@@ -1,6 +1,6 @@
 {
  "mode": "live",
- "generated_at": "2026-12-09 11:01 UTC",
+ "generated_at": "2026-12-09 19:44 UTC",
  "next_decision": "2026-12-09",
  "statements": [
   {
@@ -299,6 +299,41 @@
     "guidance": "Data-dependent hold",
     "bs": "Ample reserves policy",
     "dissents": "2 hawk dissents",
+    "tone": "hawk"
+   }
+  },
+  {
+   "date": "2026-12-09",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "paras": [
+    "The Committee decided to raise the target range for the federal funds rate by 1/4 percentage point to 4 to 4-1/4 percent, in support of the Federal Reserve's dual mandate. The Committee is continuing its policy of maintaining ample reserves in the banking system.",
+    "Economic activity is expanding at a strong pace. While uncertainty remains elevated owing, in part, to geopolitical developments, domestic spending has been resilient. Productivity growth is strong, and capital investment is robust. Job gains have kept pace with the workforce, and the unemployment rate has changed little.",
+    "Inflation remains elevated. Today's policy action will help support a timely return of inflation to the Committee's 2 percent goal. The Committee will deliver price stability."
+   ],
+   "rate": [
+    4.0,
+    4.25
+   ],
+   "vote": null,
+   "dissent_hawk": false,
+   "dissent_dove": false,
+   "phr": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    false,
+    true
+   ],
+   "stance": {
+    "action": "Hike +25bp",
+    "growth": "Strong pace",
+    "inflation": "Elevated \u00b7 firm on 2%",
+    "guidance": "Restrictive urgency",
+    "bs": "Ample reserves policy",
+    "dissents": "Unanimous / omitted",
     "tone": "hawk"
    }
   }
@@ -1106,6 +1141,104 @@
    "score": 2.0,
    "label": "More hawkish",
    "n_changed": 5
+  },
+  "2026-12-09": {
+   "prev_date": "2026-10-28",
+   "date": "2026-12-09",
+   "same": 7,
+   "items": [
+    {
+     "type": "chg",
+     "tokens": [
+      [
+       "=",
+       "The Committee decided to"
+      ],
+      [
+       "-",
+       "maintain"
+      ],
+      [
+       "+",
+       "raise"
+      ],
+      [
+       "=",
+       "the target range for the federal funds rate"
+      ],
+      [
+       "-",
+       "at 3-3/4"
+      ],
+      [
+       "+",
+       "by 1/4 percentage point"
+      ],
+      [
+       "=",
+       "to 4"
+      ],
+      [
+       "+",
+       "to 4-1/4"
+      ],
+      [
+       "=",
+       "percent, in support of the Federal Reserve's dual mandate."
+      ]
+     ],
+     "tone": 2,
+     "hits": [
+      "raise the target range"
+     ]
+    },
+    {
+     "type": "chg",
+     "tokens": [
+      [
+       "-",
+       "The accumulation of more information"
+      ],
+      [
+       "+",
+       "Today's policy action"
+      ],
+      [
+       "=",
+       "will help"
+      ],
+      [
+       "-",
+       "the Committee determine the policy stance appropriate to ensure"
+      ],
+      [
+       "+",
+       "support"
+      ],
+      [
+       "=",
+       "a timely return of inflation to the Committee's 2 percent goal."
+      ]
+     ],
+     "tone": -0.4,
+     "hits": [
+      "accumulation of more information"
+     ]
+    },
+    {
+     "type": "del",
+     "text": "Voting against the monetary policy action were Lisa D. Cook and Beth M. Hammack, who preferred to raise the target range for the federal funds rate by 1/4 percentage point at this meeting.",
+     "tone": -3.8,
+     "hits": [
+      "raise the target range",
+      "preferred to raise"
+     ]
+    }
+   ],
+   "rate_change_bp": 25,
+   "score": 0.8,
+   "label": "Little changed",
+   "n_changed": 3
   }
  },
  "sep": [
@@ -1336,7 +1469,41 @@
     "2029": 3.6
    },
    "lr": 3.2,
-   "dots": null
+   "dots": {
+    "2026": {
+     "4.125": 18
+    },
+    "2027": {
+     "4.875": 8,
+     "4.625": 9,
+     "3.625": 1
+    },
+    "2028": {
+     "4.875": 1,
+     "4.625": 3,
+     "4.375": 2,
+     "4.125": 5,
+     "3.875": 5,
+     "3.625": 1
+    },
+    "2029": {
+     "4.125": 2,
+     "3.875": 6,
+     "3.625": 4,
+     "3.375": 3,
+     "3.125": 2
+    },
+    "LR": {
+     "4": 1,
+     "3.875": 2,
+     "3.625": 3,
+     "3.5": 3,
+     "3.375": 3,
+     "3.25": 2,
+     "3.125": 1,
+     "3": 3
+    }
+   }
   }
  ],
  "track": [
@@ -1373,7 +1540,5 @@
    "dove"
   ]
  ],
- "errors": [
-  "Dot distribution 2026-12-09: HTTPError HTTP Error 404: Not Found"
- ]
+ "errors": []
 }
