@@ -1639,7 +1639,7 @@ function fmFrac(s) {
 function fmRate(s) {
   if (s && Array.isArray(s.rate) && s.rate.length === 2) return s.rate;
   const txt = ((s && s.paras) || []).join(" ").replace(/[\u2010-\u2015\u2212]/g, "-");
-  const m = txt.match(/target range for the federal funds rate(?:\s+by\s+[\d\-/ ]+\s+percentage\s+points?)?\s+(?:at|to)\s+([\d\-/ ]+?)\s+to\s+([\d\-/ ]+?)\s+percent/i);
+  const m = txt.match(/target range for the federal funds rate(?:\s+by\s+[\d\-/ ]+\s+(?:percentage|basis)\s+points?)?\s+(?:at|to)\s+([\d\-/ ]+?)\s+to\s+([\d\-/ ]+?)\s+percent/i);
   if (!m) return null;
   const a = fmFrac(m[1]), b = fmFrac(m[2]);
   return isFinite(a) && isFinite(b) ? [a, b] : null;
@@ -1682,7 +1682,10 @@ function fomcStatement(F, d) {
   });
   const selHtml = cmpDates.length > 1 ? `<select id="fm-sel" aria-label="Choose statement comparison" style="font:inherit;font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid var(--axis);background:var(--page);color:var(--ink)">${cmpDates.map(dt => `<option value="${esc(dt)}"${dt === selDate ? " selected" : ""}>${esc(dt)}</option>`).join("")}</select>` : "";
   POST.push(() => { const s = $("#fm-sel"); if (s) s.addEventListener("change", () => { window.__fomcDate = s.value; const y = window.scrollY; render(d); window.scrollTo(0, y); }); });
-  let h = `<div class="card"><div class="cardhead"><p class="big" style="margin:0"><b>${esc(cur.date)} vs ${esc(df.prev_date)}: ${t[1]}.</b></p>${selHtml}</div>
+  const I = fomcInfo(d), etT = etToday();
+  const pendingToday = I.nx && I.nx.date === etT && !st.some(x => x.date === etT) && etMin() >= 840;
+  const pendingBanner = pendingToday ? `<div class="flag warn2" style="margin-bottom:12px"><div><b>Showing previous FOMC meeting (${esc(cur.date)})</b> — today's (${esc(etT)} ET) statement has not landed in <code>fomc.json</code> yet${F.generated_at ? ` (fomc.json built ${esc(F.generated_at)})` : ""}. Click <b>Refresh</b>, or trigger <b>Run update</b> in GitHub Actions if delayed.</div></div>` : "";
+  let h = `${pendingBanner}<div class="card"><div class="cardhead"><p class="big" style="margin:0"><b>${esc(cur.date)} vs ${esc(df.prev_date)}: ${t[1]}.</b></p>${selHtml}</div>
     <ul class="small" style="margin-top:8px"><li>Rate decision: <b>${esc(decTxt)}</b>. Target range ${rate}.</li>
     <li>${cleanItems.length} sentence${cleanItems.length === 1 ? "" : "s"} changed, ${df.same} stayed the same.</li>
     ${cur.vote ? `<li>Vote ${cur.vote[0]} to ${cur.vote[1]}${cur.dissent_hawk ? ", with hawkish dissent in favour of a HIKE" : ""}${cur.dissent_dove ? ", with dovish dissent in favour of a CUT" : ""}.</li>` : (cur.dissent_hawk || cur.dissent_dove) ? `<li>Dissents: <b>${esc(fmStance(cur).dissents)}</b>.</li>` : ""}
@@ -2097,7 +2100,7 @@ function viewFomc(d) {
   const head = `<div class="card"><p class="big"><b>${nx ? (I.days === 0 ? "FOMC decision is TODAY." : `Next FOMC decision in ${I.days} day${I.days === 1 ? "" : "s"}.`) : "No upcoming FOMC date in the calendar."}</b> ${nx ? esc(when) + "." : ""}</p>
     <ul class="small">${nx ? `<li>${I.sep ? "This meeting includes the Summary of Economic Projections and the dot plot." : "No dot plot at this meeting. Projections come in March, June, September and December."}</li>` : ""}
       ${bo ? `<li>${bo.active ? `Fed blackout is on until ${esc(bo.end)}. Officials are not speaking, so data and headlines carry more weight.` : `Blackout starts ${esc(bo.start)}.`}</li>` : ""}
-      ${waiting ? `<li><b>Waiting for the 2:00 pm statement.</b> Within minutes after release the page fills in by itself: the bot checks after 2:00 pm, then press Refresh. It compares the new statement with the last one and, in a projection meeting, adds the new dots.</li>` : ""}
+      ${waiting ? `<li><b>${etMin() >= 840 ? "2:00 pm ET release window has passed." : "Waiting for the 2:00 pm ET statement."}</b> ${etMin() >= 840 ? "If the Fed already released today's statement and dots, press Refresh (or trigger FOMC watch / Run update on GitHub if delayed)." : "After release the bot checks 2:00–2:45 pm ET and updates statement diffs + dot plot; press Refresh once committed."}</li>` : ""}
       ${out && nx.date === today ? `<li><b>The statement is out.</b> The comparison below is for today.</li>` : ""}
       ${I.nextMins ? `<li>Minutes: ${esc(I.nextMins.date)} at ${esc(I.nextMins.time)} ET.</li>` : ""}</ul></div>`;
   POST.push(() => {
@@ -2790,7 +2793,10 @@ function viewCalendar(d) {
     }));
   });
 
-  return `${secHead("Economic calendar", "Forex-Factory layout with Surprise column, clickable 📁 beginner guides, and 📊 historical charts.")}${blk}
+  const pendingAct = scope === "week" && list.some(x => !x.isDateLabel && evIsPast(x.date, x.time) && !x.acText && (x.fcText || x.pvText));
+  const pendingHtml = pendingAct ? `<div class="flag warn2" style="margin-bottom:14px"><div><b>Actuals pending sync:</b> One or more already-released prints below still show <code>—</code> because <code>data.json</code> was last built ${fmtBuiltLocal(d.meta && d.meta.generated_at)}. Click <b>Run update</b> → Run workflow, wait ~1 min, then press <b>Refresh</b>.</div></div>` : "";
+
+  return `${secHead("Economic calendar", "Forex-Factory layout with Surprise column, clickable 📁 beginner guides, and 📊 historical charts.")}${blk}${pendingHtml}
     <div class="calbar">
       <div class="calbar-grp">${spBtn("week", "This & next week")}${spBtn("all", "Upcoming (12 months)")}${spBtn("latest", "Latest released prints")}</div>
       <div class="calbar-grp">${imBtn("all", "All impact")}${imBtn("hm", "High + Med")}${imBtn("hi", "High only")}</div>
@@ -3739,7 +3745,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v12</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v13</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3786,16 +3792,17 @@ function initRefresh() {
   if (window.__rfmsg) m.textContent = window.__rfmsg;
   b.addEventListener("click", () => {
     b.disabled = true; b.textContent = "Loading...";
-    const old = window.__d && window.__d.meta.generated_at, oldN = window.__news && window.__news.generated_at;
+    const old = window.__d && window.__d.meta.generated_at, oldN = window.__news && window.__news.generated_at, oldF = window.__fomc && window.__fomc.generated_at;
     Promise.all([
       fetch("data.json?" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
       fetch("news.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch("fomc.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
     ]).then(([d, n, f]) => {
       window.__fomc = f || window.__fomc;
-      const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN);
+      const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN) || (f && f.generated_at !== oldF);
       window.__d = d; window.__news = n;
-      window.__rfmsg = changed ? "Updated. Built " + d.meta.generated_at + "." : "Already the latest (" + d.meta.generated_at + ").";
+      const newerF = f && f.generated_at && f.generated_at !== oldF ? ` · FOMC ${f.generated_at}` : "";
+      window.__rfmsg = changed ? "Updated. Built " + d.meta.generated_at + newerF + "." : "Already the latest (" + d.meta.generated_at + ").";
       render(d);
     }).catch(e => { b.disabled = false; b.textContent = "Refresh"; m.textContent = "Could not refresh: " + e.message; });
   });
@@ -3839,15 +3846,16 @@ const tmo = ac ? setTimeout(() => ac.abort(), 15000) : null;
 const appEl = $("#app");
 if (appEl) appEl.innerHTML = `<p class="muted">Loading data.json…</p>`;
 
-fetch("data.json", ac ? { signal: ac.signal } : {})
+const _nocache = Date.now();
+fetch("data.json?" + _nocache, ac ? { signal: ac.signal, cache: "no-store" } : { cache: "no-store" })
   .then(r => { if (tmo) clearTimeout(tmo); if (!r.ok) throw new Error("HTTP " + r.status); if (appEl) appEl.innerHTML = `<p class="muted">Parsing data.json…</p>`; return r.json(); })
   .then(d => {
     if (appEl) appEl.innerHTML = `<p class="muted">Rendering dashboard…</p>`;
     window.__d = d;
     render(d);
     Promise.all([
-      fetch("news.json").then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch("fomc.json").then(r => r.ok ? r.json() : null).catch(() => null)
+      fetch("news.json?" + _nocache, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch("fomc.json?" + _nocache, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null)
     ]).then(([n, f]) => {
       window.__news = n; window.__fomc = f;
       const nb = $("#mc-news-badge");
