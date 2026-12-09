@@ -1,12 +1,16 @@
 name: Update market news
 on:
   schedule:
-    - cron: "30 0 * * 1-5"    # Asia session / Tokyo open
-    - cron: "0 7 * * 1-5"     # London open / Europe prep
-    - cron: "0 12 * * 1-5"    # Pre-market New York (~7-8am ET)
-    - cron: "0 15 * * 1-5"    # Post US open & 10am data (~10-11am ET)
-    - cron: "0 18 * * 1-5"    # NY afternoon / Treasury auctions (~1-2pm ET)
-    - cron: "0 22 * * 0"      # Sunday futures open
+    - cron: "37 0 * * 1-5"    # Asia session / Tokyo open
+    - cron: "18 4 * * 1-5"    # Post-BOJ / Asia midday
+    - cron: "12 7 * * 1-5"    # London open / Europe prep
+    - cron: "18 12 * * 1-5"   # Pre-market NY / ECB window
+    - cron: "52 13 * * 1-5"   # Post US 8:30am macro headlines
+    - cron: "18 15 * * 1-5"   # Post US open & 10am data
+    - cron: "22 17 * * 1-5"   # NY midday / auctions
+    - cron: "22 19 * * 1-5"   # NY afternoon / 2pm FOMC headlines
+    - cron: "32 21 * * 1-5"   # Post NY close wrap
+    - cron: "37 22 * * 0"     # Sunday futures open
   workflow_dispatch: {}
 permissions:
   contents: write
