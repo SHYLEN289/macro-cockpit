@@ -12,6 +12,7 @@ Environment:
                    endpoint, which works but is less official.
 """
 import argparse
+import concurrent.futures
 import csv
 import datetime as dt
 import json
@@ -21,6 +22,7 @@ import random
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -46,6 +48,11 @@ def http_get(url, tries=3, timeout=30):
             req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (400, 403, 404):
+                break
+            time.sleep(1.5 * (i + 1))
         except Exception as e:  # noqa: BLE001
             last = e
             time.sleep(1.5 * (i + 1))
@@ -80,29 +87,47 @@ def load_live(cfg):
     key = os.environ.get("FRED_API_KEY", "").strip()
     raw, errors = {}, []
     hy = cfg.get("history_years", {})
-    for k, sid in cfg["fred"].items():
+
+    def _one_fred(item):
+        k, sid = item
         years = hy.get(k, hy.get("default", 3))
         start = (TODAY - dt.timedelta(days=int(365.25 * years))).isoformat()
-        try:
-            s = fetch_fred(sid, start, key)
-            if not s:
-                raise RuntimeError("empty series")
-            raw[k] = s
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"FRED {sid}: {e}")
+        s = fetch_fred(sid, start, key)
+        if not s:
+            raise RuntimeError("empty series")
+        return k, s
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(_one_fred, item): item[1] for item in cfg["fred"].items()}
+        for fut in concurrent.futures.as_completed(futs):
+            sid = futs[fut]
+            try:
+                k, s = fut.result()
+                raw[k] = s
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"FRED {sid}: {e}")
+
     yr = cfg.get("yahoo_range", {})
     symbols = dict(cfg["yahoo"])
     for inst in cfg["instruments"]:
         symbols["inst_" + inst["id"]] = inst["yahoo"]
-    for k, sym in symbols.items():
-        try:
-            s = fetch_yahoo(sym, yr.get(k, yr.get("default", "2y")))
-            if not s:
-                raise RuntimeError("empty series")
-            raw[k] = s
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"Yahoo {sym}: {e}")
-        time.sleep(0.4)
+
+    def _one_yahoo(item):
+        k, sym = item
+        s = fetch_yahoo(sym, yr.get(k, yr.get("default", "2y")))
+        if not s:
+            raise RuntimeError("empty series")
+        return k, s
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(_one_yahoo, item): item[1] for item in symbols.items()}
+        for fut in concurrent.futures.as_completed(futs):
+            sym = futs[fut]
+            try:
+                k, s = fut.result()
+                raw[k] = s
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"Yahoo {sym}: {e}")
     return raw, errors
 
 
@@ -1125,6 +1150,91 @@ def append_history(row):
             w.writerow({k: x.get(k, "") for k in header})
 
 
+def _ny_offset_for_day(d):
+    try:
+        from zoneinfo import ZoneInfo
+        return ZoneInfo("America/New_York")
+    except Exception:  # noqa: BLE001
+        mar1 = dt.date(d.year, 3, 1)
+        dst_s = mar1 + dt.timedelta(days=(6 - mar1.weekday()) % 7 + 7)
+        nov1 = dt.date(d.year, 11, 1)
+        dst_e = nov1 + dt.timedelta(days=(6 - nov1.weekday()) % 7)
+        return dt.timezone(dt.timedelta(hours=-4 if dst_s <= d < dst_e else -5))
+
+
+def _parse_ny_time(date_str, time_str):
+    import re
+    m = re.match(r"^\s*(\d{1,2}):(\d{2})\s*(am|pm)\s*$", str(time_str or ""), re.I)
+    if not m:
+        return None
+    h, mi, ap = int(m.group(1)) % 12, int(m.group(2)), m.group(3).lower()
+    if ap == "pm":
+        h += 12
+    d = dt.date.fromisoformat(date_str)
+    return dt.datetime(d.year, d.month, d.day, h, mi, tzinfo=_ny_offset_for_day(d))
+
+
+def release_due():
+    """True when a High/Med calendar release just passed (<=2h ago) and data.json hasn't synced after it."""
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    ny_tz = _ny_offset_for_day(now_utc.date())
+    ny_now = now_utc.astimezone(ny_tz)
+    today_ny = ny_now.date().isoformat()
+    old = None
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            old = None
+    if not old or (old.get("meta") or {}).get("mode") != "live":
+        return True
+    try:
+        built_utc = dt.datetime.strptime(old["meta"]["generated_at"], "%Y-%m-%d %H:%M UTC").replace(tzinfo=dt.timezone.utc)
+    except Exception:  # noqa: BLE001
+        return True
+    if (now_utc - built_utc).total_seconds() < 8 * 60:
+        return False
+
+    cands = []
+    for e in (old.get("calendar") or {}).get("ff_events") or []:
+        if e.get("date") != today_ny or e.get("impact") not in ("High", "Medium"):
+            continue
+        ev_ny = _parse_ny_time(today_ny, e.get("time"))
+        if ev_ny:
+            has_num = bool(e.get("forecast") or e.get("previous"))
+            cands.append((ev_ny.astimezone(dt.timezone.utc), has_num and not e.get("ff_actual")))
+
+    try:
+        cal = json.loads((ROOT / "calendar.json").read_text(encoding="utf-8"))
+        for k, t_et in [("cpi", "8:30 am"), ("nfp", "8:30 am"), ("ppi", "8:30 am"), ("retail_sales_approx", "8:30 am"), ("pce_approx", "8:30 am")]:
+            if today_ny in (cal.get(k) or []):
+                ev_ny = _parse_ny_time(today_ny, t_et)
+                if ev_ny:
+                    cands.append((ev_ny.astimezone(dt.timezone.utc), False))
+        for m in cal.get("fomc") or []:
+            if m.get("end") == today_ny and m.get("decision", True):
+                ev_ny = _parse_ny_time(today_ny, "2:00 pm")
+                if ev_ny:
+                    cands.append((ev_ny.astimezone(dt.timezone.utc), False))
+        for m in cal.get("ecb") or []:
+            if m.get("end") == today_ny:
+                ev_ny = _parse_ny_time(today_ny, "8:15 am")
+                if ev_ny:
+                    cands.append((ev_ny.astimezone(dt.timezone.utc), False))
+        for m in cal.get("boj") or []:
+            if m.get("end") == today_ny:
+                cands.append((dt.datetime(ny_now.year, ny_now.month, ny_now.day, 3, 30, tzinfo=dt.timezone.utc), False))
+    except Exception:  # noqa: BLE001
+        pass
+
+    for ev_utc, missing_actual in cands:
+        age_s = (now_utc - ev_utc).total_seconds()
+        if 0 <= age_s <= 7200:
+            if built_utc < ev_utc or (missing_actual and age_s >= 120):
+                return True
+    return False
+
+
 # --------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
@@ -1132,7 +1242,13 @@ def main():
                     help="synthetic data, no internet (calm or stress)")
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--no-history", action="store_true")
+    ap.add_argument("--check-release", action="store_true",
+                    help="exit after printing due=true/false without fetching")
     a = ap.parse_args()
+    if a.check_release:
+        due = release_due()
+        print("due=true" if due else "due=false")
+        return
     cfg = json.loads(CONFIG.read_text())
     raw, errors = load_demo(cfg, a.demo) if a.demo else load_live(cfg)
     if not a.demo and not any(k in raw for k in ("dgs10", "hy")):
