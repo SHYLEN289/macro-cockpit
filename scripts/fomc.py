@@ -31,7 +31,7 @@ UA = {"User-Agent": "Mozilla/5.0 (macro-cockpit fomc bot)"}
 
 # Decision days (day 2 of each meeting). The statement is released at 2:00 pm ET that day.
 PAST = ["2025-01-29", "2025-03-19", "2025-05-07", "2025-06-18", "2025-07-30", "2025-09-17", "2025-10-29", "2025-12-10",
-        "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28"]
+        "2026-01-28", "2026-03-18", "2026-04-29", "2026-06-17", "2026-07-29", "2026-09-16", "2026-10-28", "2026-12-09"]
 SEP_MONTHS = (3, 6, 9, 12)
 KEEP = 9  # statements kept on the page
 
@@ -267,7 +267,7 @@ def build_stmt_obj(date, paras, url):
     norm_txt = norm_dash(text)
     rate = None
     m = re.search(
-        r"target range for the federal funds rate(?:\s+by\s+[\d\-/ ]+\s+percentage\s+points?)?\s+(?:at|to)\s+([\d\-/ ]+?)\s+to\s+([\d\-/ ]+?)\s+percent",
+        r"target range for the federal funds rate(?:\s+by\s+[\d\-/ ]+\s+(?:percentage|basis)\s+points?)?\s+(?:at|to)\s+([\d\-/ ]+?)\s+to\s+([\d\-/ ]+?)\s+percent",
         norm_txt,
         re.I,
     )
@@ -368,8 +368,11 @@ def parse_dots(page):
         data, head = [], None
         for r in rows:
             m = re.match(r"^(\d\.\d{1,3})", r[0])
-            if m and 1.0 <= float(m.group(1)) <= 7.0 and all(re.fullmatch(r"\d*", c.replace("–", "")) for c in r[1:5]) and len(r) >= 4:
-                data.append([float(m.group(1))] + [int(c) if c.isdigit() else 0 for c in r[1:5]])
+            if m and 1.0 <= float(m.group(1)) <= 7.0 and len(r) >= 5:
+                cleaned = [norm_dash(c).strip() for c in r[1:]]
+                if all(re.fullmatch(r"(?:\d+|-+)?", c) for c in cleaned):
+                    nums = [int(c) if c.isdigit() else 0 for c in cleaned]
+                    data.append([float(m.group(1))] + nums[:5])
             elif not data and any(re.search(r"20\d\d", c) for c in r):
                 head = r
         if len(data) >= 6 and sum(sum(d[1:]) for d in data) >= 30:
@@ -378,45 +381,68 @@ def parse_dots(page):
     if not best:
         return None
     head, data = best
+    ncols = min(len(data[0]) - 1, 5)
     years = re.findall(r"20\d\d", " ".join(head or []))
-    cols = (years[:3] if len(years) >= 3 else []) + ["LR"]
+    ny = max(3, ncols - 1)
+    cols = (years[:ny] if len(years) >= ny else []) + ["LR"]
     if len(cols) < 4:
         return None
-    return {cols[i]: {f"{d[0]:.3f}".rstrip("0").rstrip("."): d[i + 1] for d in data if d[i + 1]} for i in range(4)}
+    ncols = min(ncols, len(cols))
+    return {cols[i]: {f"{d[0]:.3f}".rstrip("0").rstrip("."): d[i + 1] for d in data if d[i + 1]} for i in range(ncols)}
+
+
+def _median_from_dots(dist):
+    """Compute midpoint median from a {rate_str: count} dot distribution."""
+    vals = []
+    for k, n in (dist or {}).items():
+        vals.extend([float(k)] * int(n))
+    if not vals:
+        return None
+    vals.sort()
+    m = len(vals)
+    med = vals[m // 2] if m % 2 else (vals[m // 2 - 1] + vals[m // 2]) / 2.0
+    return round(med, 1)
 
 
 def build_sep(key, dates, errors):
     sep = []
     sep_dates = [d for d in dates if int(d[5:7]) in SEP_MONTHS]
-    try:
-        rows = fred_vintages("FEDTARMD", key, "2024-01-01")
-        lr = fred_vintages("FEDTARMDLR", key, "2024-01-01")
-    except Exception as e:
-        errors.append(f"Dot plot medians (FRED): {type(e).__name__} {str(e)[:90]}")
-        return sep
-    for d in sep_dates:
-        med = medians_on(rows, d)
+    rows, lr = [], []
+    if key:
+        try:
+            rows = fred_vintages("FEDTARMD", key, "2024-01-01")
+            lr = fred_vintages("FEDTARMDLR", key, "2024-01-01")
+        except Exception as e:
+            errors.append(f"Dot plot medians (FRED): {type(e).__name__} {str(e)[:90]}")
+    for d in sep_dates[-6:]:
+        med = medians_on(rows, d) if rows else {}
         yrs = {k[:4]: v for k, v in med.items() if int(k[:4]) >= int(d[:4])}
-        if not yrs:
-            continue
-        lrv = medians_on(lr, d)
-        e = {"date": d, "med": dict(sorted(yrs.items())), "lr": (list(lrv.values()) or [None])[-1], "dots": None}
-        sep.append(e)
-    return sep[-6:]
+        lrv = medians_on(lr, d) if lr else {}
+        sep.append({"date": d, "med": dict(sorted(yrs.items())), "lr": (list(lrv.values()) or [None])[-1], "dots": None})
+    return sep
 
 
 def add_dots(sep, old, errors):
-    oldd = {s["date"]: s.get("dots") for s in (old or {}).get("sep", [])}
+    old_by = {s["date"]: s for s in (old or {}).get("sep", [])}
     for s in sep:
-        if oldd.get(s["date"]):
-            s["dots"] = oldd[s["date"]]
-            continue
-        try:
-            page = get("https://www.federalreserve.gov/monetarypolicy/fomcprojtabl%s.htm" % s["date"].replace("-", ""))
-            s["dots"] = parse_dots(page)
-        except Exception as e:
-            errors.append(f"Dot distribution {s['date']}: {type(e).__name__} {str(e)[:60]}")
-        time.sleep(1)
+        prev_s = old_by.get(s["date"]) or {}
+        if prev_s.get("dots"):
+            s["dots"] = prev_s["dots"]
+        else:
+            try:
+                page = get("https://www.federalreserve.gov/monetarypolicy/fomcprojtabl%s.htm" % s["date"].replace("-", ""))
+                s["dots"] = parse_dots(page)
+            except Exception as e:
+                errors.append(f"Dot distribution {s['date']}: {type(e).__name__} {str(e)[:60]}")
+            time.sleep(1)
+        if not s["med"] and s.get("dots"):
+            s["med"] = {y: _median_from_dots(dist) for y, dist in sorted(s["dots"].items()) if y != "LR" and _median_from_dots(dist) is not None}
+            if s["lr"] is None and s["dots"].get("LR"):
+                s["lr"] = _median_from_dots(s["dots"]["LR"])
+        if not s["med"] and prev_s.get("med"):
+            s["med"] = prev_s["med"]
+        if s["lr"] is None and prev_s.get("lr") is not None:
+            s["lr"] = prev_s["lr"]
 
 
 # ---- main --------------------------------------------------------------------------------
@@ -487,15 +513,13 @@ def main():
     for a, b in zip(stm, stm[1:]):
         diffs[b["date"]] = compare(a, b)
     key = os.environ.get("FRED_API_KEY", "").strip()
-    if key:
-        sep = build_sep(key, [d for d in dates if d <= today], errors)
-        if sep:
-            add_dots(sep, old, errors)
-        elif old and old.get("sep"):
-            sep = old["sep"]
-    else:
-        errors.append("FRED_API_KEY not set, so the dot plot medians are skipped.")
-        sep = (old or {}).get("sep", [])
+    sep = build_sep(key, [d for d in dates if d <= today], errors)
+    add_dots(sep, old, errors)
+    sep = [s for s in sep if s.get("med") or s.get("dots")]
+    if not sep and old and old.get("sep"):
+        sep = old["sep"]
+    if not key:
+        errors.append("FRED_API_KEY not set — dot medians taken from Fed table where available.")
     nxt = next((d for d in dates if d >= today), None)
     out = {"mode": "live", "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "next_decision": nxt,
            "statements": stm, "diffs": diffs, "sep": sep, "track": [[l, k] for l, k, _ in TRACK], "errors": errors}
