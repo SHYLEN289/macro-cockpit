@@ -3745,7 +3745,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v13</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v14</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -3787,25 +3787,55 @@ function render(d) {
 window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); });
 
 
+function syncLatest(silent) {
+  if (window.__syncBusy) return;
+  const b = $("#refresh"), m = $("#rfmsg");
+  window.__syncBusy = true;
+  window.__lastSyncAt = Date.now();
+  if (!silent && b) { b.disabled = true; b.textContent = "Loading..."; }
+  const old = window.__d && window.__d.meta && window.__d.meta.generated_at;
+  const oldN = window.__news && window.__news.generated_at;
+  const oldF = window.__fomc && window.__fomc.generated_at;
+  const ts = Date.now();
+  return Promise.all([
+    fetch("data.json?" + ts, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+    fetch("news.json?" + ts, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+    fetch("fomc.json?" + ts, { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
+  ]).then(([d, n, f]) => {
+    const newF = f || window.__fomc;
+    const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN) || (newF && newF.generated_at !== oldF);
+    if (!silent || changed) {
+      window.__d = d; window.__news = n || window.__news; window.__fomc = newF;
+      const newerF = newF && newF.generated_at && newF.generated_at !== oldF ? ` · FOMC ${newF.generated_at}` : "";
+      window.__rfmsg = changed ? `${silent ? "Auto-updated" : "Updated"}. Built ${d.meta.generated_at}${newerF}.` : `Already the latest (${d.meta.generated_at}).`;
+      const editing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/i.test(document.activeElement.tagName);
+      if (!silent || !editing) {
+        const y = window.scrollY;
+        render(d);
+        if (silent) window.scrollTo(0, y);
+      }
+    }
+  }).catch(e => {
+    if (!silent && m) m.textContent = "Could not refresh: " + e.message;
+  }).finally(() => {
+    window.__syncBusy = false;
+    if (!silent && b) { b.disabled = false; b.textContent = "Refresh"; }
+  });
+}
+
 function initRefresh() {
   const b = $("#refresh"), m = $("#rfmsg"); if (!b) return;
-  if (window.__rfmsg) m.textContent = window.__rfmsg;
-  b.addEventListener("click", () => {
-    b.disabled = true; b.textContent = "Loading...";
-    const old = window.__d && window.__d.meta.generated_at, oldN = window.__news && window.__news.generated_at, oldF = window.__fomc && window.__fomc.generated_at;
-    Promise.all([
-      fetch("data.json?" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-      fetch("news.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch("fomc.json?" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.json() : null).catch(() => null),
-    ]).then(([d, n, f]) => {
-      window.__fomc = f || window.__fomc;
-      const changed = d.meta.generated_at !== old || (n && n.generated_at !== oldN) || (f && f.generated_at !== oldF);
-      window.__d = d; window.__news = n;
-      const newerF = f && f.generated_at && f.generated_at !== oldF ? ` · FOMC ${f.generated_at}` : "";
-      window.__rfmsg = changed ? "Updated. Built " + d.meta.generated_at + newerF + "." : "Already the latest (" + d.meta.generated_at + ").";
-      render(d);
-    }).catch(e => { b.disabled = false; b.textContent = "Refresh"; m.textContent = "Could not refresh: " + e.message; });
-  });
+  m.textContent = window.__rfmsg || "Auto-syncs every 3 min when visible.";
+  b.addEventListener("click", () => syncLatest(false));
+  if (!window.__autoSyncWired) {
+    window.__autoSyncWired = true;
+    setInterval(() => {
+      if (document.visibilityState === "visible" && window.__d) syncLatest(true);
+    }, 180000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && window.__d && Date.now() - (window.__lastSyncAt || 0) >= 60000) syncLatest(true);
+    });
+  }
 }
 function initTheme() {
   const root = document.documentElement;
@@ -3861,7 +3891,7 @@ fetch("data.json?" + _nocache, ac ? { signal: ac.signal, cache: "no-store" } : {
       const nb = $("#mc-news-badge");
       if (nb && n && Array.isArray(n.items)) { nb.textContent = n.items.length; nb.style.display = ""; }
       const v = curView();
-      if (v === "news" || v === "fomc" || v === "story") {
+      if (v === "news" || v === "fomc" || v === "story" || v === "cycle") {
         const host = $("#mc-view-host");
         if (host) {
           POST.length = 0;
