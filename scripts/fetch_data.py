@@ -166,12 +166,19 @@ def load_demo(cfg, scenario="calm"):
     D, N = bdays(780), 780
     for k, a, b, v in [("dgs3mo", 4.6, 4.28, .01), ("dgs2", 4.1, E(3.85, 4.30), .02), ("dgs5", 4.0, 3.92, .02),
                        ("dgs7", 4.1, 4.05, .02), ("dgs10", 4.3, E(4.21, 4.63), .02), ("dgs20", 4.6, 4.48, .02),
-                       ("dgs30", 4.6, 4.55, .02), ("real10", 1.9, E(1.82, 2.25), .015), ("be10", 2.4, 2.37, .01),
+                       ("dgs30", 4.6, 4.55, .02),
+                       ("real5", 1.75, E(1.58, 2.02), .015), ("real7", 1.82, E(1.69, 2.14), .015),
+                       ("real10", 1.9, E(1.82, 2.25), .015), ("real20", 2.05, E(1.98, 2.38), .015),
+                       ("real30", 2.12, E(2.08, 2.45), .015), ("be5", 2.30, E(2.34, 2.28), .01),
+                       ("be10", 2.4, 2.37, .01),
                        ("hy", 3.1, E(3.42, 5.35), .03), ("ig", .85, E(.94, 1.35), .008), ("bbb", 1.05, E(1.18, 1.75), .01),
                        ("bb", 1.9, E(2.21, 3.4), .02), ("b", 3.1, E(3.56, 5.6), .03), ("ccc", 8.0, E(9.12, 13.8), .08),
                        ("vix_f", 15, E(16.2, 27.4), .5), ("vix3m_f", 17, E(17.9, 25.1), .4), ("wti_f", 74, E(78.4, 112.3), .8),
                        ("brent_f", 78, E(82.1, 116.0), .8)]:
         put(k, D, path(N, [(0, a), (1, b)], v, rnd))
+    if S:
+        for k, delta in [("dgs10", -0.06), ("real10", -0.05), ("dgs2", 0.04)]:
+            raw[k][-2] = (raw[k][-2][0], raw[k][-2][1] + delta)
     # 2s10s: inverted for a long stretch, un-inverted since (keeps the re-inversion logic honest)
     D4 = bdays(1040)
     put("t10y2y", D4, path(1040, [(0, -.3), (.35, -.45), (.62, -.05), (.75, .15), (1, E(.36, -.12))], .002, rnd))
@@ -481,16 +488,105 @@ def rate_cycle(raw):
             "last_change": None if not last_change else {"date": last_change[0], "bp": round(last_change[2] * 100)}}
 
 
+def _rate_status(d1_bp, zone_flag=False):
+    """Classify 1-day yield move using the ~5 bp session threshold."""
+    if d1_bp is not None:
+        if d1_bp >= 5.0:
+            return "RISING"
+        if d1_bp <= -5.0:
+            return "FALLING"
+        if abs(d1_bp) >= 3.0:
+            return "WATCH"
+    return "WATCH" if zone_flag else "STABLE"
+
+
+def _nominal_zone(lab, now, effr_now):
+    """Return critical zone label, status flag, and note for each Treasury maturity."""
+    if now is None:
+        return None, False, None
+    if lab == "10Y":
+        if now > 4.50:
+            return "4.00% – 4.50%", True, "Above 4.50% equity headwind"
+        if now < 4.00:
+            return "4.00% – 4.50%", True, "Below 4.00% slower-growth pricing"
+        if now >= 4.35:
+            return "4.00% – 4.50%", True, "Approaching 4.50% resistance"
+        if now <= 4.15:
+            return "4.00% – 4.50%", True, "Approaching 4.00% support"
+        return "4.00% – 4.50%", False, "Mid-range (watch +/-5 bp)"
+    if lab == "2Y" and effr_now is not None:
+        gap = round((now - effr_now) * 100)
+        if gap >= 25:
+            return "vs EFFR", True, f"{gap:+d} bp above EFFR (hikes priced)"
+        if gap <= -50:
+            return "vs EFFR", True, f"{gap:+d} bp below EFFR (cuts priced)"
+        return "vs EFFR", False, f"{gap:+d} bp vs EFFR"
+    zones = {
+        "3M": ("Policy anchor", 4.75, 3.00),
+        "5Y": ("4.25% pivot", 4.35, 3.40),
+        "7Y": ("4.35% pivot", 4.45, 3.50),
+        "20Y": ("4.75% wall", 4.75, 3.75),
+        "30Y": ("4.75% – 5.00%", 4.75, 3.80),
+    }
+    if lab in zones:
+        lbl, hi, lo = zones[lab]
+        if now >= hi:
+            return lbl, True, f"Above {hi:.2f}% watch level"
+        if now <= lo:
+            return lbl, True, f"Below {lo:.2f}% watch level"
+        return lbl, False, "Inside normal range"
+    return None, False, None
+
+
+def _rate_decomp(nom_s, real_s, be_s, back):
+    """Decompose 10Y nominal yield change into real yield vs breakeven inflation."""
+    if not (nom_s and real_s):
+        return None
+    dn, dr = chg(nom_s, back), chg(real_s, back)
+    if dn is None or dr is None:
+        return None
+    db = chg(be_s, back) if be_s else None
+    if db is None:
+        db = dn - dr
+    nbp, rbp, bbp = round(dn * 100, 1), round(dr * 100, 1), round(db * 100, 1)
+    thresh = 2.0 if back == 1 else 5.0
+    if abs(nbp) < thresh and abs(rbp) < thresh and abs(bbp) < thresh:
+        return {"nom_bp": nbp, "real_bp": rbp, "be_bp": bbp,
+                "driver": "Quiet", "note": "Small move — ignore intraday noise."}
+    same_real = nbp == 0 or (rbp * nbp > 0)
+    same_be = nbp == 0 or (bbp * nbp > 0)
+    if same_real and (not same_be or abs(rbp) >= abs(bbp)):
+        up = (rbp if abs(nbp) < thresh else nbp) > 0
+        return {"nom_bp": nbp, "real_bp": rbp, "be_bp": bbp,
+                "driver": "Real-yield driven" if abs(nbp) >= thresh else "Real yields shifting",
+                "note": "True cost of money rising — NQ feels valuation pressure first." if up
+                else "Real discount rate falling — supportive tailwind for growth and NQ."}
+    if same_be and abs(bbp) > abs(rbp):
+        up = (bbp if abs(nbp) < thresh else nbp) > 0
+        return {"nom_bp": nbp, "real_bp": rbp, "be_bp": bbp,
+                "driver": "Inflation-expectation driven",
+                "note": "Breakevens rising rather than real rates — less equity damage unless the Fed responds." if up
+                else "Inflation expectations cooling."}
+    return {"nom_bp": nbp, "real_bp": rbp, "be_bp": bbp,
+            "driver": "Mixed (real + breakeven)",
+            "note": "Both real yields and inflation expectations are moving."}
+
+
 def build_rates(raw, cfg):
     g = lambda k: raw.get(k)  # noqa: E731
+    effr_now = val(g("effr"))
     mats = [("3M", "dgs3mo"), ("2Y", "dgs2"), ("5Y", "dgs5"), ("7Y", "dgs7"),
             ("10Y", "dgs10"), ("20Y", "dgs20"), ("30Y", "dgs30")]
     curve = []
     for lab, k in mats:
         s = g(k)
         if s:
-            curve.append({"m": lab, "now": r(val(s), 3), "wk": r(val(s, 5), 3), "mo": r(val(s, 21), 3),
-                          "d1": r(None if chg(s) is None else chg(s) * 100, 1)})
+            now_v = r(val(s), 3)
+            d1_bp = r(None if chg(s) is None else chg(s) * 100, 1)
+            zone_lbl, zone_flag, zone_note = _nominal_zone(lab, now_v, effr_now)
+            curve.append({"m": lab, "now": now_v, "wk": r(val(s, 5), 3), "mo": r(val(s, 21), 3),
+                          "d1": d1_bp, "status": _rate_status(d1_bp, zone_flag),
+                          "zone": zone_lbl, "zone_note": zone_note})
     sp = {}
     for key, lab, s in [("s2s10s", "2s10s", g("t10y2y")), ("s3m10y", "10Y minus 3M", g("t10y3m"))]:
         if s:
@@ -517,6 +613,27 @@ def build_rates(raw, cfg):
     if g("real10"):
         real = {"real": r(val(g("real10")), 2), "real_mo_bp": r(None if chg(g("real10"), 21) is None else chg(g("real10"), 21) * 100, 0),
                 "be": r(val(g("be10")), 2) if g("be10") else None, "spark": spark(g("real10"), 130)}
+    real_curve = []
+    for lab, rk, nk, bk in [("5Y", "real5", "dgs5", "be5"), ("7Y", "real7", "dgs7", None),
+                             ("10Y", "real10", "dgs10", "be10"), ("20Y", "real20", "dgs20", None),
+                             ("30Y", "real30", "dgs30", None)]:
+        rs = g(rk)
+        if rs:
+            rv = val(rs)
+            d1_bp = r(None if chg(rs) is None else chg(rs) * 100, 1)
+            be_v = val(g(bk)) if (bk and g(bk)) else None
+            if be_v is None and g(nk) and rv is not None:
+                nv = val(g(nk))
+                if nv is not None:
+                    be_v = nv - rv
+            real_curve.append({"m": lab, "now": r(rv, 2), "wk": r(val(rs, 5), 2), "mo": r(val(rs, 21), 2),
+                               "d1": d1_bp, "be": r(be_v, 2),
+                               "status": _rate_status(d1_bp, rv is not None and rv >= 2.25)})
+    decomp = {k: v for k, v in [
+        ("d1", _rate_decomp(g("dgs10"), g("real10"), g("be10"), 1)),
+        ("w1", _rate_decomp(g("dgs10"), g("real10"), g("be10"), 5)),
+        ("m1", _rate_decomp(g("dgs10"), g("real10"), g("be10"), 21)),
+    ] if v is not None}
     fed = None
     if g("effr"):
         sofr, up = val(g("sofr")), val(g("tar_hi"))
@@ -528,7 +645,8 @@ def build_rates(raw, cfg):
     if cuts is None and g("effr") and g("dgs2"):
         # Positive = cuts priced (2Y below EFFR); negative = hikes priced (2Y above EFFR)
         cuts, proxy = (val(g("effr")) - val(g("dgs2"))) / 0.25, True
-    return {"cycle": rate_cycle(raw), "curve": curve, "spreads": sp, "move": move, "real": real, "fed": fed,
+    return {"cycle": rate_cycle(raw), "curve": curve, "real_curve": real_curve,
+            "decomp": decomp or None, "spreads": sp, "move": move, "real": real, "fed": fed,
             "priced_cuts": None if cuts is None else {"value": r(cuts, 1), "proxy": proxy}}
 
 
@@ -797,9 +915,11 @@ def four_market(raw, vals, vol, credit, cfg):
     y = chg(raw.get("dgs10"))
     if y is not None:
         bp = y * 100
-        st = "stress" if bp >= T["yield_jump_bp"] or bp <= T["yield_collapse_bp"] else "support" if bp <= 3 else "neutral"
-        why = {"support": "Yields steady or falling.", "neutral": "Yields drifting up.",
-               "stress": "Yields jumping." if bp > 0 else "Yields collapsing: a growth scare."}[st]
+        st = "stress" if bp >= T["yield_jump_bp"] or bp <= T["yield_collapse_bp"] else "support" if bp < 3 else "neutral"
+        why = {"support": "Yields steady or falling.",
+               "neutral": f"Yields drifting up — watch the +{T['yield_jump_bp']} bp session line.",
+               "stress": f"Yields jumping (>= +{T['yield_jump_bp']} bp): rate pressure on NQ." if bp > 0
+               else "Yields collapsing: a growth scare."}[st]
         rows.append({"id": "yields", "label": "Bonds (10Y)", "text": f"{bp:+.1f} bp", "state": st, "why": why})
     dx = pchg(raw.get("dxy"))
     if dx is not None:
@@ -841,11 +961,12 @@ def build_instruments(raw, cfg, fm, vol, credit, rates, dollar):
     out = []
     rate_state = "neutral"
     d10 = chg(raw.get("dgs10"), 5)
+    d10_1d = chg(raw.get("dgs10"))
     rl = rates["real"]["real_mo_bp"] if rates.get("real") else None
     y10 = val(raw.get("dgs10"))
-    if (rl is not None and rl >= 15) or (d10 is not None and d10 * 100 >= 10) or (y10 is not None and y10 > 4.5):
+    if (rl is not None and rl >= 15) or (d10 is not None and d10 * 100 >= 10) or (d10_1d is not None and d10_1d * 100 >= 5) or (y10 is not None and y10 > 4.5):
         rate_state = "headwind"
-    elif d10 is not None and d10 * 100 <= -10:
+    elif (d10 is not None and d10 * 100 <= -10) or (d10_1d is not None and d10_1d * 100 <= -5):
         rate_state = "tailwind"
     dol_state = "neutral"
     if dollar:
@@ -887,10 +1008,29 @@ def build_instruments(raw, cfg, fm, vol, credit, rates, dollar):
                     "tilt_label": "Headwind" if tilt <= -1 else "Tailwind" if tilt >= 1 else "Neutral", "warn": warn})
     pairs = []
     byid = {i["id"]: i for i in out}
+    y10_1d = r(None if d10_1d is None else d10_1d * 100, 1)
+    y10_5d = r(None if d10 is None else d10 * 100, 1)
     for a, b in cfg.get("pairs", []):
         if a in byid and b in byid and byid[a].get("d1_pct") is not None and byid[b].get("d1_pct") is not None:
-            pairs.append({"a": a, "b": b, "d1": r(byid[a]["d1_pct"] - byid[b]["d1_pct"], 2),
-                          "d5": r((byid[a]["d5_pct"] or 0) - (byid[b]["d5_pct"] or 0), 2)})
+            d1 = r(byid[a]["d1_pct"] - byid[b]["d1_pct"], 2)
+            d5 = r((byid[a]["d5_pct"] or 0) - (byid[b]["d5_pct"] or 0), 2)
+            item = {"a": a, "b": b, "d1": d1, "d5": d5}
+            if a == "NQ" and b == "ES" and y10_1d is not None:
+                item["y10_d1_bp"] = y10_1d
+                item["y10_d5_bp"] = y10_5d
+                if y10_1d >= 5 and d1 <= -0.15:
+                    item["rate_read"] = f"10Y jumped {y10_1d:+.1f} bp and NQ is lagging ES ({d1:+.2f}%) — rates are actively driving tech lower."
+                elif y10_1d >= 5 and d1 >= 0.15:
+                    item["rate_read"] = f"10Y jumped {y10_1d:+.1f} bp while NQ is beating ES ({d1:+.2f}%) — fighting rising yields (watch resistance/fade risk)."
+                elif y10_1d <= -5 and d1 >= 0.15:
+                    item["rate_read"] = f"10Y fell {y10_1d:+.1f} bp and NQ is leading ES ({d1:+.2f}%) — falling yields are fueling tech."
+                elif y10_5d is not None and abs(y10_5d) >= 10 and ((y10_5d > 0 and d5 <= -0.3) or (y10_5d < 0 and d5 >= 0.3)):
+                    item["rate_read"] = f"5D NQ vs ES spread ({d5:+.2f}%) aligns with 10Y ({y10_5d:+.1f} bp 5D) — rates are the macro driver."
+                elif abs(y10_1d) < 3 and abs(d1) >= 0.3:
+                    item["rate_read"] = f"10Y is quiet today ({y10_1d:+.1f} bp) while NQ vs ES moved {d1:+.2f}% — something other than rates is driving."
+                else:
+                    item["rate_read"] = f"10Y {y10_1d:+.1f} bp today; watch for a +/-5 bp bond move to separate NQ from ES."
+            pairs.append(item)
     return out, pairs
 
 
