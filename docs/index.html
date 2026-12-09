@@ -353,6 +353,13 @@ table.cal-ff th.c, table.cal-ff td.c { text-align: center; }
 .cyc-gap b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; margin-top: 2px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .chip.up { border-color: var(--good); } .chip.dn { border-color: var(--crit); }
+.yst { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.yst.rising { color: var(--down); border-color: var(--crit); background: rgba(220,60,61,.12); }
+.yst.falling { color: var(--up); border-color: var(--good); background: rgba(10,172,35,.12); }
+.yst.watch { color: var(--warn); border-color: var(--warn); background: rgba(234,179,8,.12); }
+.yst.stable { color: var(--ink2); background: var(--wash); }
+.decomp-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.decomp-row:first-child { border-top: 0; }
 .cyc2 h4 { margin: 10px 0 4px; font-size: 14px; }
 @media (max-width: 600px) { .cyc, .cyc-gap { grid-template-columns: repeat(2, 1fr); } }
 
@@ -945,7 +952,21 @@ function renderInstruments(d) {
       ${i.warn ? `<div class="warn">${esc(i.tilt <= -1 && /without macro stress/i.test(i.warn) ? "Selling into active macro headwinds (rates/dollar). Respect resistance on bounces." : i.warn)}</div>` : ""}
     </div>`;
   }).join("");
-  const pairs = d.pairs.map(p => `<p class="muted small" style="margin-top:8px">${esc(p.a)} minus ${esc(p.b)}: <b class="${cls(p.d1)} d" style="font-weight:650">${sg(p.d1)}%</b> today, <b class="${cls(p.d5)} d">${sg(p.d5)}%</b> over 5 days. Rates driving the tape usually shows up here first.</p>`).join("");
+  const pairs = d.pairs.map(p => {
+    let rr = p.rate_read || "";
+    if (!rr && p.a === "NQ" && p.b === "ES" && d.rates && d.rates.curve) {
+      const y10 = d.rates.curve.find(x => x.m === "10Y");
+      if (y10 && y10.d1 != null) {
+        const bp = y10.d1;
+        if (bp >= 5 && p.d1 <= -0.15) rr = `10Y jumped ${sg(bp, 1)} bp and NQ is lagging ES (${sg(p.d1)}%) — rates are actively driving tech lower.`;
+        else if (bp >= 5 && p.d1 >= 0.15) rr = `10Y jumped ${sg(bp, 1)} bp while NQ is beating ES (${sg(p.d1)}%) — fighting rising yields (watch resistance/fade risk).`;
+        else if (bp <= -5 && p.d1 >= 0.15) rr = `10Y fell ${sg(bp, 1)} bp and NQ is leading ES (${sg(p.d1)}%) — falling yields are fueling tech.`;
+        else if (Math.abs(bp) < 3 && Math.abs(p.d1) >= 0.3) rr = `10Y is quiet today (${sg(bp, 1)} bp) while NQ vs ES moved ${sg(p.d1)}% — something other than rates is driving.`;
+        else rr = `10Y ${sg(bp, 1)} bp today; watch for a +/-5 bp bond move to separate NQ from ES.`;
+      }
+    }
+    return `<div class="muted small" style="margin-top:8px">${esc(p.a)} minus ${esc(p.b)}: <b class="${cls(p.d1)} d" style="font-weight:650">${sg(p.d1)}%</b> today, <b class="${cls(p.d5)} d">${sg(p.d5)}%</b> over 5 days.${rr ? ` <span style="color:var(--ink)">${esc(rr)}</span>` : " Rates driving the tape usually shows up here first."}</div>`;
+  }).join("");
   return `<div class="grid g2">${cards}</div>${pairs}`;
 }
 
@@ -989,6 +1010,99 @@ function renderTiles(d) {
     <div>${t.chg != null ? `<span class="d ${cls(t.chg)}">${arrow(t.chg)}${nf(Math.abs(t.chg), t.unit === "%" ? 2 : 1)}${t.unit === "%" ? "%" : " bp"}</span> ` : ""}<span class="muted small">${esc(t.sub || "")}</span></div></div>`).join("")}</div>`;
 }
 
+function rateStatusInfo(x, effr) {
+  if (x && x.status) return { st: x.status, zone: x.zone || "", note: x.zone_note || "" };
+  const d1 = x && x.d1 != null ? +x.d1 : null, now = x && x.now != null ? +x.now : null;
+  let zone = "", flag = false, note = "";
+  if (x && x.m === "10Y" && now != null) {
+    zone = "4.00% – 4.50%";
+    if (now > 4.5) { flag = true; note = "Above 4.50% headwind"; }
+    else if (now < 4.0) { flag = true; note = "Below 4.00% growth/cuts"; }
+    else if (now >= 4.35) { flag = true; note = "Near 4.50% resistance"; }
+    else if (now <= 4.15) { flag = true; note = "Near 4.00% support"; }
+    else note = "Mid-range (watch +/-5 bp)";
+  } else if (x && x.m === "2Y" && now != null && effr != null) {
+    const gap = Math.round((now - effr) * 100);
+    zone = "vs EFFR"; flag = Math.abs(gap) >= 25;
+    note = `${sg(gap, 0)} bp vs EFFR`;
+  }
+  const st = d1 != null ? (d1 >= 5 ? "RISING" : d1 <= -5 ? "FALLING" : Math.abs(d1) >= 3 ? "WATCH" : (flag ? "WATCH" : "STABLE")) : (flag ? "WATCH" : "STABLE");
+  return { st, zone, note };
+}
+
+function rateBadge(st) {
+  const s = String(st || "STABLE").toUpperCase();
+  const c = s === "RISING" ? "rising" : s === "FALLING" ? "falling" : s === "WATCH" ? "watch" : "stable";
+  return `<span class="yst ${c}">${esc(s)}</span>`;
+}
+
+function renderDecompCard(r) {
+  const dec = r.decomp || {};
+  const rows = [];
+  [["d1", "1 day"], ["w1", "1 week"], ["m1", "1 month"]].forEach(([k, lab]) => { if (dec[k]) rows.push([lab, dec[k]]); });
+  if (!rows.length && r.real && r.curve) {
+    const y10 = r.curve.find(x => x.m === "10Y");
+    if (y10 && y10.now != null && y10.mo != null && r.real.real_mo_bp != null) {
+      const nomMo = +((y10.now - y10.mo) * 100).toFixed(1), rMo = +r.real.real_mo_bp, beMo = +(nomMo - rMo).toFixed(1);
+      const drv = Math.abs(nomMo) < 5 ? "Quiet" : Math.abs(rMo) >= Math.abs(beMo) ? "Real-yield driven" : "Breakeven driven";
+      rows.push(["1 month", { nom_bp: nomMo, real_bp: rMo, be_bp: beMo, driver: drv, note: Math.abs(rMo) >= Math.abs(beMo) ? "Real cost of money is leading the 10Y move — NQ feels real yields first." : "Inflation expectations are moving more than real yields." }]);
+    }
+  }
+  if (!rows.length && !r.real) return "";
+  const eq = r.real && r.curve ? (() => {
+    const y10 = r.curve.find(x => x.m === "10Y");
+    return (y10 && y10.now != null && r.real.real != null && r.real.be != null)
+      ? `<p class="small" style="margin:0 0 10px"><b>10Y Split:</b> Nominal <b>${nf(y10.now, 2)}%</b> = Real (TIPS) <b>${nf(r.real.real, 2)}%</b> + Breakeven <b>${nf(r.real.be, 2)}%</b></p>` : "";
+  })() : "";
+  return `<div class="card"><div class="cardhead"><h3>What is moving 10Y yields?</h3><span class="muted small">Nominal = Real (TIPS) + Breakeven</span></div>
+    ${eq}${rows.length ? `<div class="rows">${rows.map(([lab, x]) => `<div class="decomp-row">
+      <div class="muted small"><b>${esc(lab)}</b></div>
+      <div><div><b>${esc(x.driver)}</b></div><div class="why">${esc(x.note)}</div></div>
+      <div class="val num" style="font-size:12.5px">Nom <b>${sg(x.nom_bp, 1)}</b> bp<div class="muted">Real ${sg(x.real_bp, 1)} · BE ${sg(x.be_bp, 1)}</div></div>
+    </div>`).join("")}</div>` : `<p class="muted small">Run update to compute 1D / 1W / 1M real vs breakeven decomposition.</p>`}
+    <p class="muted small" style="margin-top:8px">Real-yield spikes hit NQ hardest; pure breakeven moves hurt less unless the Fed tightens.</p></div>`;
+}
+
+function renderYieldTools(d) {
+  const r = d.rates; if (!r) return "";
+  const effr = r.fed && r.fed.effr != null ? r.fed.effr : null;
+  const y10 = (r.curve || []).find(x => x.m === "10Y");
+  const bigMove = y10 && y10.d1 != null && Math.abs(y10.d1) >= 5;
+  const moveNote = bigMove
+    ? `<div class="warn" style="margin:0 0 10px"><b>10Y ${sg(y10.d1, 1)} bp (${y10.d1 > 0 ? "RISING" : "FALLING"})</b> — crossed the +/-5 bp session threshold. ${y10.d1 > 0 ? "Do not chase NQ into resistance against rising yields." : "Falling yields provide tailwind support for NQ."}</div>` : "";
+  const curveCard = `<div class="card"><div class="cardhead"><h3>Treasury yields &amp; curve</h3><span class="muted small">Move >= 5 bp in a day flags RISING / FALLING</span></div>
+    ${moveNote}<div class="chart" id="ch-curve"></div>
+    <div class="legend"><span class="lg"><span class="sw" style="border-color:var(--s1)"></span>Now</span><span class="lg"><span class="sw" style="border-color:var(--s2);border-top-style:dashed"></span>1 week ago</span><span class="lg"><span class="sw" style="border-color:var(--ink2);border-top-style:dotted"></span>1 month ago</span></div>
+    <div class="scroll" style="margin-top:10px"><table><tr><th>Maturity</th><th>Now</th><th>1W</th><th>1M</th><th>1D (bp)</th><th>Critical zone</th><th>Status</th></tr>${(r.curve || []).map(x => {
+      const info = rateStatusInfo(x, effr);
+      return `<tr><td><b>${esc(x.m)}</b></td><td>${nf(x.now, 2)}%</td><td>${nf(x.wk, 2)}%</td><td>${nf(x.mo, 2)}%</td><td class="d ${cls(-(x.d1 || 0))}">${sg(x.d1, 1)}</td><td class="muted small" title="${esc(info.note)}">${esc(info.note || info.zone || "—")}</td><td>${rateBadge(info.st)}</td></tr>`;
+    }).join("")}</table></div></div>`;
+
+  const rc = r.real_curve || [];
+  const realCurveCard = `<div class="card"><div class="cardhead"><h3>Real yield curve (TIPS)</h3><span class="muted small">True cost of money after inflation</span></div>
+    ${rc.length ? `<div class="chart" id="ch-real-curve"></div>
+      <div class="legend"><span class="lg"><span class="sw" style="border-color:var(--s1)"></span>Real Now</span><span class="lg"><span class="sw" style="border-color:var(--s2);border-top-style:dashed"></span>1W ago</span><span class="lg"><span class="sw" style="border-color:var(--ink2);border-top-style:dotted"></span>1M ago</span></div>
+      <div class="scroll" style="margin-top:10px"><table><tr><th>Maturity</th><th>Real</th><th>1W</th><th>1M</th><th>1D (bp)</th><th>Breakeven</th><th>Status</th></tr>${rc.map(x => `<tr><td><b>${esc(x.m)}</b></td><td>${nf(x.now, 2)}%</td><td>${nf(x.wk, 2)}%</td><td>${nf(x.mo, 2)}%</td><td class="d ${cls(-(x.d1 || 0))}">${sg(x.d1, 1)}</td><td>${x.be != null ? nf(x.be, 2) + "%" : "—"}</td><td>${rateBadge(x.status)}</td></tr>`).join("")}</table></div>`
+      : `<p class="small">${r.real ? `10Y real yield (DFII10): <b>${nf(r.real.real, 2)}%</b> (${sg(r.real.real_mo_bp, 0)} bp 1M) · 10Y breakeven: <b>${nf(r.real.be, 2)}%</b>.` : "No TIPS data."} <span class="muted">Run update to load the full 5Y–30Y TIPS real yield curve.</span></p>`}
+  </div>`;
+  const decompCard = renderDecompCard(r);
+  return { curveCard, realCurveCard, decompCard };
+}
+
+function initRateCharts(d) {
+  if (!d || !d.rates) return;
+  if (d.rates.curve && d.rates.curve.length && $("#ch-curve")) {
+    const cr = d.rates.curve;
+    lineChart($("#ch-curve"), { cats: cr.map(x => x.m), height: 220, aria: "Treasury yield curve now, one week ago and one month ago", yfmt: x => nf(x, 1) + "%", tipfmt: x => nf(x, 2) + "%", endLabels: false, markers: false,
+      series: [{ name: "Now", values: cr.map(x => x.now), color: css("s1"), width: 2.5 }, { name: "1 week ago", values: cr.map(x => x.wk), color: css("s2"), dash: "6 4", width: 1.75 }, { name: "1 month ago", values: cr.map(x => x.mo), color: css("ink2"), dash: "2 4", width: 1.75 }] });
+  }
+  if (d.rates.real_curve && d.rates.real_curve.length && $("#ch-real-curve")) {
+    const rc = d.rates.real_curve;
+    lineChart($("#ch-real-curve"), { cats: rc.map(x => x.m), height: 210, aria: "TIPS real yield curve now, one week ago and one month ago", yfmt: x => nf(x, 2) + "%", tipfmt: x => nf(x, 2) + "%", endLabels: false, markers: true,
+      series: [{ name: "Real Now", values: rc.map(x => x.now), color: css("s1"), width: 2.5 }, { name: "1 week ago", values: rc.map(x => x.wk), color: css("s2"), dash: "6 4", width: 1.75 }, { name: "1 month ago", values: rc.map(x => x.mo), color: css("ink2"), dash: "2 4", width: 1.75 }] });
+  }
+}
+
 function renderRates(d) {
   const r = d.rates; if (!r) return "";
   const c = r.cycle, fed = r.fed;
@@ -1010,17 +1124,14 @@ function renderRates(d) {
       <dl class="kv" style="margin-top:6px"><dt>Target band</dt><dd>${nf(fed.lo)} to ${nf(fed.hi)}%</dd><dt>Interest on reserves</dt><dd>${nf(fed.iorb)}%</dd><dt>Reverse repo rate</dt><dd>${nf(fed.rrp)}%</dd></dl>
       <p class="muted small" style="margin-top:8px">Plumbing. It only matters when funding rates drift above the band.</p></div>`;
   }
-  const cats = r.curve.map(x => x.m);
-  const curveCard = `<div class="card"><div class="cardhead"><h3>Yield curve</h3><span class="muted small">The short end is policy. The long end is growth and inflation.</span></div>
-    <div class="chart" id="ch-curve"></div>
-    <div class="legend"><span class="lg"><span class="sw" style="border-color:var(--s1)"></span>Now</span><span class="lg"><span class="sw" style="border-color:var(--s2);border-top-style:dashed"></span>1 week ago</span><span class="lg"><span class="sw" style="border-color:var(--ink2);border-top-style:dotted"></span>1 month ago</span></div>
-    <details class="tbl"><summary>Show table</summary><div class="scroll"><table><tr><th>Maturity</th><th>Now</th><th>1 week</th><th>1 month</th><th>1 day (bp)</th></tr>${r.curve.map(x => `<tr><td>${x.m}</td><td>${nf(x.now)}</td><td>${nf(x.wk)}</td><td>${nf(x.mo)}</td><td>${sg(x.d1, 1)}</td></tr>`).join("")}</table></div></details></div>`;
+  const yt = renderYieldTools(d);
   const sp = Object.values(r.spreads);
   const spState = b => b == null ? "" : b < 0 ? "Inverted" : b < 15 ? "Flat" : "Positive";
   const spCard = sp.length ? `<div class="card"><div class="cardhead"><h3>Curve spreads</h3><span class="muted small">Un-inversion has been the dangerous part</span></div>
     ${sp.map(s => `<div class="spk-row"><div><div>${esc(s.label)}</div><div class="why muted small">${spState(s.bp)}, ${sg(s.mo_bp, 0)} bp in a month</div></div><div class="val num" style="font-weight:650">${sg(s.bp, 0)} bp</div>${spark(s.spark, { w: 90, h: 28 })}</div>`).join("")}</div>` : "";
-  return `<section class="block">${secHead("Rates and the Fed", "Where policy stands, what the bond market expects, and how the curve is moving.")}
-    <div class="grid g2" style="margin-bottom:14px">${curveCard}<div class="grid">${cyc}${spCard}${cor}</div></div></section>`;
+  return `<section class="block">${secHead("Rates and the Fed", "Where policy stands, what the bond market expects, and how nominal vs real yields are moving.")}
+    <div class="grid g2" style="margin-bottom:14px">${yt.curveCard}<div class="grid">${yt.realCurveCard}${yt.decompCard}</div></div>
+    <div class="grid g3">${cyc}${spCard}${cor}</div></section>`;
 }
 
 function renderCredit(d) {
@@ -1450,15 +1561,18 @@ function viewCycle(d) {
     <div class="cal-ggrid"><b>Why 2Y leads</b><span>The 2-year Treasury yield anticipates where Fed funds will sit over the next 1–2 years. When 2Y trades above Fed funds, traders expect hikes; when below, cuts.</span></div>
     <div class="cal-ggrid"><b>Good vs bad cuts</b><span>Not all rate cuts are bullish. Cuts because inflation cooled (good cuts) fuel NQ rallies. Emergency cuts because jobs/credit broke (bad cuts) hurt stocks first.</span></div>
   </div>` : "";
+  const yt = renderYieldTools(d);
   POST.push(() => {
     const b = $("#cyc-gbtn"); if (b) b.addEventListener("click", () => { window.__cycGuide = !showGuide; const y = window.scrollY; render(d); window.scrollTo(0, y); });
     const x = $("#cyc-gx"); if (x) x.addEventListener("click", () => { window.__cycGuide = false; const y = window.scrollY; render(d); window.scrollTo(0, y); });
+    initRateCharts(d);
   });
   return `<section class="block cyc2"><div class="sec-head"><h2>Rate cycle</h2><button type="button" class="ibtn${showGuide ? " on" : ""}" id="cyc-gbtn">${CAL_IC.folder} What is the Rate Cycle?</button></div>
     <p class="sec-sub">Where the Fed sits in its cycle, what the 2Y bond market prices next, and which assets win or hurt.</p>${sumBlock("Rate cycle")}${howBlock("Rate cycle")}${guideHtml}
     <div class="card">${dial}${gapCard}
       <p><b>${ph}.</b> ${esc(CYCN[ph])}. ${esc(c.note || "")}</p>
       <h4>What points to this phase</h4><ul class="small">${ev.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="grid g2" style="margin-top:14px">${yt.curveCard}<div class="grid">${yt.realCurveCard}${yt.decompCard}</div></div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h4 style="margin-top:0">What could happen next</h4>
         <ul class="small" style="padding-left:18px;margin:4px 0 8px">${paths.map(x => `<li style="margin:4px 0">${x}</li>`).join("")}</ul>
@@ -3521,11 +3635,7 @@ function viewToday(d) {
   html += `<section class="block">${tagCard(d)}</section>`;
   POST.push(() => {
     wireTag();
-    if (d.rates && d.rates.curve.length && $("#ch-curve")) {
-      const cr = d.rates.curve;
-      lineChart($("#ch-curve"), { cats: cr.map(x => x.m), height: 230, aria: "Treasury yield curve now, one week ago and one month ago", yfmt: x => nf(x, 1) + "%", tipfmt: x => nf(x, 2) + "%", endLabels: false, markers: false,
-        series: [{ name: "Now", values: cr.map(x => x.now), color: css("s1"), width: 2.5 }, { name: "1 week ago", values: cr.map(x => x.wk), color: css("s2"), dash: "6 4", width: 1.75 }, { name: "1 month ago", values: cr.map(x => x.mo), color: css("ink2"), dash: "2 4", width: 1.75 }] });
-    }
+    initRateCharts(d);
     if (d.credit && $("#ch-hy")) {
       const c = d.credit;
       lineChart($("#ch-hy"), { cats: c.dates, height: 200, aria: "High-yield spread over the past year", yfmt: x => nf(x, 0), tipfmt: x => nf(x, 0) + " bp", xlab: s => { const t = new Date(s + "T00:00:00Z"); return t.toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" }); },
@@ -3629,7 +3739,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v11</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v12</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
