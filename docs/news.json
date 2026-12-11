@@ -1,15 +1,17 @@
 {
  "mode": "summary",
- "model": "gemini-3.8-flash",
- "generated_at": "2026-12-11 05:59 UTC",
- "errors": [],
+ "model": "gemini-3.6-flash",
+ "generated_at": "2026-12-11 06:09 UTC",
+ "errors": [
+  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+ ],
  "cockpit": {
   "as_of": "2026-12-11",
   "posture": "Critical",
   "regime": "risk-on",
   "nq": {
-   "price": 25807.75,
-   "d1": -0.8,
+   "price": 25791.75,
+   "d1": -0.86,
    "tilt": "Headwind"
   },
   "es": {
@@ -18,8 +20,8 @@
    "tilt": "Headwind"
   },
   "y10": "4.92%",
-  "dxy": 105.62,
-  "wti": 79.4,
+  "dxy": 105.61,
+  "wti": 79.21,
   "vix": 26.23,
   "vix_state": "backwardation",
   "hy_bp": 365,
@@ -28,19 +30,19 @@
   "catalysts": []
  },
  "summary": {
-  "big_picture": "Wall Street faces unrelenting liquidation pressure as persistent 3.7% inflation drives expectations for additional Federal Reserve rate hikes against spreading AI hardware debt cracks. Intraday directional bias remains firmly tilted to headwinds for both NQ and ES with the 10-year yield holding at 4.92% and the VIX pinned in backwardation at 26.23.",
+  "big_picture": "Persistent 3.7% annual inflation and hawkish Fed rate hike expectations continue to intersect with spreading AI hardware debt cracks to pressure equities. Intraday directional bias remains firmly tilted to headwinds for both NQ and ES as 10-year yields hold at 4.92% and the VIX sits in backwardation at 26.23.",
   "session_brief": {
-   "headline_driver": "Persistent 3.7% annual inflation and Fed rate-hike expectations trigger a fresh round of selling after Wall Street tumbled roughly 3% on AI and tightening fears.",
-   "overnight_fx": "Asian tech tumbled led by Taiwan and South Korea, while the US Dollar trades at 21-month highs and WTI crude fell toward $79.4 as Middle East geopolitical dynamics shifted.",
-   "what_changed_today": "Crude oil retreated as Eisenkot officially took power in Israel and the US House voted to curb war with Iran, while Nvidia chip prices jumped 30% on China black markets following intensified US curbs.",
-   "key_risk": "With no calendar catalysts scheduled in the next 48 hours, the primary risk is aggressive intraday trend continuation or abrupt short-covering against high VIX backwardation at 26.23."
+   "headline_driver": "Wall Street tumbled nearly 3% as sticky 3.7% annual CPI reinforced expectations for additional Federal Reserve rate hikes.",
+   "overnight_fx": "The US Dollar Index held near 21-month highs at 105.61 while Comex gold dropped 1.43% to $3722.20 on tightening bets.",
+   "what_changed_today": "Geopolitical risk premium eased as WTI Crude slid to $79.21 following a US House vote seeking to end the Iran war and an extended US-China trade truce.",
+   "key_risk": "With no major economic releases scheduled in the next 48 hours, market risk centers on automated liquidation flushes in NQ should NVDA breach technical support."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
-   "DXY",
    "NVDA",
+   "DXY",
    "WTI",
    "MSFT"
   ],
@@ -50,17 +52,17 @@
     "title": "Fed and rates",
     "items": [
      {
-      "title": "Wall Street Slumps on Expectations of Further Fed Rate Hikes",
+      "title": "Wall Street Slumps 3% as Hawkish Fed Bets and Inflation Mount",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "NQ",
        "ES",
        "10Y"
       ],
-      "what_changed": "Brokerages raised interest rate hike forecasts and the Treasury yield curve flattened further following sticky inflation data and Fed tightening expectations.",
-      "nq_es": "NQ is disproportionately pressured by rising discount rates on high-multiple tech compared to ES.",
-      "approach": "Fade intraday rallies toward VWAP while 10-year yields remain anchored near 4.92%.",
+      "what_changed": "Wall Street benchmarks fell around 3% as persistent inflation forced brokerages to raise Fed rate hike forecasts.",
+      "nq_es": "NQ carries higher downside sensitivity than ES due to high-multiple tech duration exposure to 4.92% 10-year yields.",
+      "approach": "Treat intraday index rallies as counter-trend bounces unless the 10-year yield breaks back below 4.85%.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-11T01:48:00+00:00",
@@ -84,79 +86,10 @@
         "ts": "2026-12-10T20:56:00+00:00"
        },
        {
-        "title": "Treasury Yield Curve Flattens as Markets Brace for Fed Hikes",
-        "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONDlYMDI0d1JFaHBpU1FwZk1LZ2J5dHRuZS1JNjZIX1VIVkgzSjRXMExtcVdNZmxhSU9zTEtMamRuWm9aYU95SUNpc25aeWkzTnprU0tGUVdmYTN5NnprRnZsOTJlSmlLU0tyai1JSjFzc2NCNmowY2o1bzhJbUlCUw?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-10T16:25:00+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Trump Concedes Diminished Leverage Over Warsh and Fed Board",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "ES",
-       "NQ"
-      ],
-      "what_changed": "Trump stated that Fed Chairman Warsh does not want to take on his board regarding interest rates, confirming political pressure failed to alter Fed policy.",
-      "nq_es": "Eliminates expectations of near-term political intervention to cut rates, maintaining a shared valuation cap on ES and NQ.",
-      "approach": "Treat political commentary as non-actionable noise and focus strictly on yield curve behavior.",
-      "horizon": "both",
-      "tone": "neutral",
-      "ts": "2026-12-10T20:47:11+00:00",
-      "links": [
-       {
-        "title": "Trump's efforts to influence the Fed were almost all in vain",
-        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPV25vckZ0dl9SeEZMZkIyZmZJemZrSGh3RWlFSEg5OHR3dzIzVV92MUk4WHB0eE5lajFfZllCNEdNaU9QelljaHp3b0JnOVl2NDNnbUFiTnlPUmdPWTZFTmtpU3JXUm50VWFxcXdJWVNBRzR0M3lueHNuTERENGRWclc2YTZVbkJYYk52N0JWTDdka2tsTlBqUEdOWkxxZEpyMldjUQ?oc=5",
+        "title": "Brokerages bump up rate-hike forecasts on hawkish Fed stance",
+        "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPTzk3X2FPbWJoTG1lc0lnMGFoVkVSRVlEUFJUVmFBTTlveTVHQko1dTZlRzhVbHBKVU11a19PN1h4bl80bk54N1JYeTl5M2lWY21ubWFCUHQ3TTNuRkNyQVRNY2JtNGtQSFItY2pEVnFJS2xxU0NlXzQ5Z3dVUFJ5YVJfQjltS1ktNGVUTWdtdjNNWk14VEVZVzBxMTZUMGhnRzl5eVlnSjBoc3NkNjh5LVhycVV3V19tekp0a2RTcWk2NGs?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-10T20:47:11+00:00"
-       },
-       {
-        "title": "Fed's Warsh doesn't want to take on his board, Trump says",
-        "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxOS0VCVVNCdWtJdTE2VlBwVmF1c1dxMjJWSGY4NkVuLUVSMkw0N3lNVEYzSGdzUExwaU5QZDVFOVdXOUVJcktZVXVfQWtkTXVsaHlOem1nV1JjeGhrWGtLRThYV2hsRFh0Q1lnazh4NzRaMEZGYnZYdUdleEZjQWJvSUROX2xsRFFFeGxqNTl2UUQ3NXVNbktucQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-10T20:39:01+00:00"
-       },
-       {
-        "title": "Trump Says Warsh Doesn\u2019t Want to Take on Fed Board on Rates",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPMVpRdFVJVTkxR2VfTG5WQXFWUFl3aXlUbjhIUndfRmV4aXV3VkxWRDl0Q3pjQ0tDRHFmUDYzb1o2Nzh4SzUyX0JuMTFGQmZOVkR4RFo2UGdVX29qT0MwdUJhSUE4cHpORkdjNWNqcVhfX0FCVE5VLTNFWk5DTEVaU2RkaXhXMmFTRTRuNXZ4RXltRGxXLTAweXU1YlFVMVFKV0tDX3FMZllzOEVVaWxqbUJ3?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-10T19:43:18+00:00"
-       },
-       {
-        "title": "Fed rate hike exposes Trump's dimming influence over US central bank",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOcFJ1MTFhZ3ZjeS1QbEwtZktRMWRGMWxXdy1BcGtfQ0ZfLVhPRVYydlQxRWhlWUpQQjU5VVVxY1hncnZRcXVzcUdaSHhvdnhBUk8xZ0oxdHhjb1FxYThXWExKRWE3dnJackZTZlpqaDhUeVhfdXYwWTlENGZKb25GNFBZRUdyYkdSTGZibnFIN0RUcGpsS05mVnFIZWo5aFlGd29fNDZ3S01aLWFlcFVINml3?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-10T18:41:06+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Fed Finalizes Big Bank Capital Relief Overhaul for Wall Street",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "ES"
-      ],
-      "what_changed": "The Federal Reserve finalized big bank capital rule changes, delivering a regulatory victory for major US lenders.",
-      "nq_es": "Provides isolated relative balance sheet support for ES financial components against broader index weakness.",
-      "approach": "Monitor XLF/ES divergence for signs of relative value stabilization in ES value sectors.",
-      "horizon": "short",
-      "tone": "bullish",
-      "ts": "2026-12-10T19:50:33+00:00",
-      "links": [
-       {
-        "title": "Fed to Finalize Big Bank Capital Changes in Win for Wall Street",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNLUwxYkN6d1ByZG9kM2UzMmVSZl91aDBUendXRlhTcTZlb2VEc2hSMHhDTEVlOWVKTDJDeGlFZ185LTZXbVo2VU9IclB2ZHZfMWhZT1RHdXRyd2JHeDMwR005TFZCQ05YOXFlQ3Blck43STE2RGpvSS0zM21VN3NIRWtwbTdCVUF6Y0FPSjRpM1o3V3VwRVpVZC1wcnZITXZnVFYwMjl6Wjd1N2lVRGQ5WEd0Y3I?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-10T19:50:33+00:00"
-       },
-       {
-        "title": "Wall Street banks secure contentious capital win as Fed finalizes overhaul",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQaEtaTnB4VFpDR3d1OTZ5emREVWpBc1FPMFlISGRURkwzU0U3RElKZ1F1NU1VNW5sN2stNmRFQUNILVJ1NC1xbGFpTkI0YVE0NTlEV0E5a3hIRXZfaWIzaUFhMlRDLTltaUd6ZWRsN2FXS0hQTk9ab3gxRVpCcnMyMUhlNHdiV1R0TFpHaS11N25ZcXp2eFRaTWVKUmI2WnYzZnZUbFRSS3BRcHFLTTFXeHdxc3pjMm1FQm1J?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-10T18:45:45+00:00"
+        "ts": "2026-12-10T12:07:47+00:00"
        }
       ]
      }
@@ -167,7 +100,7 @@
     "title": "Economy and data",
     "items": [
      {
-      "title": "Sticky 3.7% Annual Inflation Deepens Rate Hike Threats",
+      "title": "November Consumer Prices Dip 0.1% but Annual Inflation Stays Sticky at 3.7%",
       "impact": "high",
       "is_new": false,
       "assets": [
@@ -175,9 +108,9 @@
        "ES",
        "10Y"
       ],
-      "what_changed": "November consumer prices dipped 0.1% due to cheaper gasoline, but annual CPI remained sticky at 3.7%, cementing hawkish sentiment.",
-      "nq_es": "NQ tech growth multiples face heavier de-rating pressure than broader ES constituents on persistent rate concerns.",
-      "approach": "Wait for 10-year yield easing below 4.90% before initiating any tactical long scalp.",
+      "what_changed": "US November CPI fell 0.1% month-over-month on cheaper gas, but stubborn core prices kept the annual rate at 3.7%.",
+      "nq_es": "Persistent core inflation maintains upward pressure on discount rates, keeping tech-heavy NQ under relative pressure against ES.",
+      "approach": "Watch yield curve flattening; further flattener price action signals reduced appetite for equity dip-buying.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-11T03:36:00+00:00",
@@ -207,35 +140,6 @@
         "ts": "2026-12-10T20:30:45+00:00"
        }
       ]
-     },
-     {
-      "title": "US Budget Deficit Climbs 28% on Rising Debt Financing Costs",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "10Y",
-       "ES"
-      ],
-      "what_changed": "The US budget deficit expanded by 28% year-over-year in November, driven primarily by higher sovereign debt servicing costs.",
-      "nq_es": "Persistent Treasury supply overhang keeps upward pressure on yields, acting as an ongoing headwind for ES.",
-      "approach": "Watch for Treasury auction reception and curve flattening to gauge sovereign debt absorption.",
-      "horizon": "long",
-      "tone": "bearish",
-      "ts": "2026-12-10T19:51:51+00:00",
-      "links": [
-       {
-        "title": "U.S. budget deficit jumped in November, now up 28% from a year ago on debt financing burden",
-        "url": "https://www.cnbc.com/2026/12/10/us-budget-deficit-jumped-in-november-now-up-28percent-from-a-year-ago-on-debt-financing-burden.html",
-        "source": "CNBC economy",
-        "ts": "2026-12-10T19:51:51+00:00"
-       },
-       {
-        "title": "10-year yield to 6%? Stubborn inflation keeps rate risk elevated",
-        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOMEplaDBvSnVwYThDZEduaTlLWmpqNXBDaHl0Rjd4N0lYNHFpRnh5SDVUUk1JdUg0RjVWZ2hIQ0M4TUVISmVzMUpRLUlndGJ2UGRwLU9VSjctdHFYeXY2U0otaHQ4SXE0UmljOU5wVTRsZk1FaHA0Q2JDX19Md2taZW12akh4V1pQVWkwaXlTX1lmZ28ybGlpem5EUk03YW9VS01ndDNBdVVwQQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-10T15:05:59+00:00"
-       }
-      ]
      }
     ]
    },
@@ -244,17 +148,16 @@
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "Dollar Holds 21-Month Highs as Gold Tumbles on Tightening",
-      "impact": "high",
-      "is_new": false,
+      "title": "Dollar Holds 21-Month High at 105.61 as Gold Drops to $3722.20",
+      "impact": "medium",
+      "is_new": true,
       "assets": [
        "DXY",
-       "ES",
-       "NQ"
+       "ES"
       ],
-      "what_changed": "DXY consolidated at 105.62 while Comex gold dropped over 1.4% to $3,722.20 amid sustained global central bank tightening expectations.",
-      "nq_es": "A 21-month high in DXY exerts strong translation headwinds on multinational heavyweights across both NQ and ES.",
-      "approach": "Watch DXY 105.60-106.00 zone; failure to reject keeps broader equity rallies heavily capped.",
+      "what_changed": "DXY hovered at 21-month highs and gold fell 1.43% to $3722.20 on Fed tightening expectations, despite Texas purchasing $500M in gold.",
+      "nq_es": "Firm DXY creates structural earnings valuation headwinds across S&P 500 foreign-revenue heavy constituents.",
+      "approach": "Monitor DXY 105.80 resistance; a breakout above will signal further equity cross-asset selling.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-11T03:36:00+00:00",
@@ -272,45 +175,16 @@
         "ts": "2026-12-11T03:09:55+00:00"
        },
        {
+        "title": "Texas Buys $500 Million of Gold Bars With Rainy Day Fund",
+        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxOU1BXaVRIUVQ5TDg4THQxRTFaZWdmNlZzZ0w2Zmp3ZVVpaVpOTm5icjlhZmxzdlRRdUJSRnJmLU1oSjRJOHBXQU1OaHBBdElTSFkycWRBYjFTdGlsRGpTcTU1UzhsVGIwMWN5aTVTOEVlOUFSYUxTbk92SFVZd3NWTThSMjdrSDBBeTZMTV92MEJGUU1wSG1HRWt3RnpOa1VfMW9jcC1DNlQzZw?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-11T02:11:00+00:00"
+       },
+       {
         "title": "Gold Falls on Further Rate Hike Expectations",
         "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQblVEOTNfWDhJTHpSRUJRVmQybm52MXlVQzFEMHY2cWpOczFmZVl0NzZWQTZ1aTNUM3dETW1fN0NtU3VLdjk0MjZUYmRSX2Q1aHExZ0tqZ0I3LU5mSVFqYVJVaHJqX0dDdEN5TnZTUDdiTVFiM3NOQkFuWmJvejhwWVVkdC1vTElwNkpkdDdCaHA2OWFrUEVkM3ptSWkyQk5vWEpB?oc=5",
         "source": "WSJ",
         "ts": "2026-12-11T01:48:00+00:00"
-       },
-       {
-        "title": "Gold set for biggest intraday drop in over one month as Fed outlook weighs",
-        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxORldfMC1ycDBqODdPN3NQRTZYLVJnenY5YmxJcm1sUTN2aU50blFYUWxpSWRQUldWT0ZEWEJpMEI2eDBRSGxuc3k5NEx4TTFVTVZyNjhURHlaNmxZUjZxdnBUc3ppQ2tGTkpWWVVqNjFia2I4S0dmLWFBS3ZTM0V6QWtpcG92V29QV2lLTFhFZUtYWlJObWRJdXlNN3JCQTBuRmNR?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-10T19:26:31+00:00"
-       }
-      ]
-     },
-     {
-      "title": "BOJ Prepares Rate Hikes in Both December and March",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "NQ",
-       "ES"
-      ],
-      "what_changed": "BOJ watchers forecast consecutive interest rate hikes in December and March as global central banks battle supply-shock inflation.",
-      "nq_es": "Japanese tightening pressures yen carry trade liquidations, sparking broad cross-asset selling in NQ.",
-      "approach": "Monitor USD/JPY volatility for sudden liquidation spillover into US index futures pre-market.",
-      "horizon": "both",
-      "tone": "bearish",
-      "ts": "2026-12-10T22:00:03+00:00",
-      "links": [
-       {
-        "title": "Inflation in the Supply-Shock Era Pushes Central Banks to Hike Rates",
-        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOWk5YS2dxWFNQRFJ2NWxmaDA4dVVReUhnV3ctNVNKUUMzZ3ROUVRPa3hKYW9qZnR0YmtFTDNabXJwRWxtYngtSXU2d3lYVmtBZXhVN1c5dGRDeW9ndV9MT2tuS2VzZmJ4czMtSThST1VOMU1HaVd1Ty01NGJreHFnVWdHaGI1dG55VnBGNTl6eWxpQ3Q3QzZWVG5qQTVfa3JBRGx6bmh4SWhheWRHNkcyNFBrUEVWaHhC?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-10T22:00:03+00:00"
-       },
-       {
-        "title": "BOJ Watchers Expect Rate Hikes in Both December and March",
-        "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOR2VtZmxKNW1VNjVNM1lEaENhb3BxUi02TVFIZ0JHaFZ6RVBxdzRTN3d6WkxhdUxKdjFXVm9xaFNkdVdaR0paMXZMb1pUaWRvTVV1TkFaczMwdExxWE9HT0lsa0F2N0ZvbjQyNUVXSno5OVF0RWI4akZOb21iTGltdkhYOWpFQVQzZDl0b2FyVF9YaXNJVHdTZFIya0hUMUVVUk50QzRSZFcwYTNK?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-10T21:00:00+00:00"
        }
       ]
      }
@@ -321,16 +195,16 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Nvidia Smuggling Curbs Trigger 30% China Black Market Surge",
+      "title": "Nvidia China Black Market Prices Surge 30% Amid Smuggling Fallout",
       "impact": "high",
       "is_new": true,
       "assets": [
-       "NVDA",
-       "NQ"
+       "NQ",
+       "NVDA"
       ],
-      "what_changed": "Nvidia chip prices surged 30% on Chinese black markets following US regulatory curbs and ongoing lawmaker scrutiny over export evasion.",
-      "nq_es": "Directly impacts NVDA and the semiconductor complex, hitting NQ significantly harder than ES.",
-      "approach": "Watch NVDA pre-market bid; sharp weakness below prior support will trigger immediate NQ short setups.",
+      "what_changed": "Nvidia processor prices surged 30% on China black markets following US export controls as CEO Jensen Huang addressed congressional scrutiny.",
+      "nq_es": "Direct weight in NVDA makes NQ significantly more sensitive to semiconductor trade headlines than ES.",
+      "approach": "Fade early NQ strength if NVDA fails to regain session VWAP following cash open.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-11T02:58:00+00:00",
@@ -354,36 +228,6 @@
         "ts": "2026-12-10T22:41:23+00:00"
        },
        {
-        "title": "Nvidia Overhauls Overseas Business in Response to Alice Huang Scandal",
-        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxQa2YyY0pkZDBnX1gxLUYycmpPdzFGZEw4TGM4aVBDRExNWTRNNTNkeHNmeEh3aUljQS1mWUpidG1DREtqVWVPQ3l1YldHWVFqNURORE9VaFhiZFg1STFhZmx0dlVUUlVELXdsaUpSQmxmUXlRclBSWGM3cG9fWGxfRWhqd2phTHlNNDhsbkwtVWl1OExyMndWVHl6TVI3c3N0aHVHVnRn?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-10T22:33:00+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Nvidia Threatens $952B Market Cap Eradication as AI Debt Strains",
-      "impact": "high",
-      "is_new": false,
-      "assets": [
-       "NVDA",
-       "NQ",
-       "ES"
-      ],
-      "what_changed": "Nvidia is positioned to erase its $952 billion market cap gain since Jensen Huang's CEO return as AI debt cracks emerge under higher Fed rates.",
-      "nq_es": "Severe cap-weighted drag across NQ (where NVDA weight is dominant) with secondary spillover to ES.",
-      "approach": "Respect downside momentum in AI infrastructure names; avoid catching falling knives without volume capitulation.",
-      "horizon": "both",
-      "tone": "bearish",
-      "ts": "2026-12-10T21:39:00+00:00",
-      "links": [
-       {
-        "title": "Did the Fed just go too far in hiking rates? Cracks in AI debt and riskier credit say so.",
-        "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxPWFBQZjhMeVZxaGU2UFR3WEFicWtlMUc3eGdvaWJyTnYzRFdycE8wWE9Sc2lQd2ZzVHQ5Q2k3dzVzZmFGZlE2cU9uYWZYcGJwVFZNWFBMQThpRHJ4MUJCV3BBc19BUzMzamdvQzdWUndaaVJaRVpUNWJJd0FaeklwVjNReUNGdndZTUlXb1hnckY0Nk1NT1JjQ0hWUDhKdG9zRUx0VVBhSS1PQkdIcl8tZWtvcmV1WTN4RURNQXJ2MV81cl9iemV0ME13?oc=5",
-        "source": "MarketWatch",
-        "ts": "2026-12-10T21:39:00+00:00"
-       },
-       {
         "title": "Nvidia Set to Erase $952 Billion Jump From Huang\u2019s Return as CEO",
         "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPdkFqZ3p1WEREaWUwb3AtUDFiWkpTWnBZdjRtbVU2eG5nQWlRMDdydHMwUnprZHgtOWs2M1VFa1VQOEp2QmFwSXl1VkZqUTdBRGFKMHQ2ZjVCOF9VYnVfOHE2N2wtTnJqd3UxaWhRTlNiSHJaeDdtd1NaeWx5QVNXUC1qOWJ1eXpPTjZEcVgxS3NSNGhvUTB4Q1FrR1NlUXU1c200YWZYVkRvTUQ5bmR6ZzBjWjE?oc=5",
         "source": "Bloomberg.com",
@@ -392,16 +236,16 @@
       ]
      },
      {
-      "title": "Microsoft Deploys Emergency Security Patch for Actively Exploited Vulnerability",
+      "title": "Microsoft Issues Emergency Security Patch for Actively Exploited Flaw",
       "impact": "medium",
-      "is_new": false,
+      "is_new": true,
       "assets": [
-       "MSFT",
-       "NQ"
+       "NQ",
+       "MSFT"
       ],
-      "what_changed": "Microsoft released an out-of-band emergency fix for a critical zero-day software flaw currently under active attack.",
-      "nq_es": "Presents operational uncertainty for MSFT, exerting an incremental drag on NQ top holdings.",
-      "approach": "Track MSFT price action relative to its opening print for signs of tech-wide stabilization.",
+      "what_changed": "Microsoft deployed an emergency security update for a critical zero-day system flaw under active exploitation.",
+      "nq_es": "Heavy index weighting in MSFT gives NQ immediate intraday downside linkage if software market sentiment sours.",
+      "approach": "Track MSFT price action around key technical support levels for drag on broader NQ futures.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-11T00:26:09+00:00",
@@ -421,25 +265,31 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Eisenkot Assumes Power in Israel as US House Backs Iran Peace",
-      "impact": "high",
+      "title": "Oil Slides to $79.21 as US House Acts to Curb Iran Conflict",
+      "impact": "medium",
       "is_new": true,
       "assets": [
        "WTI",
        "ES"
       ],
-      "what_changed": "Gadi Eisenkot officially ousted Netanyahu to form a fragile government while the US House passed a resolution seeking to end the Iran war, driving oil to $79.4.",
-      "nq_es": "Lower oil prices alleviate headline inflationary pressures, offering slight relief to ES industrial margins.",
-      "approach": "Track WTI $79 support; a break lower could provide a momentary tactical bounce to ES value components.",
+      "what_changed": "WTI crude declined to $79.21 after the US House backed a resolution to end the Iran war, offsetting LNG tanker strike headlines.",
+      "nq_es": "Easing energy prices offers modest margin relief for broad ES cyclical components while providing little offset to NQ interest rate pressures.",
+      "approach": "Respect WTI $78.50 support; a breakdown removes geopolitical energy headline risk for ES equity futures.",
       "horizon": "short",
-      "tone": "bullish",
-      "ts": "2026-12-11T05:44:42+00:00",
+      "tone": "mixed",
+      "ts": "2026-12-11T05:08:16+00:00",
       "links": [
        {
-        "title": "Israel's Eisenkot ousts Netanyahu, takes power with fragile new government",
-        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQOU9jSkxVakxGTjZZSmllRTRHSEpYcFNtZU1VTlc4d3VJSEVObURDenA1OV9lRUdwVm1EakYzRDFTZTRERUEtamdsNXV5LUY4dU9NWGVkLVhHOHpfZmtXRGJ3OUtzbUFCVlVGZ3p3dFB0dlZGem1jb0k4VlF4czJ3OENkQXhqLXdVLWhmTzFQc2FlcFVnY2k5d2ZqRFdjQlpCSkRzQ2VweWNRWFVyRTBmYUh0R0R4Y2JV?oc=5",
+        "title": "EXCLUSIVE: US warns China's expanding arsenal poses 'evolving challenge' to stability",
+        "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNTklJTGlSV1VQVjNxalY3eFZjcE1tbENNbnA4MVdNcGxhUFlpU3FiMzdfMUFISTZYakJWcDMzN1hucXdMOE81aFVGbTNjWjYzVXI4SGY3bVQzNGtGa3JFc3FVVTlCaWRrcjVGTWZhTmhTWVBBa3dnbGxuaF9FeEhENF9PMFBjbmFlVVRQMzctMmRDYnpJTUhPaHV1bjVuRktHS3YtNVBRYS05UVNnSENjbkc0bDRoSVM0aWN3Z2VCY25UYmNoYzZ1WFJrcw?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-11T05:44:42+00:00"
+        "ts": "2026-12-11T05:08:16+00:00"
+       },
+       {
+        "title": "Qatar Blames Iran for LNG Tanker Attack as Gulf Shipping Risks Mount",
+        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOaVRqY09mRE90SU5sVFV4OTdwakVvUlA4dkIwRUtzaXlTTkZqX3pYaFVycjV1RFFMS2lXSUJTaVc1cloxV0daN05GaFo3QS1uWE1Mcm9KZG1OSlN2WUxTaHdrbUx2Vk9jNTYzbWNNQ3VSS3RJWXBZVTE1UTNxaVJOMzdtWDQ1YkxzOVJodVJkSlZPYzhvd2J0aGZURUdSdG1OVnQ5dDVUZlhjdWY5QW1TcTlvQWplZw?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-11T05:06:08+00:00"
        },
        {
         "title": "Oil prices slide as political shifts in the U.S. and Israel raise hopes of Iran war de-escalation",
@@ -452,28 +302,22 @@
         "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYzdESk9pZUNLZ0JCMVBVLTNXQ2VyOTBCdFFyUEdZRkZseV95S2U2UFhtTjhKelp5aDF1ejVjeXFEXzlhMTB2VEVnbkZweGQ5bDcxbWZYdm53UWQ1eGZPT1F4YjJQSmJiNHlnOWYtUm5yZDBaejRRSWlsT3ZqSWNiMDhPTGlQMTRKSGxwTHBTZDUzNXJpX2ZiUFRDY3M1UWI1eGYtdDRKS3l2S0Vsc1hiZ0xvaHA?oc=5",
         "source": "Reuters",
         "ts": "2026-12-11T04:07:15+00:00"
-       },
-       {
-        "title": "Israel's new leader offers Trump openings on Gaza, Iran diplomacy",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNLUtfUENJRExISEpGdzBLcjlVbUM5ZHN0bDhfMDNXX19GcW9pUEpqNEhUOXgyNHR1R054OS0xdzBmcFBRUU1tR2VSREJlazNIcDN2MFBTak9uREpyQ2JjY216TjBRZlZ6ZzVPRDFmdURPS01TN1BmMVU2eEFsOTZCT3FRVG0zN3hhemJCZWt2azJUUFlicWpjU0pmandoTGEzVVV6ZVVQOWxVUFljUFdtX0dIMTg?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-11T01:47:52+00:00"
        }
       ]
      },
      {
-      "title": "US Extends China Trade Truce but Warns on Expanding Arsenal",
+      "title": "US Extends China Trade Truce but Warns on Expanding Military Arsenal",
       "impact": "medium",
       "is_new": true,
       "assets": [
-       "ES",
-       "NQ"
+       "NQ",
+       "ES"
       ],
-      "what_changed": "Trump extended the bilateral trade truce with China, even as the US issued warnings over Beijing's evolving military arsenal.",
-      "nq_es": "The extension removes immediate tariff escalations, offering neutral to mild support for multinational exporters in ES and NQ.",
-      "approach": "Treat headline trade relief as secondary to underlying domestic rate hike headwinds.",
+      "what_changed": "The US extended its bilateral trade truce with China while the Pentagon warned that Beijing's military expansion poses an evolving challenge.",
+      "nq_es": "Trade truce extension prevents near-term tariff escalation, providing mild baseline support to tech supply chains in NQ and ES.",
+      "approach": "Treat trade headline relief as secondary to rate-driven macroeconomic headwind price action.",
       "horizon": "both",
-      "tone": "neutral",
+      "tone": "mixed",
       "ts": "2026-12-11T05:08:16+00:00",
       "links": [
        {
@@ -489,35 +333,6 @@
         "ts": "2026-12-10T22:44:15+00:00"
        }
       ]
-     },
-     {
-      "title": "Qatar Blames Iran for LNG Tanker Strike Amid Shifting Tensions",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "WTI",
-       "ES"
-      ],
-      "what_changed": "Qatar officially blamed Iran for an LNG tanker attack, highlighting persistent Gulf shipping vulnerabilities despite US de-escalation votes.",
-      "nq_es": "Sustained Middle East shipping risks preserve an energy risk premium that limits downside on ES headline inflation metrics.",
-      "approach": "Monitor energy tape for sharp supply shock spikes that could derail equity stabilization.",
-      "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-11T05:06:08+00:00",
-      "links": [
-       {
-        "title": "Qatar Blames Iran for LNG Tanker Attack as Gulf Shipping Risks Mount",
-        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOaVRqY09mRE90SU5sVFV4OTdwakVvUlA4dkIwRUtzaXlTTkZqX3pYaFVycjV1RFFMS2lXSUJTaVc1cloxV0daN05GaFo3QS1uWE1Mcm9KZG1OSlN2WUxTaHdrbUx2Vk9jNTYzbWNNQ3VSS3RJWXBZVTE1UTNxaVJOMzdtWDQ1YkxzOVJodVJkSlZPYzhvd2J0aGZURUdSdG1OVnQ5dDVUZlhjdWY5QW1TcTlvQWplZw?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-11T05:06:08+00:00"
-       },
-       {
-        "title": "Oil Declines; Robust Supply Expectations Likely Offset Mideast Conflict",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOZzZfa1ItOFRsM1A5a0Vfbkw2cjQ4Q2RIYkc4M2J0REFwR3VvOEhNdWVqSHNtalVVcWVodjh3ZVlPUWNmY18wR3JZdXppV3EweVhlQWVySGNUZ3NzRkxLNDhfQ3MtOTA3dVp1SV9zRnJnNDY1VlY0M1p6elFRYTNGZmUyTlkxV2pzNzB5c09oeFdkdjlmeFVpcnloMmI2WFg5NUY4TjZHMENjRExMR1l6a0pQc2tXcmpRc3J3?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-11T02:24:00+00:00"
-       }
-      ]
      }
     ]
    },
@@ -526,26 +341,21 @@
     "title": "Market wrap & breadth",
     "items": [
      {
-      "title": "Wall Street Sinks 3% as Tech Route Spills Across Global Markets",
+      "title": "S&P 500 and Nvidia Technical Breakdown Signals Continued Downside Risk",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "NQ",
-       "ES"
+       "ES",
+       "NVDA"
       ],
-      "what_changed": "Major US indices fell approximately 3% and Asian tech led by Taiwan and South Korea plunged overnight as rate bets and AI jitters compounded.",
-      "nq_es": "NQ is down 0.8% and ES down 0.41% intraday, showing continued relative underperformance in high-beta tech.",
-      "approach": "Respect VIX backwardation at 26.23; maintain defensive sizing and avoid fighting early selling drives.",
+      "what_changed": "Index benchmarks tumbled 3% as technical chart patterns in S&P 500 and Nvidia signaled room for further downside momentum.",
+      "nq_es": "NQ remains high-beta to technical breaks in mega-cap tech, pulling ES lower as broad breadth deteriorates.",
+      "approach": "Avoid long positions until VIX drops out of backwardation and stabilizes below 25.",
       "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-11T02:54:00+00:00",
+      "ts": "2026-12-11T00:32:15+00:00",
       "links": [
-       {
-        "title": "Taiwan, Korea Stocks Lead Tech Rout in Asia as AI Jitters Deepen",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNNGVMRlctOGVFQzFMYjVjWllGSEJzRmQwRmN5bGtLcXRPZ3l6WEMwck1JR3VLNTF6dkotaEo4WG5rbWFZbHJrU0JBZkwxMDVhRE5lbVhHNWxGR25EMWlCOEtMeXUwdnZmTWVkN2MxYXpPZ0NYNGh2S1F3UHBKZUtSNjdNOHpielRkU1J5ZFZteVBoY25FRWZCSzhMc0pmT042NWd2TDlBbjVTX1p3Y0FndzhGSnY?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-11T02:54:00+00:00"
-       },
        {
         "title": "Wall St tumbles around 3% as AI fears jolt tech, more rate hikes seen",
         "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNWDdDZ2hodmNZQ3dVQmVNajJUalNUekI1anpPUUJhZDg2aENDRUl6dXVZVjAwemhDT0pBVUhiU0JZQ1VTVGdyeTV3bThRbk1ZLVBPMndZM3JTUWtzUllOZWVzb091V3Vwem5sSFN0LU5oSkJFME83TGQwUElITmlWcHgyUE1DSFROZllqd1d5OFJMVnJERmtQczkwWFp5VVVqUjVYVGV3Y29yQQ?oc=5",
@@ -563,28 +373,12 @@
         "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxONWQwZnRLUEM4RmN1UGtCN19Vc3EtLWlzVzVReXQ4VEhsRXZxUmZjX2dXMUxQZ0d4bklsSmRzUUxQY0tVRy1wT1RvS3MwNDlTT2FIRXBpNHpyRXp0V2JMMk9reEk4SEtPaVEtbzc2NzNZTmJad3hRVG5Kb3VjNF9nN09SUjBpaWcxaGtqR2xfcDlsS1J3?oc=5",
         "source": "Bloomberg.com",
         "ts": "2026-12-10T21:50:58+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Senate Megabill Abandoned to Clear Pathway for Government Funding",
-      "impact": "medium",
-      "is_new": true,
-      "assets": [
-       "ES"
-      ],
-      "what_changed": "Senate leadership dropped plans for a broad megabill, easing immediate legislative friction and lowering the risk of a federal government shutdown.",
-      "nq_es": "Removes a potential fiscal shutdown shock for ES, though overall budget deficit pressures remain.",
-      "approach": "Look for brief relief in domestic defense and infrastructure cyclicals within ES.",
-      "horizon": "short",
-      "tone": "bullish",
-      "ts": "2026-12-10T23:07:00+00:00",
-      "links": [
+       },
        {
-        "title": "Deflated Thune Drops Megabill Plan, Easing Path to Avoiding Shutdown",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNFk0MXJodldxWTRteGRxTmlHcVBTRnhubm5MX0UzSHBpb2haaHpfTUVSZXJyNTh0UmdWLUNuQjBZZU50RmZ4Y1BNbEZuQlFiVnVMR2hEX2g2dnBESmJ5VkdDV1VvY0F4cXVCNThrS0NiekNpU3U5M04yNlVOa0s0STZnb2ExTHpjTWN0ZUx1MDBwR1NMLVJ2R0xuMi1NdHhBWXAyRHNGeVhrZ0stWXRwUkpR?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-10T23:07:00+00:00"
+        "title": "Nasdaq 100 Plunges as Angst Around CPI, Fed Path Creeps Back",
+        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPUlJQSXFjVnBBS0xOVV82UlpnSV9Hdy1kLTJrS2VLdXV6OHVra2wxTUMzdzJESlozTkxPM1VKVEh5dmxUeXJnVjFpZHZLdEhWNUc1R0FOckFsLURCNlEwNEdPZzFQWFJrWVJZSGF0OTh3Q2JCQk1PSEcxNlp3cTF1ajFKaExZSzY2eHZTQk9MeHl4YzFuUzBYLVROOTZvTVhUbGVDNF9sSlZYNk5ySEJNUUtnWQ?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-10T21:18:42+00:00"
        }
       ]
      }
@@ -593,7 +387,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-11 05:59 UTC",
+ "summary_at": "2026-12-11 06:09 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -960,12 +754,6 @@
    "title": "Oil, tariffs and geopolitics",
    "headlines": [
     {
-     "title": "Israel's Eisenkot ousts Netanyahu, takes power with fragile new government",
-     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxQOU9jSkxVakxGTjZZSmllRTRHSEpYcFNtZU1VTlc4d3VJSEVObURDenA1OV9lRUdwVm1EakYzRDFTZTRERUEtamdsNXV5LUY4dU9NWGVkLVhHOHpfZmtXRGJ3OUtzbUFCVlVGZ3p3dFB0dlZGem1jb0k4VlF4czJ3OENkQXhqLXdVLWhmTzFQc2FlcFVnY2k5d2ZqRFdjQlpCSkRzQ2VweWNRWFVyRTBmYUh0R0R4Y2JV?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-11T05:44:42+00:00"
-    },
-    {
      "title": "EXCLUSIVE: US warns China's expanding arsenal poses 'evolving challenge' to stability",
      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNTklJTGlSV1VQVjNxalY3eFZjcE1tbENNbnA4MVdNcGxhUFlpU3FiMzdfMUFISTZYakJWcDMzN1hucXdMOE81aFVGbTNjWjYzVXI4SGY3bVQzNGtGa3JFc3FVVTlCaWRrcjVGTWZhTmhTWVBBa3dnbGxuaF9FeEhENF9PMFBjbmFlVVRQMzctMmRDYnpJTUhPaHV1bjVuRktHS3YtNVBRYS05UVNnSENjbkc0bDRoSVM0aWN3Z2VCY25UYmNoYzZ1WFJrcw?oc=5",
      "source": "Reuters",
@@ -988,6 +776,12 @@
      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPYzdESk9pZUNLZ0JCMVBVLTNXQ2VyOTBCdFFyUEdZRkZseV95S2U2UFhtTjhKelp5aDF1ejVjeXFEXzlhMTB2VEVnbkZweGQ5bDcxbWZYdm53UWQ1eGZPT1F4YjJQSmJiNHlnOWYtUm5yZDBaejRRSWlsT3ZqSWNiMDhPTGlQMTRKSGxwTHBTZDUzNXJpX2ZiUFRDY3M1UWI1eGYtdDRKS3l2S0Vsc1hiZ0xvaHA?oc=5",
      "source": "Reuters",
      "ts": "2026-12-11T04:07:15+00:00"
+    },
+    {
+     "title": "China\u2019s War on Fake Goods Takes a Twist: Now It Hunts Those Exposing Them",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQd3Z1Q1JxV1RBTnpUS3BGMzByaDdRQ2NKLVJZYXR2dTRsV18tZHpUVDkyMGtGd3o2LTBBM0RHLWV1SWZJVzFIS3pjOTJ2emIteHp6Y0NVUXYwRWdGTXBwSEFGanZFRDhPM2xvWnRrTjQ3dFNJY0IzRFg4cm1RMEZuc2U4ODNxZGdpMVBWeGZUallybmx4SHFROWRoQTRvX2VBem84UXpZZWRET1BBS3JQV2pR?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-11T03:00:00+00:00"
     },
     {
      "title": "Taiwan, Korea Stocks Lead Tech Rout in Asia as AI Jitters Deepen",
@@ -1062,12 +856,6 @@
      "ts": "2026-12-10T23:35:51+00:00"
     },
     {
-     "title": "Deflated Thune Drops Megabill Plan, Easing Path to Avoiding Shutdown",
-     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNNFk0MXJodldxWTRteGRxTmlHcVBTRnhubm5MX0UzSHBpb2haaHpfTUVSZXJyNTh0UmdWLUNuQjBZZU50RmZ4Y1BNbEZuQlFiVnVMR2hEX2g2dnBESmJ5VkdDV1VvY0F4cXVCNThrS0NiekNpU3U5M04yNlVOa0s0STZnb2ExTHpjTWN0ZUx1MDBwR1NMLVJ2R0xuMi1NdHhBWXAyRHNGeVhrZ0stWXRwUkpR?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-10T23:07:00+00:00"
-    },
-    {
      "title": "Chart Master: S&P 500 and Nvidia charts point to more downside ahead",
      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxNNFNoQ3BJT040SmlnNGNlcmJhcnByLVUwVUlJOUl1aTE2cjhzV2V1eEpTcFpRYVJBUkhQLWcwUVI5RzdjZktGUzhua1REdWpfOVkyN0c4cy15SjY4ME5VcTUxVkRwWFZjbng5SnFTUmhwMW50cGJlRlh2VTNGa0pzc1p3OFV4R2xybUxaOUF4Zi1LUTZhR3VURFZ1aWJ5V09RWmtoSDJqQkRGNFAzcVE?oc=5",
      "source": "CNBC",
@@ -1132,6 +920,12 @@
      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOamNIU1dRb1dmaXFvY1I4ckZZckZ1Zm1VSVR6SUtUX2RzNWFkZERmSjdidy14d212YlBwa2VTdV9uUl9DM1RMVTBYcDhWT1paUjRoMHRfWTVGUmpCZGY3UFZ3V180RDBmYlNZTVRtX0dMWjJUWkdDcElTVVR0UVNXRU5vdVVwRGQ1UUpzc3J1bW1RNzlNZy00VXlQQ3YwRlk4Um5mU2VB?oc=5",
      "source": "CNBC",
      "ts": "2026-12-10T17:00:54+00:00"
+    },
+    {
+     "title": "Treasury Yield Curve Flattens as Markets Brace for Fed Hikes",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxONDlYMDI0d1JFaHBpU1FwZk1LZ2J5dHRuZS1JNjZIX1VIVkgzSjRXMExtcVdNZmxhSU9zTEtMamRuWm9aYU95SUNpc25aeWkzTnprU0tGUVdmYTN5NnprRnZsOTJlSmlLU0tyai1JSjFzc2NCNmowY2o1bzhJbUlCUw?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-10T16:25:00+00:00"
     }
    ]
   }
