@@ -360,8 +360,21 @@ table.cal-ff th.c, table.cal-ff td.c { text-align: center; }
 .yst.stable { color: var(--ink2); background: var(--wash); }
 .decomp-row { display: grid; grid-template-columns: 72px 1fr auto; gap: 8px 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
 .decomp-row:first-child { border-top: 0; }
+.dial3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
+.qbox { background: var(--wash); border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; }
+.qbox .ql { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); margin-bottom: 4px; }
+.qbox .qv { font-size: 15.5px; font-weight: 700; margin-bottom: 4px; }
+.verdict { border-left: 4px solid var(--s1); background: var(--wash); border-radius: 0 10px 10px 0; padding: 10px 14px; margin-top: 8px; font-size: 13.5px; }
+.verdict.fragile { border-left-color: var(--warn); }
+.verdict.crisis { border-left-color: var(--crit); }
+.reg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.reg-box { background: var(--wash); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; opacity: .68; }
+.reg-box.on { opacity: 1; background: var(--glass-hi); border-color: var(--s1); box-shadow: inset 0 0 0 1px var(--s1); }
+.reg-box.on.danger { border-color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
+.reg-box .rt { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 700; font-size: 13.5px; margin-bottom: 4px; }
 .cyc2 h4 { margin: 10px 0 4px; font-size: 14px; }
-@media (max-width: 600px) { .cyc, .cyc-gap { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .dial3 { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .cyc, .cyc-gap { grid-template-columns: repeat(2, 1fr); } .reg-grid { grid-template-columns: 1fr; } }
 
 /* fomc */
 .tl { display: grid; gap: 8px; margin: 8px 0; }
@@ -681,12 +694,12 @@ const HOW = {
     "Our addition. It is not in the guide."]
 };
 HOW["Rate cycle"] = [
-    "Once a week, or when the Fed changes course. It is the slowest layer of the macro read and sets the season. Do not trade the cycle itself.",
-    "Which of the four phases we are in (hiking, peak, cutting, zero), what the market prices for the next 12 months, the real 10-year yield, and CPI against the Fed's 2% target. Then the reason for any cuts, checked against credit, jobs and the curve.",
-    "HIKING: NQ swims against the current and rate data days are huge. PEAK: often the calmest phase, mean reversion can last months. CUTTING: a rally if the cuts are good, volatility and trends if they are bad. ZERO: rate volatility is low, but equity volatility can be very high early on.",
-    "Find the phase, then ask whether the cuts are good (inflation cooled, economy fine) or bad (jobs falling, credit stressed). In good cuts the current is behind NQ. In bad cuts rallies on cut headlines are not trustworthy until credit stabilises, so respect breakdowns more and fade fewer of them.",
-    "The lesson lists sector winners and losers only for hiking and cutting. The phase here is estimated from the last Fed move and its timing, so confirm it against what the market is pricing.",
-    "From the lesson: Where Are We in the Rate Cycle? (Phase 04, Lesson 06). Tools: Rate Cycle Position, Rates Sector Sensitivity."];
+    "Once a week, or when the Fed changes course or 2s10s shifts regime. It is the slowest layer of the macro read and sets the season. Do not trade the cycle itself.",
+    "The Fed phase (hiking, peak, cutting, hold, zero), 12-month 2Y pricing, real 10Y yield, plus the yield curve shape (2s10s, 3m10y, 10s30s), which end is driving it, and whether it recently un-inverted.",
+    "HIKING: NQ fights higher rates. PEAK: calm/range until cuts or cracks. CUTTING: rally on good cuts; fragile on bad cuts. BULL STEEPENER UN-INVERSION: short rates falling fast because something is breaking — trust dip buys less and respect breakdowns more.",
+    "Find the phase and check the Yield Curve Risk Dial: never short solely because the curve is inverted; treat un-inversion via a bull steepener as the real fragility warning, and confirm with credit and jobs.",
+    "The curve is a slow risk dial, not a timing signal for tomorrow. Confirm 2Y pricing and steepener/flattener direction on data days.",
+    "From Phase 04 Lesson 06 (Rate Cycle) & Lesson 11 (What Does the Yield Curve Tell Me?)."];
 HOW["Central banks"] = HOW["FOMC"] = [
     "Weekly for upcoming BOJ/ECB/FOMC dates, pre-market to check USD/JPY & EUR/USD, and live around rate decisions.",
     "Fed (FOMC statements, Dot Plot, 2:00/2:30 PM), BOJ & USD/JPY (yen carry unwind risk), and ECB & EUR/USD (>50% of DXY weight).",
@@ -793,8 +806,10 @@ const SUMM = {
     if (d.four_market) o.push(`Other markets: ${d.four_market.text}`); return o; },
   "Your instruments": d => (d.instruments || []).map(i => `${i.id}: ${i.tilt_label} backdrop. ${sgn(i.d1_pct)}% today, ${sgn(i.d5_pct)}% over 5 days.${i.warn ? " " + i.warn : ""}`),
   "Rate cycle": d => { const r = d.rates, c = r && r.cycle; if (!c) return [];
-    const ph = CYC.includes(c.phase) ? c.phase : "PEAK";
-    return [`Phase: ${ph} (${CYCN[ph]}).`, `Bond market 12m pricing: ${cutsTxt(r)}${r.real ? `, real 10Y ${f1(r.real.real, 2)}%` : ""}.`]; },
+    const ph = CYC.includes(c.phase) ? c.phase : "PEAK", s210 = r.spreads && r.spreads.s2s10s, cd = r.curve_diag;
+    return [`Phase: ${ph} (${CYCN[ph]}).`,
+      `Bond market 12m pricing: ${cutsTxt(r)}${r.real ? `, real 10Y ${f1(r.real.real, 2)}%` : ""}.`,
+      s210 ? `Yield curve: 2s10s ${sg(s210.bp, 0)} bp${cd ? ` (${cd.shape})` : ""}${r.move ? `, ${r.move.toLowerCase()}` : ""}${cd && cd.fragile ? " — fragile un-inversion warning, trust dip buys less." : "."}` : ""].filter(Boolean); },
   "Central banks": d => { const I = fomcInfo(d), F = window.__fomc, fx = d.fx, o = [];
     if (I.nx) o.push(`${I.days === 0 ? "FOMC decision is TODAY" : `Next FOMC: ${fmtDay(I.nx.date)} (${I.days}d)`}${I.sep ? " + Dot Plot" : ""}.`);
     const st = F && F.statements && F.statements[F.statements.length - 1];
@@ -1103,6 +1118,152 @@ function initRateCharts(d) {
   }
 }
 
+function renderSpreadsCard(r) {
+  const sp = Object.values((r && r.spreads) || {});
+  if (!sp.length) return "";
+  const spState = b => b == null ? "" : b < 0 ? "Inverted" : b < 15 ? "Flat" : "Positive";
+  const spSub = {
+    "2s10s": "10Y − 2Y · headline",
+    "10Y minus 3M": "10Y − 3M · Fed preferred",
+    "30Y minus 10Y": "30Y − 10Y · inflation & supply",
+  };
+  return `<div class="card"><div class="cardhead"><h3>Yield spreads</h3><span class="muted small">Un-inversion has been the dangerous part</span></div>
+    ${sp.map(s => `<div class="spk-row"><div><div><b>${esc(s.label)}</b>${spSub[s.label] ? ` <span class="muted small">(${esc(spSub[s.label])})</span>` : ""}</div><div class="why muted small">${spState(s.bp)}, ${sg(s.mo_bp, 0)} bp in a month</div></div><div class="val num" style="font-weight:650">${sg(s.bp, 0)} bp</div>${spark(s.spark, { w: 90, h: 28 })}</div>`).join("")}</div>`;
+}
+
+const CURVE_REGIMES = [
+  ["Bull steepener", "Short falls faster", "Short yields fall faster than long yields. Usually growth scare / urgent Fed cuts — dangerous for stocks.", {
+    moves: "2-year Treasury yield drops fast while 10-year falls slowly (or holds steady), pushing 2s10s sharply higher.",
+    why: "Bond traders believe the economy or labor market is cracking and the Fed will have to cut rates quickly.",
+    impact: "Often the MOST dangerous curve shape for stocks — especially right after 2s10s un-inverts from negative to positive. Trust dip buys less and respect breakdowns more.",
+    example: "2s10s sits at -40 bp, weak jobs hit, 2Y plunges 70 bp while 10Y drops 20 bp -> 2s10s jumps to +10 bp. Look for fragility even if equities look calm on day one."
+  }],
+  ["Bear steepener", "Long rises faster", "Long yields rise faster than short yields. Inflation or Treasury supply pressure — hurts NQ valuations.", {
+    moves: "10-year and 30-year yields climb faster than the 2-year yield, widening the spread from the long end.",
+    why: "Sticky inflation fears, stronger nominal growth, or heavy government debt issuance demanding a higher term premium.",
+    impact: "Raises the discount rate on future earnings directly — hits long-duration growth stocks (NQ) harder than broad cyclicals (ES). Growth isn't necessarily breaking, just repricing tighter long money.",
+    example: "Hot inflation or weak 10Y/30Y auction sends 10Y +15 bp while 2Y moves +4 bp -> watch NQ valuation headwinds."
+  }],
+  ["Bull flattener", "Long falls faster", "Long yields fall faster than short yields. Flight to safety or cooling inflation expectations.", {
+    moves: "10-year and 30-year yields drop noticeably faster than the 2-year yield.",
+    why: "Investors rush into long-dated safety bonds during a scare, OR long-run inflation fears cool rapidly while the Fed stays steady.",
+    impact: "If triggered by gentle disinflation, falling 10Y real yields support NQ. If driven by a risk-off safety bid alongside widening credit spreads and rising VIX, stay defensive.",
+    example: "10Y drops -20 bp while 2Y holds near Fed funds -> check HY credit & VIX to tell disinflation rally apart from growth fear."
+  }],
+  ["Bear flattener", "Short rises faster", "Short yields rise faster than long yields. Fed hiking or hawkish repricing flattening the curve.", {
+    moves: "2-year yield climbs faster than the 10-year yield, shrinking 2s10s toward zero (or pushing it back below zero).",
+    why: "Hot inflation or a hawkish Fed repricing forces traders to price higher-for-longer rates or extra rate hikes over the next 1–2 years.",
+    impact: "Tightens policy relative to growth; can invert the curve (long-term recession warning) or trigger a re-inversion whipsaw. Wait for credit confirmation rather than shorting inversion blindly.",
+    example: "Hot CPI pushes 2Y up +25 bp while 10Y rises +8 bp -> 2s10s flattens by -17 bp."
+  }],
+];
+
+function renderCurveCycleCards(d) {
+  const r = d.rates; if (!r) return "";
+  const sp = r.spreads || {}, s210 = sp.s2s10s, s310 = sp.s3m10y;
+  const cv = m => (r.curve || []).find(x => x.m === m) || {}, y2 = cv("2Y"), y10 = cv("10Y");
+  const md = r.move_detail || {};
+  const d2mo = md.d2_mo_bp != null ? md.d2_mo_bp : (y2.now != null && y2.mo != null ? +((y2.now - y2.mo) * 100).toFixed(1) : null);
+  const d10mo = md.d10_mo_bp != null ? md.d10_mo_bp : (y10.now != null && y10.mo != null ? +((y10.now - y10.mo) * 100).toFixed(1) : null);
+  const move = r.move || "Little change in slope";
+
+  const reinvTrig = (d.triggers || []).find(t => t.id === "reinv");
+  const cd = r.curve_diag || (() => {
+    const bp = s210 ? s210.bp : null;
+    const reinv = !!(reinvTrig && reinvTrig.status !== "ok");
+    const inv = bp != null && bp < 0;
+    const flat = bp != null && bp >= 0 && bp < 15;
+    return {
+      shape: reinv ? "Re-inverted" : inv ? "Inverted" : flat ? "Flat" : "Normal",
+      bp_2s10s: bp, uninv_date: null, days_since_uninv: null,
+      recently_uninverted: false, reinverted: reinv, fragile: reinv
+    };
+  })();
+
+  const shapeBadge = cd.reinverted ? "crit" : (cd.shape === "Inverted" || cd.recently_uninverted || cd.fragile) ? "warn" : "ok";
+  const stTxt = b => b == null ? "n/a" : b < 0 ? "inverted" : b < 15 ? "flat" : "positive";
+
+  let uninvHeadline = "No recent cross";
+  let uninvNote = "Curve has been above zero without a recent inversion whipsaw.";
+  if (cd.reinverted) {
+    uninvHeadline = "RE-INVERTED below zero";
+    uninvNote = "Crisis-level trigger: 2s10s whipsawed back negative after un-inverting (tight policy vs weakening growth).";
+  } else if (cd.shape === "Inverted") {
+    uninvHeadline = "Inverted (watch un-inversion)";
+    uninvNote = "Warning for the next 1–2 years, NOT a short signal today. Danger arrives when short yields plunge and un-invert it.";
+  } else if (cd.recently_uninverted) {
+    uninvHeadline = `Un-inverted ${cd.days_since_uninv != null ? `${cd.days_since_uninv}d ago` : "recently"}`;
+    uninvNote = cd.uninv_date ? `Crossed back above zero on ${cd.uninv_date}${move === "Bull steepener" ? " while short rates fell faster." : "."}` : uninvNote;
+  } else if (cd.uninv_date) {
+    uninvHeadline = `Normalized (${cd.uninv_date})`;
+    uninvNote = `Un-inverted ${cd.days_since_uninv} days ago — past the initial un-inversion window.`;
+  }
+
+  let dialLevel = "ok", dialTitle = "Normal Curve Risk Dial", dialVerdict = "Curve is not flashing an un-inversion or re-inversion break. Respect 10Y real-yield headwinds on Bear Steepeners.";
+  if (cd.reinverted) {
+    dialLevel = "crisis";
+    dialTitle = "CRISIS TRIGGER — Curve Re-inverted Back Below Zero";
+    dialVerdict = "2s10s dipped back negative after un-inverting. Unstable macro backdrop: size down, demand strong confirmation, and respect breakdowns.";
+  } else if (cd.fragile || (cd.shape === "Recently un-inverted" && move === "Bull steepener")) {
+    dialLevel = "fragile";
+    dialTitle = "FRAGILE BACKDROP — Recent Un-inversion + Bull Steepener";
+    dialVerdict = "2s10s un-inverted with short yields dropping fast on growth/cut pricing. Treat the macro backdrop as fragile — trust dip buys less and respect breakdowns more.";
+  } else if (cd.shape === "Inverted") {
+    dialTitle = `Inversion Active (${sg(cd.bp_2s10s, 0)} bp) — Slow Warning, Not a Short Trigger`;
+    dialVerdict = "Stocks often rally for months or years while inverted. Do not short blindly; watch for fast 2Y drops that start an un-inversion bull steepener.";
+  } else if (move === "Bear steepener") {
+    dialTitle = "Bear Steepener — Long End Leading Higher";
+    dialVerdict = `10Y rose faster than 2Y (${sg(d10mo, 1)} bp vs ${sg(d2mo, 1)} bp over 1M). Not a growth break, but rising long rates pressure NQ valuations.`;
+  } else if (move === "Bull steepener") {
+    dialLevel = "fragile";
+    dialTitle = "Bull Steepener — Watch Short-End Cut Pricing";
+    dialVerdict = `2Y fell faster than 10Y (${sg(d2mo, 1)} bp vs ${sg(d10mo, 1)} bp over 1M). Verify whether cuts reflect cooling inflation (supportive) or cracking jobs/credit (fragile).`;
+  }
+
+  const dialCard = `<div class="card" style="margin-top:14px">
+    <div class="cardhead"><h3>Yield Curve Risk Dial <span class="muted small" style="font-weight:400">· Lesson 11 3-question check</span></h3>
+      <span class="chip ${shapeBadge === "crit" ? "dn" : shapeBadge === "warn" ? "" : "up"}"${shapeBadge === "warn" ? ' style="border-color:var(--warn);color:var(--warn)"' : ""}>${esc(cd.shape)} · ${esc(move)}</span></div>
+    <div class="dial3">
+      <div class="qbox"><div class="ql">1. Inverted, flat, or normal?</div>
+        <div class="qv">${esc(cd.shape)} ${s210 ? `<span class="num muted small">(2s10s ${sg(s210.bp, 0)} bp)</span>` : ""}</div>
+        <div class="small muted">${s310 ? `Fed-preferred 3m10y sits at <b style="color:var(--ink)">${sg(s310.bp, 0)} bp</b> (${stTxt(s310.bp)}).` : "3m10y confirms policy vs long end."}</div></div>
+      <div class="qbox"><div class="ql">2. Steepening/flattening &amp; driver</div>
+        <div class="qv">${esc(move)}</div>
+        <div class="small muted">${d2mo != null && d10mo != null ? `1M move: 2Y <b style="color:var(--ink)">${sg(d2mo, 1)} bp</b> vs 10Y <b style="color:var(--ink)">${sg(d10mo, 1)} bp</b>.` : "Compares 2Y vs 10Y 1-month shift."}</div></div>
+      <div class="qbox"><div class="ql">3. Un-inversion / re-inversion</div>
+        <div class="qv">${esc(uninvHeadline)}</div>
+        <div class="small muted">${esc(uninvNote)}</div></div>
+    </div>
+    <div class="verdict ${dialLevel}"><b>${esc(dialTitle)}:</b> ${esc(dialVerdict)}</div>
+  </div>`;
+
+  const selReg = window.__curveGuide || null;
+  const regItem = selReg ? CURVE_REGIMES.find(x => x[0] === selReg) : null;
+  const regDrawer = regItem ? `<div class="cal-drawer guide" style="margin-top:10px">
+    <h4><span class="dtitle">${CAL_IC.folder}<span>${esc(regItem[0])} — Plain-English Guide</span></span><button type="button" class="ibtn" id="curvreg-x">Close</button></h4>
+    <div class="cal-ggrid"><b>What moves</b><span>${esc(regItem[3].moves)}</span></div>
+    <div class="cal-ggrid"><b>Why it happens</b><span>${esc(regItem[3].why)}</span></div>
+    <div class="cal-ggrid"><b>Impact on NQ/ES</b><span>${esc(regItem[3].impact)}</span></div>
+    <div class="cal-ggrid"><b>Example</b><span>${esc(regItem[3].example)}</span></div>
+  </div>` : "";
+
+  const regimeCard = `<div class="card"><div class="cardhead"><h3>How the curve is moving</h3><span class="muted small">Click 📁 beside any shape for full details</span></div>
+    <div class="reg-grid">${CURVE_REGIMES.map(([name, driver, desc]) => {
+      const on = name === move;
+      const danger = on && dialLevel !== "ok";
+      const gOpen = selReg === name;
+      return `<div class="reg-box${on ? " on" + (danger ? " danger" : "") : ""}">
+        <div class="rt"><span style="display:inline-flex;align-items:center;gap:6px">${esc(name)}<button type="button" class="ibtn${gOpen ? " on" : ""}" data-curvreg="${esc(name)}" title="Explain ${esc(name)}" aria-label="Explain ${esc(name)}">${CAL_IC.folder}</button></span>${on ? `<span class="chip ${danger ? "" : "up"}" style="font-size:11px;padding:1px 6px${danger ? ";border-color:var(--warn);color:var(--warn)" : ""}">ACTIVE</span>` : ""}</div>
+        <div class="small" style="font-weight:600;margin-bottom:2px">${esc(driver)}</div>
+        <div class="muted small" style="font-size:12px;line-height:1.4">${esc(desc)}</div>
+      </div>`;
+    }).join("")}</div>
+    ${regDrawer}
+  </div>`;
+
+  return dialCard + `<div class="grid g2" style="margin-top:14px">${renderSpreadsCard(r)}${regimeCard}</div>`;
+}
+
 function renderRates(d) {
   const r = d.rates; if (!r) return "";
   const c = r.cycle, fed = r.fed;
@@ -1125,10 +1286,7 @@ function renderRates(d) {
       <p class="muted small" style="margin-top:8px">Plumbing. It only matters when funding rates drift above the band.</p></div>`;
   }
   const yt = renderYieldTools(d);
-  const sp = Object.values(r.spreads);
-  const spState = b => b == null ? "" : b < 0 ? "Inverted" : b < 15 ? "Flat" : "Positive";
-  const spCard = sp.length ? `<div class="card"><div class="cardhead"><h3>Curve spreads</h3><span class="muted small">Un-inversion has been the dangerous part</span></div>
-    ${sp.map(s => `<div class="spk-row"><div><div>${esc(s.label)}</div><div class="why muted small">${spState(s.bp)}, ${sg(s.mo_bp, 0)} bp in a month</div></div><div class="val num" style="font-weight:650">${sg(s.bp, 0)} bp</div>${spark(s.spark, { w: 90, h: 28 })}</div>`).join("")}</div>` : "";
+  const spCard = renderSpreadsCard(r);
   return `<section class="block">${secHead("Rates and the Fed", "Where policy stands, what the bond market expects, and how nominal vs real yields are moving.")}
     <div class="grid g2" style="margin-bottom:14px">${yt.curveCard}<div class="grid">${yt.realCurveCard}${yt.decompCard}</div></div>
     <div class="grid g3">${cyc}${spCard}${cor}</div></section>`;
@@ -1562,16 +1720,24 @@ function viewCycle(d) {
     <div class="cal-ggrid"><b>Good vs bad cuts</b><span>Not all rate cuts are bullish. Cuts because inflation cooled (good cuts) fuel NQ rallies. Emergency cuts because jobs/credit broke (bad cuts) hurt stocks first.</span></div>
   </div>` : "";
   const yt = renderYieldTools(d);
+  const ccHtml = renderCurveCycleCards(d);
   POST.push(() => {
     const b = $("#cyc-gbtn"); if (b) b.addEventListener("click", () => { window.__cycGuide = !showGuide; const y = window.scrollY; render(d); window.scrollTo(0, y); });
     const x = $("#cyc-gx"); if (x) x.addEventListener("click", () => { window.__cycGuide = false; const y = window.scrollY; render(d); window.scrollTo(0, y); });
+    document.querySelectorAll("[data-curvreg]").forEach(btn => btn.addEventListener("click", () => {
+      const k = btn.dataset.curvreg;
+      window.__curveGuide = window.__curveGuide === k ? null : k;
+      const y = window.scrollY; render(d); window.scrollTo(0, y);
+    }));
+    const cx = $("#curvreg-x"); if (cx) cx.addEventListener("click", () => { window.__curveGuide = null; const y = window.scrollY; render(d); window.scrollTo(0, y); });
     initRateCharts(d);
   });
   return `<section class="block cyc2"><div class="sec-head"><h2>Rate cycle</h2><button type="button" class="ibtn${showGuide ? " on" : ""}" id="cyc-gbtn">${CAL_IC.folder} What is the Rate Cycle?</button></div>
-    <p class="sec-sub">Where the Fed sits in its cycle, what the 2Y bond market prices next, and which assets win or hurt.</p>${sumBlock("Rate cycle")}${howBlock("Rate cycle")}${guideHtml}
+    <p class="sec-sub">Where the Fed sits in its cycle, what the 2Y bond market prices next, and how the yield curve shapes macro risk.</p>${sumBlock("Rate cycle")}${howBlock("Rate cycle")}${guideHtml}
     <div class="card">${dial}${gapCard}
       <p><b>${ph}.</b> ${esc(CYCN[ph])}. ${esc(c.note || "")}</p>
       <h4>What points to this phase</h4><ul class="small">${ev.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    ${ccHtml}
     <div class="grid g2" style="margin-top:14px">${yt.curveCard}<div class="grid">${yt.realCurveCard}${yt.decompCard}</div></div>
     <div class="grid g2" style="margin-top:14px">
       <div class="card"><h4 style="margin-top:0">What could happen next</h4>
@@ -3754,7 +3920,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v16</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v17</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
