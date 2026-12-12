@@ -430,6 +430,29 @@ def special_cpi(raw):
     return {"hit": all(y > 3.5 for y in ys), "near": ys[-1] > 3.2, "text": f"{ys[-1]:.1f}% YoY"}
 
 
+def _t10y2y_runs(s):
+    """Return (seen_inv, confirmed_uninv, uninv_date, last_val) from >=20d runs of 2s10s."""
+    runs = []
+    for d, v in s:
+        neg = v < 0
+        if runs and runs[-1][0] == neg:
+            runs[-1][1] += 1
+        else:
+            runs.append([neg, 1, d])
+    seen_inv, confirmed, uninv_date = False, False, None
+    for neg, n, start_d in runs:
+        if neg and n >= 20:
+            seen_inv = True
+            uninv_date = None
+        elif (not neg) and n >= 20 and seen_inv:
+            confirmed = True
+            if uninv_date is None:
+                uninv_date = start_d
+        elif (not neg) and seen_inv and uninv_date is None:
+            uninv_date = start_d
+    return seen_inv, confirmed, uninv_date, s[-1][1]
+
+
 def special_reinversion(raw):
     """True when 2s10s is below zero after a confirmed un-inversion.
 
@@ -439,20 +462,7 @@ def special_reinversion(raw):
     s = raw.get("t10y2y")
     if not s:
         return None
-    runs = []
-    for _, v in s:
-        neg = v < 0
-        if runs and runs[-1][0] == neg:
-            runs[-1][1] += 1
-        else:
-            runs.append([neg, 1])
-    seen_inv, confirmed = False, False
-    for neg, n in runs:
-        if neg and n >= 20:
-            seen_inv = True
-        elif (not neg) and n >= 20 and seen_inv:
-            confirmed = True
-    last = s[-1][1]
+    _, confirmed, _, last = _t10y2y_runs(s)
     return {"hit": confirmed and last < 0, "near": confirmed and 0 <= last < 0.15,
             "text": f"{last * 100:+.0f} bp"}
 
@@ -624,7 +634,7 @@ def build_rates(raw, cfg):
                          "mo_bp": r((diff[-1][1] - diff[-22][1]) * 100, 0) if len(diff) > 22 else None,
                          "spark": spark(diff, 130)}
     # curve movement type over the last month
-    move = None
+    move, move_detail = None, None
     d2, d10 = chg(g("dgs2"), 21), chg(g("dgs10"), 21)
     if d2 is not None and d10 is not None:
         ds = d10 - d2
@@ -634,6 +644,20 @@ def build_rates(raw, cfg):
             move = "Bull flattener" if d10 < 0 else "Bear flattener"
         else:
             move = "Little change in slope"
+        move_detail = {"label": move, "d2_mo_bp": r(d2 * 100, 1), "d10_mo_bp": r(d10 * 100, 1), "slope_mo_bp": r(ds * 100, 1)}
+    curve_diag = None
+    if g("t10y2y"):
+        seen_inv, confirmed, uninv_date, last_s = _t10y2y_runs(g("t10y2y"))
+        last_bp = round(last_s * 100)
+        days_uninv = None if not uninv_date else (TODAY - D(uninv_date)).days
+        reinv = bool(confirmed and last_s < 0)
+        recent_uninv = bool((not reinv) and last_s >= 0 and days_uninv is not None and days_uninv <= 120)
+        shape = "Re-inverted" if reinv else ("Inverted" if last_s < 0 else ("Recently un-inverted" if recent_uninv else ("Flat" if last_bp < 15 else "Normal")))
+        curve_diag = {
+            "shape": shape, "bp_2s10s": last_bp, "uninv_date": uninv_date, "days_since_uninv": days_uninv,
+            "recently_uninverted": recent_uninv, "reinverted": reinv,
+            "fragile": bool(reinv or (recent_uninv and move == "Bull steepener")),
+        }
     real = None
     if g("real10"):
         real = {"real": r(val(g("real10")), 2), "real_mo_bp": r(None if chg(g("real10"), 21) is None else chg(g("real10"), 21) * 100, 0),
@@ -671,7 +695,8 @@ def build_rates(raw, cfg):
         # Positive = cuts priced (2Y below EFFR); negative = hikes priced (2Y above EFFR)
         cuts, proxy = (val(g("effr")) - val(g("dgs2"))) / 0.25, True
     return {"cycle": rate_cycle(raw), "curve": curve, "real_curve": real_curve,
-            "decomp": decomp or None, "spreads": sp, "move": move, "real": real, "fed": fed,
+            "decomp": decomp or None, "spreads": sp, "move": move, "move_detail": move_detail,
+            "curve_diag": curve_diag, "real": real, "fed": fed,
             "priced_cuts": None if cuts is None else {"value": r(cuts, 1), "proxy": proxy}}
 
 
