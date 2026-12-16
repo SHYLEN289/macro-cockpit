@@ -1,28 +1,28 @@
 {
  "mode": "summary",
  "model": "gemini-3.6-flash",
- "generated_at": "2026-12-16 08:36 UTC",
+ "generated_at": "2026-12-16 08:56 UTC",
  "errors": [
-  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out"
  ],
  "cockpit": {
   "as_of": "2026-12-16",
   "posture": "Critical",
   "regime": "risk-on",
   "nq": {
-   "price": 26269.0,
-   "d1": 2.02,
+   "price": 26297.25,
+   "d1": 2.13,
    "tilt": "Headwind"
   },
   "es": {
-   "price": 7004.0,
-   "d1": 1.52,
+   "price": 7008.5,
+   "d1": 1.59,
    "tilt": "Headwind"
   },
   "y10": "4.86%",
-  "dxy": 106.15,
-  "wti": 76.55,
-  "vix": 24.44,
+  "dxy": 106.24,
+  "wti": 76.5,
+  "vix": 24.4,
   "vix_state": "backwardation",
   "hy_bp": 385,
   "net_liq_tn": 5.875,
@@ -35,21 +35,21 @@
   ]
  },
  "summary": {
-  "big_picture": "Persistent Fed rate-hike expectations driven by New York Fed President Williams' comments and Goldman Sachs' forecast shift keep equity indexes under structural pressure. Intraday NQ and ES bias favors selling strength into resistance as VIX stays elevated at 24.44 in backwardation ahead of US Retail Sales.",
+  "big_picture": "Escalating Fed rate-hike expectations driven by NY Fed President Williams' remarks and relentless US dollar strength continue to press equities, pushing the S&P 500 to its lowest close since April. Intraday NQ and ES bias remains tilted toward selling strength into resistance while VIX stays elevated at 24.4 in backwardation ahead of US Retail Sales.",
   "session_brief": {
-   "headline_driver": "Goldman Sachs shifted its Fed rate hike forecast to January following hawkish comments from Fed's Williams regarding further policy tightening.",
-   "overnight_fx": "The US Dollar continues its rally against the yen and global currencies on Fed rate-rise bets, while China's 10-year bond yield dropped below 1.5%.",
-   "what_changed_today": "Goldman Sachs formally accelerated its Fed rate hike timeline to January after Fed's Williams signalled further tightening.",
-   "key_risk": "The US Retail Sales release at 8:30 AM ET presents immediate catalyst risk for NQ and ES price action today."
+   "headline_driver": "The S&P 500 hit its lowest close since April as persistent Fed rate-hike bets and hawkish comments from NY Fed President Williams drive equity liquidations.",
+   "overnight_fx": "The US Dollar Index extended its rally while USD advanced against the yen and China's 10-year yield fell below 1.5% on PBOC easing expectations.",
+   "what_changed_today": "Fresh data shows UK inflation holding sticky at 3.6% while the S&P 500 broke down to post its lowest daily close since April.",
+   "key_risk": "Today's 8:30 am ET US Retail Sales release poses immediate top-tier volatility risk with VIX elevated at 24.4 in backwardation."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
    "DXY",
+   "USD/JPY",
    "NVDA",
-   "WTI",
-   "TSM"
+   "WTI"
   ],
   "sections": [
    {
@@ -57,19 +57,42 @@
     "title": "Fed and rates",
     "items": [
      {
-      "title": "Goldman Sachs Pulls Forward Fed Rate Hike Forecast to January",
+      "title": "UK Inflation Sticks at 3.6% Reinforcing Hawkish Central Bank Pressure",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NQ",
        "ES",
-       "10Y",
-       "DXY"
+       "10Y"
       ],
-      "what_changed": "Goldman Sachs shifted its Fed rate hike forecast to January after Fed President Williams stated further policy tightening is likely needed to curb inflation.",
-      "nq_es": "Hawkish monetary policy repricing acts as a direct structural headwind for growth-heavy NQ and broad-market ES valuations.",
-      "approach": "Fade NQ and ES rallies into overhead resistance ahead of the 8:30 AM ET Retail Sales release.",
+      "what_changed": "UK inflation stuck at 3.6% ahead of an expected BoE rate hike, compounding global hawkish rate-hike bets.",
+      "nq_es": "NQ is more sensitive to global yield and duration pressure as growth valuations compress.",
+      "approach": "Avoid buying intraday equity dips ahead of the 8:30 am ET US Retail Sales catalyst.",
       "horizon": "short",
+      "tone": "bearish",
+      "ts": "2026-12-16T08:43:16+00:00",
+      "links": [
+       {
+        "title": "UK inflation sticks at 3.6% ahead of expected BoE rate hike",
+        "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOMkRyS0FtSHkzcXF0d2JmR0tjbi1NU1JpUTVZMUJnQzZvX0VWNlBNMkstcmFrRTlFd1V5U1lWSEpUalFpQWV6elBxbWtYX1lha3gxaEFDUWtFSElaQ3NRSGhFb2xDdFNNN2l1a25Vdmc5VzNvNkI5Um1kaktkcEY2Z05SLUZCbloxbWp6YU1ZREY0dw?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-16T08:43:16+00:00"
+       }
+      ]
+     },
+     {
+      "title": "NY Fed's Williams Signals Further Rate Hikes into 2027",
+      "impact": "high",
+      "is_new": false,
+      "assets": [
+       "NQ",
+       "ES",
+       "10Y"
+      ],
+      "what_changed": "NY Fed President Williams stated further policy tightening is needed to curb inflation, leading Goldman Sachs to shift its rate-hike forecast to January.",
+      "nq_es": "Broad structural headwind for both indexes, with NQ taking heavier losses on rate-hike repricing.",
+      "approach": "Monitor 10Y yield around 4.86% for upside spikes that trigger stock liquidations.",
+      "horizon": "both",
       "tone": "bearish",
       "ts": "2026-12-16T04:54:28+00:00",
       "links": [
@@ -88,7 +111,7 @@
        {
         "title": "Fed\u2019s Williams Says More Tightening Needed to Curb Inflation",
         "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQOWxZTzJlU2FPcGRmTkN4UExKTjZhR1BZYk5sUkljNWtGMll3b0U3cmVrd3BFUkh2aWJzWFlNd0tqdmU0UjNvUGdGOFVzVlpTSVg1QjJxcUU1a2VKZVVXWjJfM0E5M3VlN0MxdDJEWS0zSlVhSUtWTmY5TmhqVWt2ZDZ2alhiaE5XMGo4cDh3SjY3TVp4TjF4N19tY2w0Rmw1eEJvYlBIWnlXTWYzUzNWdA?oc=5",
-        "source": "Bloomberg",
+        "source": "Bloomberg.com",
         "ts": "2026-12-15T20:00:00+00:00"
        },
        {
@@ -106,18 +129,17 @@
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "US Dollar Index Rallies on Growing Fed Rate-Hike Bets",
+      "title": "Dollar Extends Rally Against Yen as U.S. Rate-Rise Bets Grow",
       "impact": "high",
       "is_new": true,
       "assets": [
        "DXY",
-       "NQ",
-       "ES",
-       "10Y"
+       "USD/JPY",
+       "ES"
       ],
-      "what_changed": "The US Dollar advanced against the yen and Aussie while China's 10-year yield fell below 1.5% on easing bets.",
-      "nq_es": "A surging dollar at 106.15 and high benchmark yields restrict upside potential for ES and NQ index futures.",
-      "approach": "Monitor DXY for pullbacks; sustained dollar strength keeps downward pressure on index futures.",
+      "what_changed": "The US Dollar Index pushed higher and USD advanced against the yen as markets price in additional Fed tightening.",
+      "nq_es": "Persistent dollar strength creates a direct valuation drag on multinational S&P 500 earnings.",
+      "approach": "Track DXY at 106.24; sustained dollar buying favors fading intraday equity bounces.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-16T07:52:00+00:00",
@@ -133,18 +155,29 @@
         "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOc0QtWUEzQjI4WHdwRTVKTjliQjVQTktKeTdCbEZmeFlOY3JuVHZGcm56X2ptaThqX08tb2VRRVpjUlVHSEJuSnM4dlV5Q1Brc3ExRUFBRVZ4NGVEQ1JZM2dKNnpQUjdHYWVzWVhSaWxpaGFJNmZUMkhLQjhBTFF6cTlpY0xxNU14OGgxRHVSdDg3alN2a1o3N1ZyZU85ZWJvWlRr?oc=5",
         "source": "Reuters",
         "ts": "2026-12-16T06:48:52+00:00"
-       },
+       }
+      ]
+     },
+     {
+      "title": "China 10-Year Yield Falls Below 1.5% on PBOC Easing Expectations",
+      "impact": "medium",
+      "is_new": true,
+      "assets": [
+       "ES",
+       "NQ"
+      ],
+      "what_changed": "China's 10-year Treasury yield dropped below 1.5% as investors bet on monetary easing following weak economic data.",
+      "nq_es": "ES carries higher exposure to China economic slowdown risk given industrial component weights.",
+      "approach": "Treat global yield divergence as additional signal of macro risk-off sentiment.",
+      "horizon": "short",
+      "tone": "mixed",
+      "ts": "2026-12-16T04:45:00+00:00",
+      "links": [
        {
         "title": "China\u2019s 10-Year Bond Yield Drops Below 1.5% on PBOC Easing Bets",
         "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQRVNvQmZMMkpUdjg0Y2xCVFM5U013enpQN05jM095QU1keWV1cGszVkNKcHVLbGxDUHZTa0Y4RTdvaGpkQy1iNWVkSWFfX0ZzYm5mMU5IWHZqR1BqMFdaMGs0bGYtVDhudC1VekVPZldLUWN6eWd5UGN3b2ZXMGRMdWpidUk4bENKOGtrQUhmekctR3BWT096Wjh0N21XaE1qeE00emc3T0hnNlUybVRZaTYyaw?oc=5",
         "source": "Bloomberg",
         "ts": "2026-12-16T04:45:00+00:00"
-       },
-       {
-        "title": "The WSJ Dollar Index Rises 0.03% to 100.33",
-        "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPeUNIMVNBV0c2bkRPY0JJUnpqeWdUbXVES19RMTdNdDl5MDdpX0p6SFRmdkhhOUhlbDIxN1FVN2pGdlhIblRtd0Vnc3hHS210YzZqNkFqVWk0MEFBdFRNbWVYaHFKTjBPTkx1UjZvczFfSGgtbzJEX01qNUFxbzJGQy1PX1BWbW1IRTJVc0RhV0ROZklEQzJndGFlalNac1J0aHhVei1QcjAwRUpoV3JYN01rWHVBNkl4WVRlZjh6WFZ1c28?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-15T22:21:00+00:00"
        }
       ]
      }
@@ -155,61 +188,26 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Trump Signals Willingness to Cooperate on Chip Exports to China",
+      "title": "Trump Cites Chip Cooperation with Xi as NVDA Halts Compliant Shipments",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NQ",
        "NVDA"
       ],
-      "what_changed": "Trump told Xi during a dinner that the US is willing to export more chips to China and discussed allegations surrounding Nvidia.",
-      "nq_es": "Potential relaxation of chip trade friction offers a headline-driven relief bid specifically for NQ tech heavyweights.",
-      "approach": "Watch for headline whipsaws around tech names; confirm momentum breaks above resistance before taking long positions.",
+      "what_changed": "Trump stated he discussed chip export cooperation with Xi Jinping, even as Nvidia halted shipments of compliant AI chips to China and faces an NY AG probe.",
+      "nq_es": "Heavily drives NQ price action due to Nvidia's index weighting and semiconductor sentiment.",
+      "approach": "Watch for sharp NVDA intraday volatility between headline headline headline headwind and trade optimism.",
       "horizon": "short",
-      "tone": "bullish",
+      "tone": "mixed",
       "ts": "2026-12-16T07:01:26+00:00",
       "links": [
        {
-        "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips During Xi Dinner",
+        "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips At Xi Dinner",
         "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSllPV1oxRzhsbU9FS29kY3NLbDdZaGowNXhUNi1lVlZ0UXdFYmMtanZ5ZndRbDBrb2RvMDBtR2JoUE1VM1J5RkRmV3RTTnN5eXFyakNQVjNGdEdiVnZjVDY0aGlCckE3NkJlbmpWYTdLN2hlRFRVSmJ5a29wQTlkTlJjRU9KWEZYMWt5VGRtUnBwTF9xMGU4blRZNk94RjNQdTVpeWhJR19ZdjNCWlJlR213?oc=5",
-        "source": "Bloomberg",
+        "source": "Bloomberg.com",
         "ts": "2026-12-16T05:59:00+00:00"
        },
-       {
-        "title": "Trump says he spoke to Xi about allegations against Nvidia CEO Jensen Huang",
-        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9CTVRHeTIyaWFfamZUUGJQcF9jWE81bmdMbVJ6VnN4enlTbmJ2M2szNEVTZUw5aU9ldDR0V2dHQjd4VVEwYkotbTFJRlhaYnF0TUJQcVNPRk5iam5oUWFuVHBRcElZM0VRMlHSAW9BVV95cUxNT3NqYkFYN0ZFV0ZJVHprTHpRVzJJZHkwd1IwUTlvWDg1M2xEel84bVFaZnItSy0teE1LTXFqbzJaZUxjUU1YWXpleWYyeEhTNWwtRmpsZkZSN3lHTnlBdWg5UW44TW5abzlqSlpsX2c?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-16T01:14:00+00:00"
-       },
-       {
-        "title": "Trump tells Xi U.S. is willing to export more chips to China, Xinhua says",
-        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1TNmpfYXR4d0hFeHdPS2lXSVZxM2FlcDE0WmRrUGRfRWJwVXcwVDZrdEJNbnFwY0N2dVF3TThzRFBPaTlTdUFXVXF5OERjQ21NblhId3BEV2JsdFF4UTVmUy1pQ2RhSF9aczFqX2U4aUPSAXZBVV95cUxNNFNlSk5MVzVlTkFyT2c0dVRLQkVLbE83ZnJxLWc1RnRQbmZaLTY0ZFBvb3NYNGMweDloOWZJQnV0dFhIcnpqeUtwSl84LTlWZEpIUHp2MzBLc0JXSGtHTFFsWXpTWTBkeGRSd1RiY0pOQndPeWxR?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-16T07:01:26+00:00"
-       },
-       {
-        "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips During Xi Dinner",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSllPV1oxRzhsbU9FS29kY3NLbDdZaGowNXhUNi1lVlZ0UXdFYmMtanZ5ZndRbDBrb2RvMDBtR2JoUE1VM1J5RkRmV3RTTnN5eXFyakNQVjNGdEdiVnZjVDY0aGlCckE3NkJlbmpWYTdLN2hlRFRVSmJ5a29wQTlkTlJjRU9KWEZYMWt5VGRtUnBwTF9xMGU4blRZNk94RjNQdTVpeWhJR19ZdjNCWlJlR213?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-16T05:59:00+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Nvidia Probed by NY AG as Compliant China Shipments Halt",
-      "impact": "high",
-      "is_new": false,
-      "assets": [
-       "NQ",
-       "NVDA"
-      ],
-      "what_changed": "New York Attorney General is probing Nvidia over deals and executive conduct while the company halts shipments of compliant AI chips to China.",
-      "nq_es": "Regulatory scrutiny and export disruptions on NQ's core heavyweights weigh heavily on tech index momentum.",
-      "approach": "Avoid buying dips in NQ until regulatory and export uncertainty around Nvidia clears.",
-      "horizon": "both",
-      "tone": "bearish",
-      "ts": "2026-12-16T03:53:00+00:00",
-      "links": [
        {
         "title": "Exclusive | New York Attorney General Probes Nvidia Over Huang\u2019s Affairs, Megaspeed Dealings",
         "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNWWZMSG11dkRZbWpvS0t0UnN4XzN3eWJNNVBidHFJSnUxc1BIeF84MmtSM0J2UVBIelVZaWNoMEtjSUd5em96SkpVVlR0SE1yWUpoRzQ2VC1mS1ppR2VoeUhHa1Rrb2ZrWk9ZMlUtV3dOMktxcGxoRnRybjJfR2JrTktPd1NXS1JnZjRxMm5iWEhnNUJIZ29oMFFFd1ZYekJyc2hlWE5hVTdzTS10UHBkYlFn?oc=5",
@@ -223,24 +221,24 @@
         "ts": "2026-12-16T03:13:54+00:00"
        },
        {
-        "title": "EXCLUSIVE: Nvidia halts China shipments of several AI chips that meet US export rules, sources say",
-        "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNNmRoMWVWS1JkVGpidHRvV2FVclBnbktER1FTdUJkMXZGNlI0bDdFWExqRkZoSmUxR3RkNEJwaTEzUkNKenZzbEk4eTA1LTNFbUZSYTlLcHZkS2ZoLWhDbG1WSzE2QnVEeXNTb1ltXzdhOEZxRUNJRENkMTZnbGJiZ01icjZlR0dDdmhXeTgwRDUzWmwxc1I0ZjJsTmtZMVhHTm1WWDEzUkRSaTUwcThrME5aSEh1MVFfQlhwVTF0dmNPb3lr?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-16T03:13:54+00:00"
+        "title": "Trump tells Xi U.S. is willing to export more chips to China, Xinhua says",
+        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1TNmpfYXR4d0hFeHdPS2lXSVZxM2FlcDE0WmRrUGRfRWJwVXcwVDZrdEJNbnFwY0N2dVF3TThzRFBPaTlTdUFXVXF5OERjQ21NblhId3BEV2JsdFF4UTVmUy1pQ2RhSF9aczFqX2U4aUPSAXZBVV95cUxNNFNlSk5MVzVlTkFyT2c0dVRLQkVLbE83ZnJxLWc1RnRQbmZaLTY0ZFBvb3NYNGMweDloOWZJQnV0dFhIcnpqeUtwSl84LTlWZEpIUHp2MzBLc0JXSGtHTFFsWXpTWTBkeGRSd1RiY0pOQndPeWxR?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-16T07:01:26+00:00"
        }
       ]
      },
      {
-      "title": "TSMC Selects Texas Site for $22.6 Billion Semiconductor Campus",
+      "title": "TSMC Selects Texas for $22.6 Billion Semiconductor Campus",
       "impact": "medium",
-      "is_new": true,
+      "is_new": false,
       "assets": [
        "NQ",
        "TSM"
       ],
-      "what_changed": "TSMC officially selected a site in Texas for a new $22.6 billion semiconductor manufacturing plant.",
-      "nq_es": "Domestic capex commitments support long-term semiconductor sentiment within NQ.",
-      "approach": "Treat positive headline flows as localized support for chipmakers while broader macro headwinds dominate.",
+      "what_changed": "TSMC officially selected Texas for a $22.6 billion chipmaking campus to expand US manufacturing footprint.",
+      "nq_es": "Provides long-term floor support for tech supply chain sentiment in NQ.",
+      "approach": "Look for relative stability in domestic chip capital expenditure plays during broad pullbacks.",
       "horizon": "long",
       "tone": "bullish",
       "ts": "2026-12-16T03:32:02+00:00",
@@ -262,35 +260,41 @@
     ]
    },
    {
-    "id": "econ",
-    "title": "Economy and data",
+    "id": "mkts",
+    "title": "Market wrap & breadth",
     "items": [
      {
-      "title": "BofA Flags China Recession Risk as Yield Curve Flattens",
-      "impact": "medium",
+      "title": "S&P 500 Posts Lowest Close Since April as JPMorgan Cut Target",
+      "impact": "high",
       "is_new": true,
       "assets": [
        "ES",
-       "10Y"
+       "NQ"
       ],
-      "what_changed": "Bank of America put 'China Recession' risk back on its radar after over a decade while the US Treasury yield curve flattens.",
-      "nq_es": "Global economic slowdown fears dampen earnings outlooks for broad ES multi-nationals.",
-      "approach": "Respect downside risk on ES if global macro indicators remain depressed.",
-      "horizon": "long",
+      "what_changed": "The S&P 500 closed at its lowest level since April on rate fears, while JPMorgan slashed its 2027 S&P target to a Street-low 7,700.",
+      "nq_es": "Signals systemic weakness across both indexes, hitting ES headline technical support.",
+      "approach": "Respect downside trend momentum and await Retail Sales print before taking tactical counter-trend positions.",
+      "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-16T06:03:45+00:00",
+      "ts": "2026-12-16T08:42:13+00:00",
       "links": [
        {
-        "title": "Treasury curve flattens, but economic message remains unclear",
-        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNQlV2MzF5eXdnV1ZsSkxWR0liN0loUEFGN1VsUUJBM01nWHZkRlFTcVJ6cXhRMUpRcUJXSHAzdzBuTWlqQ1VRUEdLSnUyakhwSGhKcU5ZZmRjbnB3QjJVNll0VXlYNlYyLTVKNnVQUDU0bmdZUURIRFU5VGRxTVZuMFNOcjVsVmdIajZuRHJMbFhJUUZPZm1KalV6QXFPaGpxamNv?oc=5",
+        "title": "COMMENTARY: Trading Day: S&P 500 posts lowest close since April",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOX09PUVhLMVZhUjgtdk1ldDdFSVQ4cU9BMU9PbVFtcjJaQjVIT1JWaHNPNUZuLWlSRlhSSUpJR0ZtSkdFSHVwMmltUEhKc250b0tOTFdmMmpmN05VdEpmNlpXZWFuSF9XLWUtU3hGanhRY2lHVWUwN21zbUVxTFlKMHdoYnJmMnpuUjh1Y08xY25jS3RJLU9EMUxxZmd4dnhRUV9fQUVn?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-16T06:03:45+00:00"
+        "ts": "2026-12-16T08:42:13+00:00"
        },
        {
-        "title": "\u2018China Recession\u2019 Risk Is Back on BofA\u2019s Radar After Over Decade",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxNWGo0X3BGdjBNRXF3anNUVlFSTkM4dURZdm5tVVphaC1xRE84dS1ST21iakppa1Jrb2liSldvaWNkZE1DejliekpJM1hoTlVCSlpHM3ZGQTVrNi04RVRCVW5LMzAyOHZuMm56d2Fqb3RrM1dobmlrVnl2T3VzNjIyc1lTcjVRakY2ZHl6RlZKMFNJZ29Fc0JQNTViNnBKRGx4Y0FvMENPZ1RSdVBWRFJhS3NXS28?oc=5",
+        "title": "Dow Turns Red for 2026 as Fed Fears Drag Stocks",
+        "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOM0VSaHlqUGxjMkFCblo4R2xRaUhYSkJrTVdIQWg3ZWdGMjA2a3ZtNnRMOVQza2lNUzI4TEExcElQNmRTZFJieDNHT2U1cDBMbl9kLVlFcGJqbmJISFVlaUxBNl9nYmtwcGJadVhlRng2UnNkWXdxbVRqcVVpMXJvTTAwTVlULUM0R1hFeGp4VzBWLXREbGNkQU5R?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-15T22:35:00+00:00"
+       },
+       {
+        "title": "JPMorgan Slashes S&P 500 Target to Street-Low 7,700 for 2027",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPWmRsUURFemhwbmJpMmRxQnFrVEQwUEdEZENRYy1QZ0FIS25yZllNbXBiakhWb0g1WVItOWg0S0d3VU93OWpFRVhPZVhFaUtaQ2t6SDExemdnX255aEU0ZnUyb3ZpbzJuMEdDWXIwTTZjVnlweVhkYmFNOTU1b0xLVENxOVZSNnQ1b1VQQjB3OFdLOUJsNll0dlZMUnVGTXRXZ1JtUDVGTFJRQVUzR1lCTA?oc=5",
         "source": "Bloomberg.com",
-        "ts": "2026-12-16T05:52:00+00:00"
+        "ts": "2026-12-15T19:03:36+00:00"
        }
       ]
      }
@@ -301,25 +305,25 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "WTI Crude Rebounds on US Inventory Draw and Shipping Tensions",
+      "title": "WTI Crude Rebounds Slightly to $76.5 Following US Inventory Draw",
       "impact": "medium",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "WTI",
        "ES"
       ],
-      "what_changed": "WTI crude oil rebounded to $76.55 driven by US inventory draws and ongoing shipping disruptions.",
-      "nq_es": "Firm oil prices fuel sticky inflation concerns, reinforcing high yield pressure on ES valuation multiples.",
-      "approach": "Track WTI crude holding above $76.50 as an indicator of lingering cost-push inflation risks.",
+      "what_changed": "WTI crude ticked up to $76.5 supported by US inventory draws, though prices remain near four-month lows.",
+      "nq_es": "Directly impacts ES energy sector constituents and overall inflation expectations.",
+      "approach": "Monitor WTI near $76.5; failure to hold rebound maintains disinflationary tilt but signals demand drag.",
       "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-16T07:44:03+00:00",
+      "tone": "neutral",
+      "ts": "2026-12-16T08:41:14+00:00",
       "links": [
        {
-        "title": "Oil rebounds on US inventory draw, shipping tensions",
+        "title": "Oil rebounds slightly but remains near four-month lows",
         "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNRzFmcW5ReEdUZGVLa0lmQ2M3VkdBNVNMbWRFbElVdU5kSVlJODcwbjdEUElyWm9QT3FkUktsQ0JGUXl1UTVfaGdtVEY1Z3JfbXVhVm9lQWhTVTVGdm9zYlFLUjJuWjRGRTBUQllzSEFUbm5fN0hMNHk1cmRtX1dnNVdyX1QzYUw3UW11elRILUkxS3hlX21V?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-16T07:44:03+00:00"
+        "ts": "2026-12-16T08:41:14+00:00"
        },
        {
         "title": "Oil prices edge higher on U.S. inventory draw",
@@ -334,12 +338,18 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-16 08:36 UTC",
+ "summary_at": "2026-12-16 08:56 UTC",
  "headlines": [
   {
    "id": "fed",
    "title": "Fed and rates",
    "headlines": [
+    {
+     "title": "UK inflation sticks at 3.6% ahead of expected BoE rate hike",
+     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOMkRyS0FtSHkzcXF0d2JmR0tjbi1NU1JpUTVZMUJnQzZvX0VWNlBNMkstcmFrRTlFd1V5U1lWSEpUalFpQWV6elBxbWtYX1lha3gxaEFDUWtFSElaQ3NRSGhFb2xDdFNNN2l1a25Vdmc5VzNvNkI5Um1kaktkcEY2Z05SLUZCbloxbWp6YU1ZREY0dw?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-16T08:43:16+00:00"
+    },
     {
      "title": "Gold slips on Fed rate-hike bets",
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNU2ppajdSUU5uUWVjcVFwNUp4M0p6XzEzQU9QRmFkSzlfajZxY3dNOWg4Rmxlbzl4YXNsZlZaT2RLTkRLLVFIaEt0OGR3LWRxVTRTS0U5TVdTenZPdF9oZ1d5VHhFS0pOWk15S08yMEdGd3NCMHo3NGhFUlFYak9veVdkSQ?oc=5",
@@ -385,7 +395,7 @@
     {
      "title": "Fed\u2019s Williams Says More Tightening Needed to Curb Inflation",
      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQOWxZTzJlU2FPcGRmTkN4UExKTjZhR1BZYk5sUkljNWtGMll3b0U3cmVrd3BFUkh2aWJzWFlNd0tqdmU0UjNvUGdGOFVzVlpTSVg1QjJxcUU1a2VKZVVXWjJfM0E5M3VlN0MxdDJEWS0zSlVhSUtWTmY5TmhqVWt2ZDZ2alhiaE5XMGo4cDh3SjY3TVp4TjF4N19tY2w0Rmw1eEJvYlBIWnlXTWYzUzNWdA?oc=5",
-     "source": "Bloomberg",
+     "source": "Bloomberg.com",
      "ts": "2026-12-15T20:00:00+00:00"
     },
     {
@@ -417,12 +427,6 @@
      "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm",
      "source": "Fed Speeches",
      "ts": "2026-12-15T12:00:00+00:00"
-    },
-    {
-     "title": "Copper Falls to One-Year Low on AI Spending Doubts and Fed Hikes",
-     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNVVJUOHBlZ0QzTi1IVXVfaktod05WUjdSRng2ZEtvek8waUNQUi1lQzl5bHg0OTlNMlRZdDJfODJvZWtERHl5Q0J4Y3R0ck9sR09Gcy1WdWNGQUFxWTlBTVJRWjNsSFJOQmVoRmlNRGhGb1pfeXJWSnlCMEJWaTZDYkJ1S0llT29wTEpHczA3LTNIUEpuVzdoTlgyMnVXWmdqc0ZkTGhZQmI2S0JPd3BnUw?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-15T07:47:00+00:00"
     }
    ]
   },
@@ -461,6 +465,12 @@
      "ts": "2026-12-15T20:23:10+00:00"
     },
     {
+     "title": "Mexico leaves G20 without US trade deal as tariffs weigh on manufacturers",
+     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxONE9VSkhUUE5rMVptWVdQV3ZFLWNhUDZHUEdzUDNiTElnczd0WVVIYjFCb3JRUzdLTU9Sd09yaFIwRWFvYWw1TGFwR3NWdTluSzd6U2JZTVBobVJ4NVA0SDRLQk9PcVRSTFl2WVlPWk80TFRKWW5VOFFpRGRsblRpN2RYZ3l1Z21VWW9URk1XOWFVQktyYTFnbDlKRVV2bkE3bUl3Z3k4VkRYSE9PcVN6RzVEQmR3R1hPbTUtUlZMWTNwVEF3YXhIYTd1d1JnUQ?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-15T19:06:51+00:00"
+    },
+    {
      "title": "Oracle shares jump as cloud growth, funding plans calm AI payoff concerns",
      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOSzFvTXhPb0UzUUZhcDJodFo1clhROUthbkFYM1pxSnRrVDlpMENsb2ZIMGoyazhBOUtHNGxqdnpBLVIzZUFUY2xFc2NyLUhEblFXclFXS3F3ajJEVWhkSy02dkdBNWJHU3hSdHh0Z0ltTTQtUUFiblVDc1lmRWc1RGdYWEJlSlUzTXQ2b0hBdzh1b0FuRVBoSkV6M0ZIbEF6Q2VGOGEwbnZxaHZw?oc=5",
      "source": "Reuters",
@@ -477,12 +487,6 @@
      "url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxNSjRHaUJoVEstekswaGhqeVNBQ3FSTjBudWh4Z2hhVjVUNGNUcFZReWdlSUNKZTFKWmNzaGRJWktqVVJsQjhnWlkzemR3eUNtUzB2ZmhrLWtWcTM4dG4xZjAwUFRid3VjNnhMd0Fua05ZckZqQ1pLOU1MNksxMnRKV29YVVdkM0FtSVlj0gGQAUFVX3lxTE4yb1dDaGJuRjhXbkZ0cHdSLWttNHFHTkNPQ0hsQmw5dHU2Unp4bnEyaDdHQ1d3czdSZVplVEtIVVVlZlNDSmJaTmxoRzZJaEpTcjZ5Q1d5T0ZVRkhUMHBibFZoN0c3NG5jY1dna0JuRlJEb2t2eUFMN1k5UnlhXzBfRlFZYjJlajJtRi1xWk9IWg?oc=5",
      "source": "CNBC",
      "ts": "2026-12-15T13:43:57+00:00"
-    },
-    {
-     "title": "New York Manufacturing Grows at Faster Pace, Employment Picks Up",
-     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVnlrYzVLUDdmdi13cDRpUmRLX3B0UHRoSTN3X2pma2QtTEpLQ1RFZ0RMNUVvVG1LLXg2THQxQ3VjS196WDJGX3pYS21ueGlsSUVuZkF6bDh6N19IMFU2OU1YWFJQa2ZSQ0ZIeVdzSzUzcW56SnkyYmczWHNXWHB6UzFILVhlRnlkS0gtRmlRcHNERmdxT0VSN051TWdnSmx4aURGbEV4WVY1OWFid0FJWmJWZ2k?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-15T13:30:00+00:00"
     },
     {
      "title": "China\u2019s Industrial Output Unexpectedly Slows as Growth Woes Bite",
@@ -529,7 +533,7 @@
     {
      "title": "World\u2019s Largest Gold Mine Set to Grow Even Bigger",
      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOS0Y0T1pyYnVnVC1QWGh6ZTAyNUh3OE1fbFp0VnFKMVdrdi1WQWdkNjF0WF9ueGhVOVhUb2Npa2xGRE1Gd2RmOUxWalV6cVV0azJnVmZucUdIYmcwS0d1UDE4TGZCRUh2a0hxVmZxQlNRWVpDYlNmbzRFT2k1MFFYUXF0YzBWN3JVcVRZRk84Q3Y1ajZrSW1uZjdBMU51RGp5RUpSSDJtNEcxQU1lWGw1ZUU5M1kxZw?oc=5",
-     "source": "Bloomberg",
+     "source": "Bloomberg.com",
      "ts": "2026-12-16T05:00:00+00:00"
     },
     {
@@ -605,15 +609,15 @@
      "ts": "2026-12-16T06:30:53+00:00"
     },
     {
-     "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips During Xi Dinner",
+     "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips At Xi Dinner",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSllPV1oxRzhsbU9FS29kY3NLbDdZaGowNXhUNi1lVlZ0UXdFYmMtanZ5ZndRbDBrb2RvMDBtR2JoUE1VM1J5RkRmV3RTTnN5eXFyakNQVjNGdEdiVnZjVDY0aGlCckE3NkJlbmpWYTdLN2hlRFRVSmJ5a29wQTlkTlJjRU9KWEZYMWt5VGRtUnBwTF9xMGU4blRZNk94RjNQdTVpeWhJR19ZdjNCWlJlR213?oc=5",
-     "source": "Bloomberg",
+     "source": "Bloomberg.com",
      "ts": "2026-12-16T05:59:00+00:00"
     },
     {
      "title": "Anthropic Leads AI Stock Rebound as Chip Demand Fears Ease",
      "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOaEN5QmlfdElZdGJINW02OW9GckcxTlg3b203bUZRV2JrVUtlVGRpRUlud0lRMDAydFdUSncxSHZsckFaZTQwNGtMUkhSTEpSMmZ1V3F5a2ZSNVRVSnJuTjNrME9VOHdGZS1rNDVWSDg0cjl0VlZtOVBiUVp5OUFzTFZCc3NXdXNta1VKUW5kOEVld25zZkZWZG5uYWdxS2tJTDZwMXdoQlpsQnZENEE?oc=5",
-     "source": "Bloomberg",
+     "source": "Bloomberg.com",
      "ts": "2026-12-16T05:04:00+00:00"
     },
     {
@@ -689,10 +693,10 @@
    "title": "Oil, tariffs and geopolitics",
    "headlines": [
     {
-     "title": "Oil rebounds on US inventory draw, shipping tensions",
+     "title": "Oil rebounds slightly but remains near four-month lows",
      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNRzFmcW5ReEdUZGVLa0lmQ2M3VkdBNVNMbWRFbElVdU5kSVlJODcwbjdEUElyWm9QT3FkUktsQ0JGUXl1UTVfaGdtVEY1Z3JfbXVhVm9lQWhTVTVGdm9zYlFLUjJuWjRGRTBUQllzSEFUbm5fN0hMNHk1cmRtX1dnNVdyX1QzYUw3UW11elRILUkxS3hlX21V?oc=5",
      "source": "Reuters",
-     "ts": "2026-12-16T07:44:03+00:00"
+     "ts": "2026-12-16T08:41:14+00:00"
     },
     {
      "title": "China enters 2027 with upper hand as US trade tensions rumble on",
@@ -707,10 +711,16 @@
      "ts": "2026-12-16T07:01:26+00:00"
     },
     {
-     "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips During Xi Dinner",
+     "title": "China Says Trump Vowed to \u2018Cooperate\u2019 on Chips At Xi Dinner",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQSllPV1oxRzhsbU9FS29kY3NLbDdZaGowNXhUNi1lVlZ0UXdFYmMtanZ5ZndRbDBrb2RvMDBtR2JoUE1VM1J5RkRmV3RTTnN5eXFyakNQVjNGdEdiVnZjVDY0aGlCckE3NkJlbmpWYTdLN2hlRFRVSmJ5a29wQTlkTlJjRU9KWEZYMWt5VGRtUnBwTF9xMGU4blRZNk94RjNQdTVpeWhJR19ZdjNCWlJlR213?oc=5",
-     "source": "Bloomberg",
+     "source": "Bloomberg.com",
      "ts": "2026-12-16T05:59:00+00:00"
+    },
+    {
+     "title": "Driverless taxi begins service in Seoul as South Korea chases US, China",
+     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxOYlFlRjlBeUZSMktxWXFzMlFwSG56b0hXYlVCY0JEQjk5M1g1bTFXSGVfTTBQOWg4Vk9xdjJ1NGkyQjJQUTNNektXMXRCZWZvRndZUV81Wk1zRlZQRHNnWHFyQ2l4a0tQSDcyRjlBNThGSXNBby1TU1E0MU5LNlNUQjQ2N2hXWWpKRmt5MjYzNmpaaDItWU5Kd0VkUEpYUVlsaVMyRmtIMzlfOHZodW93Rk9iSzRwcmNlUnA0?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-16T05:33:13+00:00"
     },
     {
      "title": "G20 takeaways: A win for Russia, a warm welcome for Xi and little progress on AI",
@@ -765,12 +775,6 @@
      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQTF9Yd2pqWklCcmFJTzdDYmdUTXV4bFBuOThMTzlZcmNrY3dxNXBlNDlNdElqS040Vy14SnloekE2VU1jQVNBRERvVjh0NHhYOXNlcXVkaF9UN1YwY1AtUFptWGNPOTZmS05MYXZRZy1VNUpFUGQza0VDYWd6WU9pS0RndzFwSC1WUmp3TnRpMTBsd214YW5nYmJfMHZxWnRjWTI3bkJKX2RPLUJiYUVR?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-16T03:04:00+00:00"
-    },
-    {
-     "title": "EXCLUSIVE: Zelenskiy says he would be willing to step down if Russia ends the war",
-     "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPdHFIRElraVBzOFRBeG5DNmdZNUZKeS1ScEhTaXB6N05lanN5ZXBncW52R1RoWTNOZmw0SUhDWEFSRUlHOHA3dk52NkRPYW5wUXVDSF9tcUx5XzNpd3FWTzF6M3kyQkdGYlpDNkNhTFRHSG1mNXlqRGQ5MmppaDAxbmZwTFpPRk9uYzgyTEJVTEVKM09JdE4yWnJyQWRLZUZ4NEU5bGVqVm9hQQ?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-16T02:35:52+00:00"
     }
    ]
   },
@@ -778,6 +782,12 @@
    "id": "mkts",
    "title": "Market wrap & breadth",
    "headlines": [
+    {
+     "title": "COMMENTARY: Trading Day: S&P 500 posts lowest close since April",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOX09PUVhLMVZhUjgtdk1ldDdFSVQ4cU9BMU9PbVFtcjJaQjVIT1JWaHNPNUZuLWlSRlhSSUpJR0ZtSkdFSHVwMmltUEhKc250b0tOTFdmMmpmN05VdEpmNlpXZWFuSF9XLWUtU3hGanhRY2lHVWUwN21zbUVxTFlKMHdoYnJmMnpuUjh1Y08xY25jS3RJLU9EMUxxZmd4dnhRUV9fQUVn?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-16T08:42:13+00:00"
+    },
     {
      "title": "Dollar Continues to Rally on U.S. Rate-Rise Bets",
      "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNLU50MXZxbFN0cEZkazJOcF9CXzNuQ083bVF0c0lFXy1JRkRKcU5TdGc2X2U5V19EeFZETzFaZU0yOFZQY3U5QmRFWDVFTk5Zdmh4V3JvOXRZd2hlZk9sUkxhMGYwQmZpWXB4M0FfdDNJZkFhWEROQ09ySkVlSkdxdHIxU180WTY0ZzBiZVZHckFoMXJUaWpjZzdxQlFYb1pxOWZjb1U2ZGEtZllfUU9hN3lPcnlfcGdk?oc=5",
@@ -801,12 +811,6 @@
      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOM0VSaHlqUGxjMkFCblo4R2xRaUhYSkJrTVdIQWg3ZWdGMjA2a3ZtNnRMOVQza2lNUzI4TEExcElQNmRTZFJieDNHT2U1cDBMbl9kLVlFcGJqbmJISFVlaUxBNl9nYmtwcGJadVhlRng2UnNkWXdxbVRqcVVpMXJvTTAwTVlULUM0R1hFeGp4VzBWLXREbGNkQU5R?oc=5",
      "source": "WSJ",
      "ts": "2026-12-15T22:35:00+00:00"
-    },
-    {
-     "title": "COMMENTARY: Trading Day: S&P 500 posts lowest close since April",
-     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOX09PUVhLMVZhUjgtdk1ldDdFSVQ4cU9BMU9PbVFtcjJaQjVIT1JWaHNPNUZuLWlSRlhSSUpJR0ZtSkdFSHVwMmltUEhKc250b0tOTFdmMmpmN05VdEpmNlpXZWFuSF9XLWUtU3hGanhRY2lHVWUwN21zbUVxTFlKMHdoYnJmMnpuUjh1Y08xY25jS3RJLU9EMUxxZmd4dnhRUV9fQUVn?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-15T22:20:53+00:00"
     },
     {
      "title": "Basic Materials Roundup: Market Talk",
