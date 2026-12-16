@@ -1,9 +1,10 @@
 {
  "mode": "summary",
  "model": "gemini-3.5-flash-lite",
- "generated_at": "2026-12-16 22:37 UTC",
+ "generated_at": "2026-12-16 22:39 UTC",
  "errors": [
-  "Gemini gemini-3.8-flash (pass 1): HTTP 429 You exceeded your current quota, please check your plan and billing de",
+  "News feed failed (fed/Federal Reserve): HTTPError HTTP Error 404: Not Found",
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out",
   "Gemini gemini-3.6-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
  ],
  "cockpit": {
@@ -36,12 +37,12 @@
   ]
  },
  "summary": {
-  "big_picture": "Mega-cap AI momentum and fresh tech supply-chain deals are driving a risk-on session in NQ futures despite persistent macro drag from rising yields and a surging dollar. Intraday bias for NQ and ES remains elevated, but traders must respect structural resistance and upcoming retail sales data.",
+  "big_picture": "Mega-cap tech momentum and AI hardware deals are fueling an equity bounce in NQ and ES despite persistent macro pressure from a surging dollar and rising yields. Intraday bias remains risk-on, but traders must respect structural overhead resistance and upcoming retail sales data.",
   "session_brief": {
-   "headline_driver": "DeepSeek's release of an AI model trained on Nvidia and Huawei chips alongside continued AI infrastructure deals are energizing tech futures.",
-   "overnight_fx": "The US dollar scaled new highs on hawkish Fed projections and fresh data, while the euro hit a 21-month low and the UK inflation held steady at 3.6%.",
-   "what_changed_today": "New probe headlines surrounding Nvidia and the NY AG emerged alongside DeepSeek's chip model update, shifting focus slightly toward regulatory and competitive tech friction.",
-   "key_risk": "Upcoming retail sales data at 8:30 am ET poses an immediate volatility catalyst for both indices."
+   "headline_driver": "Anthropic-led AI rally and fresh semiconductor supply-chain deals\u2014including SpaceX developing an in-house chip with Broadcom and Goldman/Apollo weighing a $17 billion chip debt deal\u2014are energizing tech futures.",
+   "overnight_fx": "The US dollar scaled new highs on hawkish Fed projections and fresh data, pulling the euro to a 21-month low and pushing the 10-year Treasury yield up to 4.84%.",
+   "what_changed_today": "DeepSeek released an AI model trained on Nvidia and Huawei chips, while Google settled an FTC probe for $1 billion with school opt-out terms and New York AG launched a probe of Nvidia.",
+   "key_risk": "Upcoming retail sales data at 8:30 am ET and rising Treasury yields threatening valuation multiples."
   },
   "watch_tickers": [
    "NQ",
@@ -49,8 +50,8 @@
    "10Y",
    "DXY",
    "NVDA",
-   "WTI",
-   "GOOGL"
+   "GOOGL",
+   "WTI"
   ],
   "sections": [
    {
@@ -58,16 +59,16 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "DeepSeek Releases AI Model Trained on Nvidia and Huawei Chips",
+      "title": "DeepSeek Launches AI Model Trained on Nvidia and Huawei Chips",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NQ",
        "NVDA"
       ],
-      "what_changed": "China's DeepSeek released an AI model upgrade trained on Nvidia and Huawei chips.",
-      "nq_es": "Directly positive for NQ via semiconductor and AI ecosystem momentum, while ES benefits moderately through broader tech beta.",
-      "approach": "Trade the initial momentum off key tech pivot levels but monitor headlines for any regulatory blowback.",
+      "what_changed": "DeepSeek released an AI model upgrade trained on both Nvidia and Huawei chips.",
+      "nq_es": "High positive sensitivity for NQ due to heavy semiconductor and AI weighting.",
+      "approach": "Monitor chip supply chain names for intraday momentum following the release.",
       "horizon": "short",
       "tone": "bullish",
       "ts": "2026-12-16T22:20:11+00:00",
@@ -88,9 +89,9 @@
        "NQ",
        "GOOGL"
       ],
-      "what_changed": "Google agreed to pay $1 billion and let schools opt out of AI mode in a settled FTC action.",
-      "nq_es": "Provides regulatory clarity for mega-cap tech components of NQ, supporting index stability.",
-      "approach": "Neutral intraday impact; watch for reaction in communication services heavyweights.",
+      "what_changed": "Google agreed to pay $1 billion and let schools opt out of AI mode in an FTC settlement.",
+      "nq_es": "Direct headline impact on mega-cap tech sentiment and index weighting.",
+      "approach": "Watch GOOGL price action for residual regulatory overhang absorption.",
       "horizon": "short",
       "tone": "neutral",
       "ts": "2026-12-16T22:11:43+00:00",
@@ -106,20 +107,49 @@
         "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQd0FtRGxYSklZVmlFTlk3NmVxdkU3bTI2X1ZjYWQ4XzlSOFRhREVkQ3k5UTV5VU8xbUx0Z0tneWM1LS1wcVhmMzRPRzZJTnFTSDQydVo4c2VfRm1JeEE5NFRibjBnWGV5eURPU29qSVFzd1h4Y05QaV90QnZHSjNDQTgxbWJnVEdtQ3pBdmY5UjhUc2lPZlBmSHFxZ1RmcUdjZl9rUno4NkpVOGZ3R2RoTg?oc=5",
         "source": "Bloomberg",
         "ts": "2026-12-16T20:04:43+00:00"
+       },
+       {
+        "title": "Google to pay $1 billion, let schools opt out of AI mode in FTC settlement",
+        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQR0EtVmVHSFVIUmFiTUc4d3ZWcElsTXFXU2EtZXo4N3RVbVluN2RRUWpscWhQZzl2anVLVWRXeE5oeTJwdUZ5X0o4Y181bEw5blo3dE9Fd1BFTlpwclhIellXRjRGbF9FbFh3QWV4SnJvd2VKMEN4VW5HQVM2UjA1UGRpZnNSaVc1WVVPOEJOaVdxcmxRYmo4MmtpTDJfRlBjY3AxVDROMF9hTE1IcWfSAbMBQVVfeXFMTUpHOFZKZHplNkJ1T0piS3EwT1U1SmNzOGV5NExrZ3AyY21wa0dmcVdfLUpRMUZyNVJBRmV2cDFoM2NqZ0RBaUt6OHgxeE5HQkpadU9NYWJ2YmhhYUFEXzJlanJIR21GaWdlZW9BSjRwcC16Q1JHdE54Q2F5TFNRS3hlYmRBVmp4NlhvT09tNWYxM0hFcGxuWUVlLVNyRWdTUUNvaklkQmJNblVQSW9lc2xYZnM?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-16T17:59:40+00:00"
+       }
+      ]
+     },
+     {
+      "title": "SpaceX Developing In-House AI Chip With Broadcom",
+      "impact": "high",
+      "is_new": true,
+      "assets": [
+       "NQ",
+       "AVGO"
+      ],
+      "what_changed": "Sources report SpaceX is developing an in-house AI chip in partnership with Broadcom.",
+      "nq_es": "Boosts semiconductor infrastructure sentiment within the Nasdaq-100.",
+      "approach": "Play intraday momentum in semiconductor equipment and design names.",
+      "horizon": "short",
+      "tone": "bullish",
+      "ts": "2026-12-16T21:20:29+00:00",
+      "links": [
+       {
+        "title": "EXCLUSIVE: SpaceX developing in-house AI chip with Broadcom, sources say",
+        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQdFFINHVCZm4zcDFHbHc1UjQ5a1lrNDRVLXZXbHlzc0RQaXhNMWxVV3k2TVZIMFdWRi15aXl2dkNKa0V4U21heEZCZUpXNjg5MS1LdE1RTm5nVDVycENWY196N0NEUkcxVzhTVXlIMHZ4RlZvaWQwdmdOVl90Q0JxZGlGQTlTLWR3SW5mdFhEVzVJWndjaGkwdnFNMHAxYm1SQkdSYXJhcDdZR0ZSbVdwRWpUb0tfRVdPZ1Aw?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-16T21:20:29+00:00"
        }
       ]
      },
      {
       "title": "New York AG Launches Probe of Nvidia and CEO Huang",
-      "impact": "high",
+      "impact": "medium",
       "is_new": true,
       "assets": [
-       "NQ",
-       "NVDA"
+       "NVDA",
+       "NQ"
       ],
-      "what_changed": "New York AG James launched a probe of Nvidia and CEO Huang.",
-      "nq_es": "Creates sharp headline sensitivity and potential downside risk for high-beta NQ tech relative to ES.",
-      "approach": "Use caution on long setups in semis if the headline gathers wider selling pressure.",
+      "what_changed": "New York AG James launched a probe into Nvidia and CEO Huang.",
+      "nq_es": "Weighs on high-beta semiconductor leadership within NQ.",
+      "approach": "Watch NVDA relative strength vs. broader tech basket for dip-buying clues.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-16T20:29:12+00:00",
@@ -135,66 +165,72 @@
     ]
    },
    {
-    "id": "fed",
-    "title": "Fed and rates",
+    "id": "mkts",
+    "title": "Market wrap & breadth",
     "items": [
      {
-      "title": "US Treasury Yields Rise and Dollar Scales New Highs",
+      "title": "Dollar Scales New Highs on Hawkish Fed Projections and Data",
       "impact": "high",
       "is_new": true,
       "assets": [
-       "10Y",
        "DXY",
+       "10Y",
        "ES",
        "NQ"
       ],
-      "what_changed": "US Treasury yields ticked higher to 4.84% and the dollar scaled new highs on hawkish Fed projections.",
-      "nq_es": "Higher yields and a 106.56 DXY create persistent headwind for ES and valuation compression risk for NQ.",
-      "approach": "Respect the macro drag; fade overextended tech rallies if yields spike further.",
+      "what_changed": "The US dollar scaled new highs alongside a tick up in Treasury yields to 4.84% on hawkish Fed projections.",
+      "nq_es": "Macro headwinds cap ES and NQ upside despite equity bounce.",
+      "approach": "Treat rallies as suspect if DXY and 10Y yields maintain upward trajectory.",
       "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-16T21:26:00+00:00",
+      "ts": "2026-12-16T20:36:57+00:00",
       "links": [
-       {
-        "title": "U.S. Treasury Yields Rise Following Flurry of Economic Data; Eurozone Yields Mixed",
-        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQSFdPcFl3UlZ2NmtySkx5M21RVlU1WDc5OFAxNUplVDZSRFkyeGIwOU9tVDktek9ya1dFU2F5cWVvclN5bjRIU1p2RkNtUVBjYTZjM3pnZmM1bGpJWEpnamVxR2FzRXpPWjFZNWU3bno4S2FsblQzUk5jR2ZqdDJwek9XY1Z2S2l5NWtQREtYcTBob1g2OVZ0TWxqSGJYWDdmU094TXlzLXdranNJalFDV2dUNUxHLUx4RTY0dzRodDQzM0stY213VG1UUUk?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-16T21:26:00+00:00"
-       },
        {
         "title": "Dollar scales new highs on hawkish Fed projections, fresh US data",
         "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOc0QtWUEzQjI4WHdwRTVKTjliQjVQTktKeTdCbEZmeFlOY3JuVHZGcm56X2ptaThqX08tb2VRRVpjUlVHSEJuSnM4dlV5Q1Brc3ExRUFBRVZ4NGVEQ1JZM2dKNnpQUjdHYWVzWVhSaWxpaGFJNmZUMkhLQjhBTFF6cTlpY0xxNU14OGgxRHVSdDg3alN2a1o3N1ZyZU85ZWJvWlRr?oc=5",
         "source": "Reuters",
         "ts": "2026-12-16T20:36:57+00:00"
+       },
+       {
+        "title": "Gold Futures Fall As U.S. Dollar Gains, Yields Tick Up",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPWEU1V3pQcExHMDdXZ0tVYmYyXzA1R2xvejFDc0R0RmRwN0tWYkdRUHItSDJHMXdRNFUxMEhuOUo4WHNTLU5GQ0lMX19YQlFjOER6b3k4b2tKOWRaTnVsVlF6ZVE0amFiZHg3WVZFaEI0SUgzbTd1MkJYRTkxcEFhaHhMRlp0TVhpaW9sTzdvaVJUT2NpalNnT2paRi1sT01Qc0E?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-16T19:14:00+00:00"
        }
       ]
-     }
-    ]
-   },
-   {
-    "id": "econ",
-    "title": "Economy and data",
-    "items": [
+     },
      {
-      "title": "Gasoline Prices Curb Retail Sales as Consumer Spending Holds",
+      "title": "US Stock Futures Climb as Anthropic Rally Energizes AI Trade",
       "impact": "high",
       "is_new": true,
       "assets": [
-       "ES",
-       "NQ"
+       "NQ",
+       "ES"
       ],
-      "what_changed": "Lower gasoline prices curbed US retail sales while broader consumer spending remains resilient ahead of official data.",
-      "nq_es": "Sets up high volatility for ES and NQ ahead of the 8:30 am ET retail sales print.",
-      "approach": "Flat ahead of the 8:30 am ET retail sales catalyst; trade the reaction print.",
+      "what_changed": "US stock futures climbed as an Anthropic rally energized the broader AI trade.",
+      "nq_es": "NQ outperforming ES on pure tech-beta expansion.",
+      "approach": "Ride momentum while holding tight risk stops below overnight consolidation lows.",
       "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-16T20:22:45+00:00",
+      "tone": "bullish",
+      "ts": "2026-12-16T20:07:24+00:00",
       "links": [
        {
-        "title": "Lower gasoline prices curb US retail sales, but consumer spending remains resilient",
-        "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxOQUV1UlhjSkVJem13WHpjY0JNY1VhR2RqaUw3RmNYT1lwVDRrSlpSaDNCV3k4c1ZwUVo4elhxaUN3eHh0azdDZnh4dFBicGY5Y0RlU3Jua1dVRl9xLTgwWXNBazBWUzBBWGZqWFk3ejVBMHB6am9BcWJwYXVHY29GS0lJVmNJZ3FEcVhCSjQyZjJCdw?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-16T20:22:45+00:00"
+        "title": "US Stock Futures Climb as Anthropic Rally Energizes AI Trade",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPLVE4WGJUY0Z4bFQ5NlF3TkExSUZ4VnRhdVp3bHE5SGNULUFUV3VVRjNHSVdtQkZyZWpEV1pJTkh1WEJTZExMZEtSa1BSazhZWlZ5cUl6LUVFeENvaUNmZ1NBcHFybGs4NDZBQmhqLVBJbEV0bTZEdjBvSTZlQUE2OVczNS0tOUtjLXVTckRXaUhsa3ZUVkdMcW8zSjNWbFpRc1JWLS1wQnA2LThpQ21QVg?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-16T20:07:24+00:00"
+       },
+       {
+        "title": "US Stock Futures Climb as Anthropic Rally Energizes AI Trade",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPLVE4WGJUY0Z4bFQ5NlF3TkExSUZ4VnRhdVp3bHE5SGNULUFUV3VVRjNHSVdtQkZyZWpEV1pJTkh1WEJTZExMZEtSa1BSazhZWlZ5cUl6LUVFeENvaUNmZ1NBcHFybGs4NDZBQmhqLVBJbEV0bTZEdjBvSTZlQUE2OVczNS0tOUtjLXVTckRXaUhsa3ZUVkdMcW8zSjNWbFpRc1JWLS1wQnA2LThpQ21QVg?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-16T20:07:24+00:00"
+       },
+       {
+        "title": "U.S. Stocks Rise as Tech Bounces Back",
+        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQVDJyU3dWTGtXUjNRYVhmSXdUMGotOE9sNTBUU0lvM2FoWUZjYk1KTjB0Q1NNdlBwdTNfVG9NcEtpSXpMOV80LTE1S2JZUzdGOUFCclFkRnFfNFF2UmV0MTZCTHlRRlVkSFRtOERmcTh1U0oxd2ZCYXVZU2tiYzlzVThhSkIzOEhBOWJaMWhiTUIwOUpxR0pMcldzcFpZMTh4R1V2M21FN2t2aEVNQnM0UXlR?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-16T19:19:00+00:00"
        }
       ]
      }
@@ -212,11 +248,11 @@
        "WTI",
        "ES"
       ],
-      "what_changed": "WTI crude settled 3% higher at $78.72 on a surprise US crude draw and Middle East tanker attacks.",
-      "nq_es": "Energy sector strength offers modest support to broader ES components while keeping inflation anxieties alive.",
-      "approach": "Monitor energy complex for sustained momentum impacting input costs.",
+      "what_changed": "Oil futures settled 3% higher at $78.72 on a surprise US crude draw and Middle East tanker attacks.",
+      "nq_es": "Energy sector strength supports ES breadth.",
+      "approach": "Monitor WTI levels for spillover impact into transport and broader inflation expectations.",
       "horizon": "short",
-      "tone": "mixed",
+      "tone": "bullish",
       "ts": "2026-12-16T20:19:00+00:00",
       "links": [
        {
@@ -235,7 +271,7 @@
         "title": "U.S. Crude Oil Stockpiles Post Weekly Decline",
         "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQejhHRDYybE03N3VXU1lHamV5YThlbFFueFRiNE45NVRHb3ItM1JBWEdVT1BOclBuMHZhcEllRDhXcjlHMl9IYUR0b29HUVRZb0YxWDZpb01PR1RNVWk0Y2JQd19JeDVLS1EtUVE0ZW1BaTgxSGJNUkdYX1FQQkQxdVMxVHlhQnNjM1ItbTdWYk5fd2dkaDAyTw?oc=5",
         "source": "WSJ",
-        "ts": "2026-12-16T16:37:12+00:00"
+        "ts": "2026-12-16T16:35:00+00:00"
        }
       ]
      }
@@ -244,7 +280,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-16 22:37 UTC",
+ "summary_at": "2026-12-16 22:39 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -656,7 +692,7 @@
      "title": "U.S. Crude Oil Stockpiles Post Weekly Decline",
      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxQejhHRDYybE03N3VXU1lHamV5YThlbFFueFRiNE45NVRHb3ItM1JBWEdVT1BOclBuMHZhcEllRDhXcjlHMl9IYUR0b29HUVRZb0YxWDZpb01PR1RNVWk0Y2JQd19JeDVLS1EtUVE0ZW1BaTgxSGJNUkdYX1FQQkQxdVMxVHlhQnNjM1ItbTdWYk5fd2dkaDAyTw?oc=5",
      "source": "WSJ",
-     "ts": "2026-12-16T16:37:12+00:00"
+     "ts": "2026-12-16T16:35:00+00:00"
     },
     {
      "title": "G20 leaders diverge from Trump, US and China discuss trade",
