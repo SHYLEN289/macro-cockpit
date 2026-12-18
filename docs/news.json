@@ -1,13 +1,8 @@
 {
  "mode": "summary",
- "model": "gemini-3.5-flash-lite",
- "generated_at": "2026-12-18 10:01 UTC",
- "errors": [
-  "News feed failed (macro/Google News): HTTPError HTTP Error 429: Too Many Requests",
-  "News feed failed (mkts/Google News): HTTPError HTTP Error 429: Too Many Requests",
-  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
-  "Gemini gemini-3.6-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
- ],
+ "model": "gemini-3.8-flash",
+ "generated_at": "2026-12-18 10:36 UTC",
+ "errors": [],
  "cockpit": {
   "as_of": "2026-12-18",
   "posture": "Elevated",
@@ -35,21 +30,21 @@
   ]
  },
  "summary": {
-  "big_picture": "Global equities extend AI-fueled gains despite tightening central banks, surging oil, and geopolitical risks. Intraday bias for NQ and ES leans defensively cautious as 10-year yields test 4.90% into monthly OPEX.",
+  "big_picture": "Persistent global central bank tightening and hawkish Fed signals continue to pressure rate-sensitive assets even as tech extends momentum. NQ and ES face an intraday headwind tilt as 10-year yields hover at 4.90% alongside monthly OPEX volatility.",
   "session_brief": {
-   "headline_driver": "Monthly options expiry (OPEX) anchors today's session as global indices digest central bank rate hikes and escalating Middle East supply shocks pushing WTI to $80.05.",
-   "overnight_fx": "The dollar's recent rally pauses with DXY at 106.07, while the yen pares gains and Japanese yields retreat following the BOJ's measured tone after raising rates to a 31-year high.",
-   "what_changed_today": "BOJ delivered a measured tone causing Japanese yields to retreat from highs, while Iran widened maritime strikes to hit vessels carrying gas and goats, exacerbating the Middle East oil risk premium.",
-   "key_risk": "All-day monthly options expiry (OPEX) expiration dynamics driving potential intraday volatility across NQ and ES."
+   "headline_driver": "BOJ hiked interest rates to a fresh 31-year high while the ECB raised inflation projections, reinforcing global rate pressures against equities.",
+   "overnight_fx": "The yen pared initial gains as BOJ delivered a measured tone, keeping DXY strong at 106.07 while gold heads for a weekly drop on Fed rate-hike expectations.",
+   "what_changed_today": "Lutnick announced a new chip-tracking requirement targeting AI hardware, and Micron's forward outlook underwhelmed investors despite a prior revenue beat.",
+   "key_risk": "All-day monthly options expiry (OPEX) pinning action amid elevated 10-year yields at 4.90% and WTI holding near $80."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
    "DXY",
-   "USD/JPY",
    "NVDA",
-   "WTI"
+   "WTI",
+   "MU"
   ],
   "sections": [
    {
@@ -57,68 +52,33 @@
     "title": "Fed and rates",
     "items": [
      {
-      "title": "BOJ Measured Tone Retreats Yields While Global Central Banks Tighten",
+      "title": "Fed rate hike chatter builds as gold drops and yields hold highs",
       "impact": "high",
       "is_new": true,
       "assets": [
-       "USD/JPY",
-       "10Y",
-       "DXY"
-      ],
-      "what_changed": "Japan yields retreated from highs and the yen pared gains as the BOJ adopted a measured tone following its rate hike to a 31-year high, while the ECB and Danish central bank followed with rate hikes.",
-      "nq_es": "ES and NQ face valuation headwind as global benchmark yields extend gains, with the 10Y printing at 4.90%.",
-      "approach": "Respect rate-sensitive tech multiples in NQ if yields push higher off the 4.90% handle.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-18T08:46:01+00:00",
-      "links": [
-       {
-        "title": "Japan yields retreat from highs, yen pares gains on BOJ's measured tone",
-        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQU9BLWg5akctcnM2SmwwVURGTkZpWGNVZkJWOUVPZ2JxSmtGY0tyOGVvNFc5WDRKS2hvR0U1T3V5WHh6aElFUzJ0NGJZVDRhNHd5X2dMQUZoT2p0YmZzRU1Za3Y4NmNfdkZDUGFsV2hMSXE2Y212SmxQaU50OXZiTnpGM1FmT0cxT2RWeHJnM0VzdVJBOUIwcVJPMlFwOWJzQWJSQUxLaTZia3o5eVVta0ttZFJHNk5kNEd0blAxcjU?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-18T08:46:01+00:00"
-       },
-       {
-        "title": "Treasury Yields Rise, European Bond Yields Extend Gains After BOE, ECB Rate Decisions",
-        "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPeE9mUlpUVENyU2szZnBza2w2Nk5NMEtsaWMzVzlYNWFjREVWQXhYYXBFTV8weHBuTVQ3ZnQ3MnU2OUtBQlhHWmxjeHJCWjhCZ0h6cWdCUEJpVFRUdFl2UjF1ZUNhTmt4Rm1CV1p5aUs5cE1YZjRFcE54QXRHNVA3c00tQnFhZWxhWFFBdkFhTFVIS3M0dUItbnFSRTk2empCaEJGbmhaNHpjYWF5S3owSUREOF9iTUpQZHZramlvXzBYYndoc0pmanEwcw?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-17T21:19:00+00:00"
-       },
-       {
-        "title": "Danish Central Bank Matches ECB Rate Hike to Defend Krone Peg",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNWkRCbHBpLVRWdmFRX1AxLUh3RlNvVXp6VEQ0XzNlaEItbjFONDZMbVZlRVdUanNRWjNIOWdBbndBUGNtd2ZEUFl3ZTljcElWTGZxMGNoS0NBRzF0UGFwalZKcThnbWhKQVkyVlRzVFRUcWQzZFVuSXExaXQ4TDVIMkZsSXhHMnNBUEtraGNFTnkyU2lHZnJ3cklrTGhCREFQd05zcXZIckFfMm5pdXpHU3B3?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-17T16:01:03+00:00"
-       },
-       {
-        "title": "European Central Bank follows Fed with rate hike after surprise UK hold",
-        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9Vbi0xVEpaS216Yll6X3ZQbXVGUHhXNlpWZVlJMFBEY3ZtNmUxaENJWnNqR2c4UTBxRDhyRmRMYXFpbk9PeXFIcmtrWWFXbGQyYzBRTlJGRkhEazk0UDliRmx3WW5sazNWTjUtQ2JMVHo?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-17T12:02:31+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Fed Officials and Trump Spar Over Path of Rates",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
        "10Y",
        "NQ",
-       "ES"
+       "ES",
+       "DXY"
       ],
-      "what_changed": "Trump expressed disappointment with Warsh, stating rate cuts help pay down debt, while Chicago Fed's Goolsbee warned AI poses a dangerous inflation threat and Hammack projected a few more rate hikes in 2027.",
-      "nq_es": "NQ is highly sensitive to hawkish rate commentary like Goolsbee's AI inflation warning due to high duration multiples.",
-      "approach": "Monitor macro tape for duration reaction; fade premature rate-cut rallies.",
+      "what_changed": "Fed rate-hike outlook pressured gold toward a weekly loss while Hammack previously signaled a few more rate hikes needed in 2027 and Goolsbee warned of AI inflation risks.",
+      "nq_es": "Higher rate expectations compress NQ long-duration multiples more severely than ES.",
+      "approach": "Respect 4.90% on the 10-year yield; failure to retreat leaves NQ rallies vulnerable to fade setups.",
       "horizon": "both",
-      "tone": "mixed",
-      "ts": "2026-12-17T22:16:06+00:00",
+      "tone": "bearish",
+      "ts": "2026-12-18T10:04:57+00:00",
       "links": [
        {
-        "title": "Trump 'disappointed so far' with Fed's Warsh, says rate cuts could help pay down debt",
-        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQV05rQzZqcjlTQXVYYklZdXNwTlhZZ3FsS0NjVmllNjZYSDloQ09xeXQ0S2J0aFdlM2wydWR2LURvNndpXzU0R29ZQlkxT0R6eDlkV3UzV2hfODBzbUNNT0N3NVZSM05sRnlZb3ZkMV9VLW5YTUtQNDZsdXktNDRKMV9pa2V2MUhkQnNvZmVFbk16elpJTkIyTFc5WTZFZnE5c21TTWU3bXcxZk8wWDZ5V0lMdG1HblZYTEx4bHRlTThpQUV6aHhGM2xIRlo?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-17T22:16:06+00:00"
+        "title": "Gold on Track for Weekly Loss on Fed Rate-Hike Outlook",
+        "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOVXhhLUdwMXNEQmIzSkRmTmM4NmpnWjRqOW9ZV1N4Z0FPaTVSajZOendSblEyS1BCMjQwSzlySkxhbmw0Wjl2QnlCcDh2U1drb1VOZUJ4bkUtQmU3MlJrUi1CQjVqQW9lelpiTGxldGZKSVd6bEYxSkhXUVpfVUlkQUlqcXJCOVZScnU5VjZVbUtCTG9IZ201SzFqLVNwOEMxYkxfQmNQbU84WVVB?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-18T10:04:57+00:00"
+       },
+       {
+        "title": "Gold set for second weekly fall as Fed rate concerns loom",
+        "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOcmQ4TndaVWd1YWVmdDR4M0RpNWhuUmlxQ2ZlZG1iNGc0YkgySmViWXNGbVdxT0hHRmhkWGZNaFVLMnZvd3JaU3dKT1ZFWGdxS2tEakd2Nm9kX2VrUzBlbFRBelBTdlUtdlRibF8xaURNeDFOa04xcEtiUE5tTnpVUE5R0gGHAUFVX3lxTFBzWHR0X3lJcHFQTmI5MUZrRFJHQm51MVJKcF9kN3hvbWJSSjBXNHJkYVl5U3I1aEJ0Rno3a2IxSmFoQ2xieU8zOTBKcTZENUE2RWhRLXZQSjNHUjNHMk1oMzcyVEc2eUhndkV0TllrX1hsaGQxSU53NU10Nl9KcDdxVWM0aHFiSQ?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-18T03:26:00+00:00"
        },
        {
         "title": "Fed\u2019s Hammack Says \u2018a Few More\u2019 Rate Hikes Needed in 2027",
@@ -131,12 +91,30 @@
         "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1ycl83TGhzQlRUQU80bi1INVFiLVYwM2VncmE2RV9CY2twckgtc1h6QXlobUk2cFlMeGhiMTFHWEFjbmxfeFhOQjBoMUVSS2JmQ0lrMnZ5b1BIVlc3VEhjYXZoZ0FOcjdBZFo2dUxSNNIBdEFVX3lxTE5FVHZzWWZJQVFGQ0duTklXMDBCVDk3MDlGTjkxUGw3NUxQYURxMWNWb0VicXpaMjFZa0hMdjdBaE1XUTI4c09EQ0FabGtua2dBd2ZHU2xvaGx6ZmlCenNxSkwtSVh5RUc1UDhuRExhVGhGVFM5?oc=5",
         "source": "CNBC",
         "ts": "2026-12-17T14:24:51+00:00"
-       },
+       }
+      ]
+     },
+     {
+      "title": "Trump criticizes Warsh while pushing for rate cuts to pay debt",
+      "impact": "medium",
+      "is_new": false,
+      "assets": [
+       "ES",
+       "NQ",
+       "DXY"
+      ],
+      "what_changed": "Trump stated he is disappointed so far with Fed's Warsh, arguing rate cuts could help pay down national debt.",
+      "nq_es": "Political pressure on Fed independence introduces headline crosswinds affecting ES broad sentiment.",
+      "approach": "Treat political commentary as intraday noise unless backed by official rate-path guidance.",
+      "horizon": "short",
+      "tone": "mixed",
+      "ts": "2026-12-17T22:16:06+00:00",
+      "links": [
        {
-        "title": "Fed\u2019s Goolsbee Says Fed-Rate Path Depends on Disinflation Pace",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTktfbDg3M2tELUI3d0dUUF93S0pRcGY5amxFaUhJMjdScU5scEpRcVhRblRqNXVrWkpoYlBFRUJsSXgtU2NjZUphRm5yRTNqUG94aC1KQm96eXB0WHlMVFRNMTlGSHhaMlFoNGNxWk9JY3hVN3FDNzBYUDdISHNvSUVCWV9RWWxlR181V3JEQ2l2Y1k3ellNWjBXS0FQaE9qUGFKOGJ4MkNfUnZBSEkyZURLVQ?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-17T14:06:23+00:00"
+        "title": "Trump 'disappointed so far' with Fed's Warsh, says rate cuts could help pay down debt",
+        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQV05rQzZqcjlTQXVYYklZdXNwTlhZZ3FsS0NjVmllNjZYSDloQ09xeXQ0S2J0aFdlM2wydWR2LURvNndpXzU0R29ZQlkxT0R6eDlkV3UzV2hfODBzbUNNT0N3NVZSM05sRnlZb3ZkMV9VLW5YTUtQNDZsdXktNDRKMV9pa2V2MUhkQnNvZmVFbk16elpJTkIyTFc5WTZFZnE5c21TTWU3bXcxZk8wWDZ5V0lMdG1HblZYTEx4bHRlTThpQUV6aHhGM2xIRlo?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-17T22:16:06+00:00"
        }
       ]
      }
@@ -147,38 +125,67 @@
     "title": "Economy and data",
     "items": [
      {
-      "title": "US Jobless Claims Drop and Housing Starts Slump",
-      "impact": "medium",
-      "is_new": false,
+      "title": "BOJ hikes to 31-year high as Japanese core inflation surges",
+      "impact": "high",
+      "is_new": true,
       "assets": [
        "ES",
        "NQ",
        "10Y"
       ],
-      "what_changed": "US weekly jobless claims dropped to their lowest level in more than 57 years amid cyberattacks, while housing starts slumped due to high mortgage rates hindering demand.",
-      "nq_es": "ES benefits from resilient labor data, but soft housing starts highlight sector-specific consumer headwinds.",
-      "approach": "Treat strong employment data as a supportive floor for ES dips.",
+      "what_changed": "Japan raised interest rates to a fresh 31-year high after November core consumer inflation jumped on electricity costs.",
+      "nq_es": "Global tightening cycle continuation limits multiple expansion across both ES and NQ.",
+      "approach": "Monitor global sovereign yields for spillover into US Treasuries during US cash session.",
       "horizon": "short",
-      "tone": "neutral",
-      "ts": "2026-12-17T16:13:24+00:00",
+      "tone": "bearish",
+      "ts": "2026-12-18T03:58:03+00:00",
       "links": [
        {
-        "title": "US Housing Starts Slump as High Mortgage Rates Hinder Demand",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNcEZ6TXJXVFJOOU1lYTM0WEZjNkpYdzctMHR0RThhMmg1akdPUXE2VlhOSU9CMHE2NE1MWnpGZmF1WW5nX1I2QkxQMU41aV9mUjZKV1RyQXJvaFllYjBMVXE1MHBxM1BpZlViYm84cjJPVWRHeDJYWDhSU2U2dnhjREdNeENqX1Rldl9UU1lMWDIzYmFtWWh4cjBiZnhGclNocnNPNG9KR1d3aVZ1YzFNXzA0UQ?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-17T16:13:24+00:00"
+        "title": "Japan raises rates to fresh 31-year high as core inflation surges to highest in a year",
+        "url": "https://www.cnbc.com/2026/12/18/japan-november-inflation-boj-rates.html",
+        "source": "CNBC economy",
+        "ts": "2026-12-18T03:58:03+00:00"
        },
        {
-        "title": "US Jobless Claims Drop to 1960s Levels Amid Cyberattacks",
-        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNVktBYzY4VXI2c0pMMkR1NUE1VllRc3Q4dEFnckFwRGJwNC1GdlY5SG50TDRkVlUzVWxLMV8teUJLWTNwbzlVai1wbWRTMlNnWlpxQVZ4SWVhNU5NUmRyMXVJRXU5MmhBR2hUZEFYemk2VllYSG1HS2QtNDd5T1dtVlpoaDVJYm9hMjlwT0FPM25zSWw1V21uRWtWdUp5THNHQ3F3amgyY3lwcTE3YXRWVkxKaGhZdw?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-17T14:09:21+00:00"
-       },
-       {
-        "title": "US weekly jobless claims lowest in more than 57 years",
-        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPSXNUUWtWVVpKYmtsVmlGRklJbVVVQzV3Qm04a3hEX2xYUnBHV09ud0drTGJrcXpuWGhjXzY2bEpRbExNUHJBQ3hLSXdOX3FtLVRiNTNVdzNzcnlRczJCMUJiaUctMExQRHMtdFRuMVBhZGN4OXJuY3F3QVFxZm1Sc0lQMGRMRHozXzFpVFAtLVJ2VE90RHMxSmRpZw?oc=5",
+        "title": "Japan's core consumer inflation jumps in November",
+        "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZUdHMDllZGxsZVpqcWd1bi1uZEs1YUlvRVZpNFh1bmp1cVQ5QXN5WG5nX3JIOUNkanVpS2RORXMzOWppckttenZaNm9oLVNrTHBTUUQ0UjlTT21HbGl4Y3dGdk9SZnBZNmxqYk1maFhza0VPU0R0OEZJMkMwOThvNHFwejVDWW82N1NQbU9YWVpleVlZ?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-17T13:46:43+00:00"
+        "ts": "2026-12-18T00:19:59+00:00"
+       },
+       {
+        "title": "Japan\u2019s Inflation Picks Up on Electricity Costs Ahead of BOJ",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZW1MZG5TX3M5Z1RQZllwMmVvTGl5NFd5c196Snc2dGliMmhMZ2xDLTNQU19oNkhWb21yb3lGSm1pMDVZNG9FYk1FdzE3NVZCbGZQS0NBTHpWQWVRNVNwQVNPTHFQVXl0dTJQa2laV254LVZVdmF3WGdxT25LVWhxM2ZHczhka2hpUFo3ZHVIWmpZVjJUWEVhM1Rfd3VWZDFxU0hScE9aS2w5ZkNCMHFnaQ?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T00:01:00+00:00"
+       }
+      ]
+     },
+     {
+      "title": "UK retail sales surprise to upside driven by fuel and gaming",
+      "impact": "low",
+      "is_new": true,
+      "assets": [
+       "ES",
+       "DXY"
+      ],
+      "what_changed": "UK retail sales unexpectedly rose in November, lifted by fuel sales and Grand Theft Auto.",
+      "nq_es": "Negligible direct transmission to NQ/ES, though reflects resilient international consumer data.",
+      "approach": "No direct intraday action required for index futures execution.",
+      "horizon": "short",
+      "tone": "neutral",
+      "ts": "2026-12-18T09:36:32+00:00",
+      "links": [
+       {
+        "title": "Fuel sales and Grand Theft Auto drive up UK retail sales",
+        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM05IMVNKZFE5aG01RUk4dWFBbG5rX3NYdERaNUxOdjFRT2ZQbFdldnh0Sk5mUmpmbGFMWGpmREQ1NjVCRTlWamZyeWhUUmlyNlp2bkJQMzV5eHpEeWM4aVRiOFdFSFpfYkt4UDNWUnB6T1JHcU1QMERtbGhwS3FkNVJOdUNrSEVDRlpOUzJaejNPWGladUtxRV8zRjFoUjk5bDhQeUxJTnJpeXJCQnNzMERGUQ?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T09:36:32+00:00"
+       },
+       {
+        "title": "UK Retail Sales Surprise by Rising Again in November",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNUTBOaE9tSVViS2xZWS1yNHpzQjNFWUE2eGpqd3R2WjF4cUpMTFU2cTNnT2MySy1nbVp4VzZNMG5SWXNEOGVleU0wMl8wU3BMR3FXTFpzZFVra3o3MjczQXBQbzlIZ05mY3pNVHh1bVJIRUlBblpCazdmeXVaanhMdEZrYWFVSnN6Q3RIVFkwR0xRd1NnZkFERnNIS3h5U09DR0lkZXRR?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T07:37:00+00:00"
        }
       ]
      }
@@ -189,32 +196,67 @@
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "Dollar Rally Pauses as Global Currencies React to Central Banks",
-      "impact": "medium",
+      "title": "BOJ measured tone trims yen gains while ECB hike pressures peers",
+      "impact": "high",
       "is_new": true,
       "assets": [
        "DXY",
-       "USD/JPY",
-       "10Y"
+       "10Y",
+       "ES"
       ],
-      "what_changed": "The dollar's recent strong rally paused with DXY at 106.07, while the ECB and BOJ rate decisions drove regional currency adjustments and China pushed for global yuan use.",
-      "nq_es": "A pausing DXY removes immediate foreign exchange headwinds for large-cap multinational earnings in ES.",
-      "approach": "Watch DXY 106.07 level for breakout or mean reversion cues.",
+      "what_changed": "Yen pared gains and Japanese yields retreated after BOJ's measured tone post-hike, leaving the dollar poised for a strong run while ECB inflation concerns persist.",
+      "nq_es": "A resilient DXY at 106.07 maintains a steady valuation drag on ES multinational constituents.",
+      "approach": "Watch for dollar continuation above 106.10 as an intraday headwind trigger for index longs.",
       "horizon": "short",
-      "tone": "neutral",
-      "ts": "2026-12-18T07:34:00+00:00",
+      "tone": "mixed",
+      "ts": "2026-12-18T10:04:57+00:00",
       "links": [
        {
-        "title": "Dollar\u2019s Recent Strong Rally Pauses",
+        "title": "Japan yields retreat from highs, yen pares gains on BOJ's measured tone",
+        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQU9BLWg5akctcnM2SmwwVURGTkZpWGNVZkJWOUVPZ2JxSmtGY0tyOGVvNFc5WDRKS2hvR0U1T3V5WHh6aElFUzJ0NGJZVDRhNHd5X2dMQUZoT2p0YmZzRU1Za3Y4NmNfdkZDUGFsV2hMSXE2Y212SmxQaU50OXZiTnpGM1FmT0cxT2RWeHJnM0VzdVJBOUIwcVJPMlFwOWJzQWJSQUxLaTZia3o5eVVta0ttZFJHNk5kNEd0blAxcjU?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T08:46:01+00:00"
+       },
+       {
+        "title": "Dollar Unlikely to See Significant Correction",
         "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUHlpMlhkc0tqbzJKcTBqTHh2ZHpQQjNQWF9Lcm5neE53Z0NXVTJtTXRmZmtNdzhBNkstV2tmSURlMlBwQUpEZG02TDVGLXhqRjQtakhOb0g5cm5xOUhWcFFZbjZocFllTGplbTRNMWZIVW9MX0tyeVRWSXJ3NUhlZkNtM2NmdUUzX1J0RFdDM19zSDhkWjRj?oc=5",
         "source": "WSJ",
-        "ts": "2026-12-18T07:34:00+00:00"
+        "ts": "2026-12-18T10:04:57+00:00"
        },
        {
         "title": "Yen firms as BOJ delivers expected hike, dollar eyes best run since 2023",
         "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeTZoQmU0dFVoRGNpbnRSMmV6aHZYRUpBWU1Yanc3eE1rUmVvRWN2VXFMNlhmdHp1U2FNSmE0VnRvZzNHdVNFcVZadU5RZ3BLR2lzamhoYTRfVWE1SUREOEstZ1h2RXBIdXBvbERvRXNLTGdsaDlveEpNYlpYUGQtWkpZUmlsOFhhcXlxT0dORThIbjFpT0tZNVhYMlVGWFNfbWh6am81WkczaXE2?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-18T06:58:29+00:00"
+        "ts": "2026-12-18T09:27:30+00:00"
+       },
+       {
+        "title": "Japan yields retreat from highs, yen pares gains on BOJ's measured tone",
+        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQU9BLWg5akctcnM2SmwwVURGTkZpWGNVZkJWOUVPZ2JxSmtGY0tyOGVvNFc5WDRKS2hvR0U1T3V5WHh6aElFUzJ0NGJZVDRhNHd5X2dMQUZoT2p0YmZzRU1Za3Y4NmNfdkZDUGFsV2hMSXE2Y212SmxQaU50OXZiTnpGM1FmT0cxT2RWeHJnM0VzdVJBOUIwcVJPMlFwOWJzQWJSQUxLaTZia3o5eVVta0ttZFJHNk5kNEd0blAxcjU?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T08:46:01+00:00"
+       }
+      ]
+     },
+     {
+      "title": "China advances yuan push amid persistent currency market crosscurrents",
+      "impact": "low",
+      "is_new": true,
+      "assets": [
+       "DXY",
+       "ES"
+      ],
+      "what_changed": "China rolled out new measures to promote global yuan use and capitalize on geopolitical friction.",
+      "nq_es": "Minimal immediate impact on NQ/ES intraday order flow.",
+      "approach": "Observe long-term FX allocation changes without altering tactical session levels.",
+      "horizon": "long",
+      "tone": "neutral",
+      "ts": "2026-12-18T06:37:54+00:00",
+      "links": [
+       {
+        "title": "Behind China's renewed push to turn geopolitical turmoil into yuan gains",
+        "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxPeGp4STNKSkVmNWU4M05ob1NPVmN0eW52U3JXSDhOZWNGRzh6VFBKX0VxMHRYVThaZnpMN0NKdkRKTTJMcmZpWDJsZTA5ZjRHTVA0Um5qNEZiRURVMUdkVUdNdDk5Z0F4ZUFKRkI0b0JXbWVHcGZ3cmtPaHp0ZTBaOFlvS0dfZHA3bEpZWmRYakZhWVQ3aFJTY25xMG5ZTC1CUlhpUzF5U3EyRTUxbXduQmdEak1QdDVhZHlRNmdB?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T06:37:54+00:00"
        },
        {
         "title": "China's new measures to promote global yuan use",
@@ -231,18 +273,18 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Lutnick Targets Nvidia Chip Controls Amid Huawei 2027 Goals",
+      "title": "Lutnick preps chip-tracking mandate as semiconductor regulatory scrutiny intensifies",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NVDA",
        "NQ"
       ],
-      "what_changed": "Lutnick blamed fellow cabinet members in an Nvidia scandal, defended chip-tracking requirements, and stated Nvidia risks penalties, while Huawei targeted over 2 million AI chips for 2027 despite memory shortages.",
-      "nq_es": "NQ is directly exposed to regulatory headlines surrounding NVDA and semiconductor trade restrictions.",
-      "approach": "Avoid chasing early-session tech breakouts until regulatory headline flow digests.",
+      "what_changed": "Lutnick stated chip-tracking requirements are in the works, following warnings of potential penalties for Nvidia and ongoing probes over Chinese smuggling.",
+      "nq_es": "Direct supply chain scrutiny directly weighs on NVDA and heavy-cap semi weightings in NQ.",
+      "approach": "Fade early NQ momentum spikes if NVDA fails to clear pre-market resistance on regulatory overhang.",
       "horizon": "short",
-      "tone": "mixed",
+      "tone": "bearish",
       "ts": "2026-12-18T07:53:14+00:00",
       "links": [
        {
@@ -252,10 +294,10 @@
         "ts": "2026-12-18T07:53:14+00:00"
        },
        {
-        "title": "EXCLUSIVE: Huawei targets over 2 million AI chips in 2027 but memory shortage threatens goal, sources say",
-        "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOTWN3cXYxRFlmMnFaQ3JQRWRqYldjbEZJdjdGUi1pOGpxai1qMmQ2Mngya3JVbG4wY25JVnl5ZFlxYkRvRjVJeWtJSW96MGktX1RFRUhSbkdoLXR6TW9TOENiMXlnWHlONUVYZXFwQUhTWl9HZXBibEZhbm1ZM1dCdF82VC1GQVdMUGdUQ3NNRkhOb3lHNlplZjRfRmlkbk1td0tNUlBwUkdjTzBfb1V3bE5BQmVSSkI3S2hGSHQ5VQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-18T06:14:56+00:00"
+        "title": "Nvidia: Lutnick\u2019s Finger-Pointing Will Rouse Beijing",
+        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNMEJIaWhzWmlNWFVqOVBiVWU0YXBsVDlhVGpUMlIxRWVOYWtoOENrR2lIZHlSNmtOU2lzSkV3ZGpyOWhOQXZUWjVZTVZ1c3ZwUHQwWGc0TU9Tclk1NmlwcERFckwxT1hOUlBCNHFhZll5UTZ5RVN6Z05tTVV3NWY4X2RXMjNIVExKVXA0SkRVbE1TUURlSExfYVp6aDQ2ZElMM3ZUODJQNVM?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T04:45:00+00:00"
        },
        {
         "title": "Lutnick Says Nvidia Risks Penalties, Huang Affair Merits Probe",
@@ -264,27 +306,28 @@
         "ts": "2026-12-17T23:54:56+00:00"
        },
        {
-        "title": "Lutnick Blames Fellow Trump Cabinet Members in Nvidia Scandal",
-        "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxQRU54Ums4S1BYRTliczNLQUxIMXE3TktwemJBRG1ZNkdIbkx4ZnZjendPU1JOVEVCMDgtdjZORXFweWI1aHBFd2tUVWNVUmtLU055dmhjcjl5cXFmaXBjUHJXdVl0UUR0Sm9fOXMzWnBsVDFlQjBQdW8xaDl4ZV9TdjZCYnJDd05BTUxhN0NpMUNRbWo1bHN0TmJWS0s5amlKRFZiMmRiY0tvcG5pXzREeFFoNUZZUEhmWm5LN0RNNFYweEl0bnZN?oc=5",
-        "source": "Bloomberg",
-        "ts": "2026-12-17T23:28:51+00:00"
+        "title": "Chinese companies hunt for access to AI chips in cat-and-mouse game with US",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNeWdsSWt5TEhQb0dsRElmSGJ0OVUxUng2WTBCRk1BTF9yZkVUT2pFY3BydnZ6dUs5dEVGOEVFUWwxeFlMVkNDRkljbGpQU3gzNy13eEdNSm1tNkswal96YmZpc3kxWlZkU0FWSmZpamMwbldLcTZERFgyaXY1WHRqMERqR1dNSFRuTmlZWldVSi1IMVJyc1FEQW5mUUJ2RTVod1NxaEhJbzczcWtfVnBpNFc0UFk3dXRVc0E?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-17T23:29:58+00:00"
        }
       ]
      },
      {
-      "title": "TSMC Texas Site Selection and Amazon Delivery Bill",
-      "impact": "low",
+      "title": "TSMC commits $22.6B Texas fab while NYC passes Amazon delivery bill",
+      "impact": "medium",
       "is_new": false,
       "assets": [
+       "TSM",
        "AMZN",
        "NQ",
        "ES"
       ],
-      "what_changed": "TSMC selected a Texas site for a $22.6 billion chip-making campus, and New York City approved a safety bill regulating Amazon package deliveries.",
-      "nq_es": "AMZN faces localized regulatory friction, while TSMC's campus reinforces long-term domestic semiconductor supply chains impacting NQ.",
-      "approach": "Incorporate headline-driven local pullbacks in AMZN into broader index basket strategies.",
-      "horizon": "long",
-      "tone": "neutral",
+      "what_changed": "TSMC selected a Texas site for a $22.6 billion manufacturing campus, while NYC approved a safety bill regulating Amazon delivery models.",
+      "nq_es": "Provides long-term capex floor for domestic semis but adds near-term localized cost friction to AMZN in ES.",
+      "approach": "Monitor AMZN opening volume to assess if delivery regulation provokes distribution.",
+      "horizon": "both",
+      "tone": "mixed",
       "ts": "2026-12-17T23:55:00+00:00",
       "links": [
        {
@@ -314,7 +357,7 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Iran Widens Maritime Strikes as WTI Holds Above $80",
+      "title": "Iran expands maritime strikes as oil eyes 5% weekly advance",
       "impact": "high",
       "is_new": true,
       "assets": [
@@ -322,9 +365,9 @@
        "ES",
        "NQ"
       ],
-      "what_changed": "Iran widened its strikes to hit vessels carrying everything from gas to goats, pushing WTI to $80.05 and keeping oil on track for a 5% weekly gain due to Middle East tanker attacks.",
-      "nq_es": "Sustained oil at $80.05 introduces cost-push inflation risks that weigh on ES and NQ margin expectations.",
-      "approach": "Treat energy strength as an underlying macro drag on index multiple expansion.",
+      "what_changed": "WTI holds around $80.05 and eyes a 5% weekly gain as Iran widened vessel strikes in the Gulf, hitting varied commercial cargo.",
+      "nq_es": "Sustained oil above $80 fuels input cost inflation, creating a broader drag on ES broad industrials and consumers.",
+      "approach": "Track WTI $80.50 breakout; accelerating energy prices will reinforce index futures headwinds.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-18T09:31:30+00:00",
@@ -340,6 +383,141 @@
         "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQRGFOOHpaOFAybGlaRUMyUzNCbk93Si1pY0NGajZCbVFMaG9rWFI2dlNPRHNORmxWVTZFUC1KaDRZT19OeGx5Qm1ZcE44YnZ2NXpRQ0ZlV01YcmZEbHZTdS1UMHJncGNTTUphckxkN0E1ZWxHb1ltTkFSS3BwSURlbkU2SkdQQVM4ZVdVYWw5OWFBM2p2a1hlWjltMGJRVVZ1bDJFV0tfYlV0akxx?oc=5",
         "source": "Reuters",
         "ts": "2026-12-18T08:06:39+00:00"
+       },
+       {
+        "title": "Oil Steadies After Two-Day Jump as Iran Steps Up Gulf Attacks",
+        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPaXhfLTliTTFYYjc2eUt1d3M3YUJFSWg3MlAzMUhzeFcwODZZX0U0di1HeXVyY1VMQWxaZEZHdXY5ZURNeFVzVWtESGhscDRDNGMta1lqT0xwMkM2WUV5Q2FoV096bzNpOVRTY0wybFN0TU5sXzJPNWIyRld1akZVYWZNZ1B6SG5lWU5PV0g5UVRqRlFEUVVydHNOSzZfdw?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T04:10:00+00:00"
+       },
+       {
+        "title": "Oil slips but Middle East tanker attacks reboot risk premium",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5QMUJKaVdOeEdpYVdBaGRhWjdKN2dsa0RQYTZhaFVBZ1NVSUlPTEJ0SnJUbmRveXBjRTdGTktsYjZaZWRjVUhlNEJRdnZrSHBleXFtLUZNUGxUai0tczBOVWxSUy1sQU1UVkJjazR2RUpIVjdrQTJuWdIBfkFVX3lxTE5WazFOd1AxZXpLMUtRRDZSS2tzaGx4bWJTaTZmNV85dTNLWV9OdWVFVGZWamRHTllwYnZlTmhNem9Ed2VnNWwyWk1SQTBqZnVqTEVKbUVIX3JNU3JxY1A3eE5EbFJlb2N1T3ZvZThEN2VFVzBKRGpZZjlmSjVGQQ?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-18T02:11:00+00:00"
+       }
+      ]
+     },
+     {
+      "title": "Crimean Bridge strike highlights ongoing Eastern European military tensions",
+      "impact": "medium",
+      "is_new": true,
+      "assets": [
+       "ES",
+       "WTI"
+      ],
+      "what_changed": "Ukraine attacked the Crimean Bridge according to Moscow-installed officials, amid escalating wartime rhetoric across Europe.",
+      "nq_es": "Heightens geopolitical tail risk premium for ES while maintaining a bid under safe-haven assets.",
+      "approach": "Keep geopolitical stop-loss parameters tight into OPEX session crosscurrents.",
+      "horizon": "short",
+      "tone": "bearish",
+      "ts": "2026-12-18T07:50:32+00:00",
+      "links": [
+       {
+        "title": "Ukraine attacks Crimean Bridge, Moscow-installed official says",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNM3psb1ozbXo1NFR4eEJEM090MFJCYXJ5TDJPeDVCWE1xcmtobkhOUUJtS0N6UmV5ZlZ3TjRKMnprZ1RFVGZKYkZQQ04zX0NmbXdGX2FvRGdXdVRfN2JsemFZb2Fvay15dW04X0VpWFplVlJaTkVQaExiTzJzMDlrQ2pPalY2NVpib3gyaEhUaEd5Sl91TnFRUHlXc3REZWtaNkxJSzl1LS1lNzBXRmhF?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T07:50:32+00:00"
+       },
+       {
+        "title": "Ukraine's Zelenskiy says European response this week was like first day of the war",
+        "url": "https://news.google.com/rss/articles/CBMitwFBVV95cUxOTm41OFlXZTBlWnlMeGtCdi1NTTBwSThwYkQ2RzZudGRWQnVCTnJtRndPR0hzRmx2NmdZd0U3X0hka1c4UUs3cEcwZC1MVDVOMHpWYlRkZXFpZFkxcU9HZzZhQ0RjUlBUdF9PTzF4TDZBV00zSUJwRVZHREp4ZlU2V3lJdjVEemFhZ3pSNkQ4czNMYTRHVy1RcndLOThlUnRDeWhSYkllUk5TV0lrcHF1OFFfLXBzSlE?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T07:48:30+00:00"
+       },
+       {
+        "title": "Russia\u2019s War on Ukraine Is Now a War on Europe",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOQ0pUMHM3Tk40bkNXd3V1ejBRV3RwSzJoOEJoSEZWbFdrbXdDNkNZOFdoMEVuN0hOcDRvcHpLZFVGVVZwV1g1MFY3VUYycGdfZUhKOVNGVUxhajJuYllmNUdSV3Nwem5yY1IzZ0RkWXBTMDBmWS1mZ0syaGd3dTBDcDJWaGozS2F6ekYxbzVmNnluZnNnclh5bHBjS3BwdXhkeGc?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T05:00:00+00:00"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "mkts",
+    "title": "Market wrap & breadth",
+    "items": [
+     {
+      "title": "Micron outlook disappoints post-earnings despite blowout AI-driven revenue",
+      "impact": "high",
+      "is_new": true,
+      "assets": [
+       "NQ",
+       "ES"
+      ],
+      "what_changed": "Micron shares faced selling pressure after its forward outlook underwhelmed investors despite beating quarterly estimates and quadrupling revenue.",
+      "nq_es": "Directly dampens semiconductor momentum, creating immediate resistance for NQ cash-open continuation.",
+      "approach": "Assess whether semi dip-buyers defend opening lows or trigger an intraday NQ unwind.",
+      "horizon": "short",
+      "tone": "bearish",
+      "ts": "2026-12-18T09:01:03+00:00",
+      "links": [
+       {
+        "title": "Micron Outlook Underwhelms Investors After AI-Fueled Stock Rally",
+        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPbTVGSXNERTVZNDJTRnk1S2o1bnlBQWNUYWNMMDdEbjhLZVBhRDhEMVZvR2YtZWMteGVTMUh0MEd2VUF5TzVtbW9KaVgtQWJpd2Qza09EblBRUk1ydEJxbG1iQk1sYThQOUhGV3JvVEZSMVNuNFpDUXFZdUZBU2JFQ3lLQkdsTnhHTmpEZXlyOTBkdUNqTUwyWUVfaFVtS200Ny1iZ3AyUGhiSFZhVWtDbVpra2kzZw?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T09:01:03+00:00"
+       },
+       {
+        "title": "Micron earnings were not an 'absolute blowout': Analyst",
+        "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQUl9YS2N5UGpvSW05MVp1ZkpiYWhrcWw1cnlNbWtLekk2dlVQVVVWR3l0YjEzU0dLMTJ1YWNYLXZPcUdyUFE4N1FNSklta1I1a2M2QVdVOUhKaG54TWZQemJFSXl3ZFBLT3VKU1dOM0dnbUVrd1BQQU1od1pPMTZNUGhjWEhQb0EzYlJESDBBTnFqd2pnNEc4bmdOZw?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-18T06:19:00+00:00"
+       },
+       {
+        "title": "'Fast Money' traders talk Micron selling despite earnings beat",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQWhtbGVVRTI3NFhhcnBETjlJcWl0VVZ4VDlsODA1eE9VcGtVN2t0T2hqR010ZGxHbU9JcEsxTWJHVEQ1bXVJSUVCNzhBMUUtU2xDQnpXbHJlTGVWN3NrUl9Cc0UwVlhXSWJfWHdRYnRzYk1EakJEdE8zOGRQUlJIV3ZVWXE4WDAxcmNCWVl2SzhtZGdYcFExUVVmSWt1Z2RySVpTeTZB?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-17T22:28:00+00:00"
+       },
+       {
+        "title": "Micron beats Wall Street estimates on revenue and earnings",
+        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNM1VxQ1g4QVFka3BNb1RDSkxBX3hfSVdUZnhUSmtEenlJeGJnU1FlY0h3ZFI3YXJxZEd3blhUREt4ZFB6WjlkeVk0eEZfTDU2UkZnNXZHTFgySHBIdlJtUm93LW1IU0owMFZWaThXUEYzeGRfWEtJdTZfeHZaekdQTGlNWkpWWmt2T3dzQ195TUFqbzlXX3FsUjk2UGp3cE90N3VJ?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-17T21:46:00+00:00"
+       }
+      ]
+     },
+     {
+      "title": "Tech rally confronts monthly OPEX liquidity dynamic after 4% Nasdaq surge",
+      "impact": "medium",
+      "is_new": false,
+      "assets": [
+       "NQ",
+       "ES"
+      ],
+      "what_changed": "Major indexes closed sharply higher following a tech-driven rally that lifted Nasdaq over 4%, now colliding with full-day monthly options expiry.",
+      "nq_es": "OPEX expiration flows can generate abrupt gamma-driven pinning or reversals across NQ 27500 and ES 7250.",
+      "approach": "Anticipate choppy pinning action around dominant strike levels through mid-afternoon.",
+      "horizon": "short",
+      "tone": "mixed",
+      "ts": "2026-12-18T00:17:31+00:00",
+      "links": [
+       {
+        "title": "Stocks surge, Nasdaq leaps more than 4% as tech powers rally",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQRTg2ZmNGOVJIOHk1N1VlZ19kc0FnX2N4d0ozU0JQMUY1eHA3TDgwa2hTRjhLeDA1NE1lcXVaZmp4MGV5Tm5Ya0NoU0dsd3ZOSHZxNFZ6S1Vpc25oeEx3Qm05Z3FWWi0xYUR3Q0F3UU56OFY2azY0WFg1dlBaMHhnZExFSHZYVENMc204YnNLYnBaVHJUdTNSUWdBaW1hd3pibHFwTVYyWVNyTWs?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-18T00:17:31+00:00"
+       },
+       {
+        "title": "COMMENTARY: TRADING DAY Nvidia supercharges Wall Street surge",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcG15d3ZHazZ2ZHpLaE5PbXVxOWViYlptcHVKdS0zdnZfMmdPN1kyTDNlcXZqaEZOMmhqN2N3U2d1UzJaMnBwZ3NPMzF1TS1La1VXQWs2Q0c4MTVLMjNUYmxEczloWkNFRzlCUFU5QmtWU2ZqeDBSaDh3d1hOa1h2cmlSSmszQkE5N3QtUFZMenhkZ1JSajE3MWRVYmRpcDItVTlYeFhR?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-17T22:04:40+00:00"
+       },
+       {
+        "title": "U.S. Stocks Surge as AI Optimism Rekindles",
+        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNUWNsZHg5OFJhaDdJR3RqS0syZ1I1UUs5TDBENlE0OHFqZ1hLSFpteVNqV29GaXktWC1FdVdUOWNjbi01am1BemxPZllXQ005ZXF5dHpRYjY2UmplZ3hiWlJrQlVpZjZCTjMwbDd2OFYteXZ6QWdzeUlBMkwwcUZhOXhNZWtmMGVRVzlVc1FR?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-17T21:52:00+00:00"
+       },
+       {
+        "title": "U.S. Stock Futures Rise, Putting Major Indexes Back on Course for 2026 Gains",
+        "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNcF9qT0ZNZk5EWm1GUUV0U2JubzFuMjVqSnJDeTF2M1pISlJXckx2eVZPSDhlX0l2aUhkTnRJcUtkQThPVEQtWHRXSkhPQzR4S243dl90LWdVR3FjS3NFbnRMSHhXMUVSZVVCQUR6d0tJaUEwb01LdlNyYlNTSWQ0LTVzRThVNUotSENDckVIeEpiYmo1Y01SeVp5SmQ2aHU4azZNM0syZWQ3d3g2V2RsUklVSmRwZWhPenc?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-17T13:49:00+00:00"
        }
       ]
      }
@@ -348,12 +526,18 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-18 10:01 UTC",
+ "summary_at": "2026-12-18 10:36 UTC",
  "headlines": [
   {
    "id": "fed",
    "title": "Fed and rates",
    "headlines": [
+    {
+     "title": "Gold on Track for Weekly Loss on Fed Rate-Hike Outlook",
+     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOVXhhLUdwMXNEQmIzSkRmTmM4NmpnWjRqOW9ZV1N4Z0FPaTVSajZOendSblEyS1BCMjQwSzlySkxhbmw0Wjl2QnlCcDh2U1drb1VOZUJ4bkUtQmU3MlJrUi1CQjVqQW9lelpiTGxldGZKSVd6bEYxSkhXUVpfVUlkQUlqcXJCOVZScnU5VjZVbUtCTG9IZ201SzFqLVNwOEMxYkxfQmNQbU84WVVB?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-18T10:04:57+00:00"
+    },
     {
      "title": "Japan yields retreat from highs, yen pares gains on BOJ's measured tone",
      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQU9BLWg5akctcnM2SmwwVURGTkZpWGNVZkJWOUVPZ2JxSmtGY0tyOGVvNFc5WDRKS2hvR0U1T3V5WHh6aElFUzJ0NGJZVDRhNHd5X2dMQUZoT2p0YmZzRU1Za3Y4NmNfdkZDUGFsV2hMSXE2Y212SmxQaU50OXZiTnpGM1FmT0cxT2RWeHJnM0VzdVJBOUIwcVJPMlFwOWJzQWJSQUxLaTZia3o5eVVta0ttZFJHNk5kNEd0blAxcjU?oc=5",
@@ -431,12 +615,6 @@
      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTktfbDg3M2tELUI3d0dUUF93S0pRcGY5amxFaUhJMjdScU5scEpRcVhRblRqNXVrWkpoYlBFRUJsSXgtU2NjZUphRm5yRTNqUG94aC1KQm96eXB0WHlMVFRNMTlGSHhaMlFoNGNxWk9JY3hVN3FDNzBYUDdISHNvSUVCWV9RWWxlR181V3JEQ2l2Y1k3ellNWjBXS0FQaE9qUGFKOGJ4MkNfUnZBSEkyZURLVQ?oc=5",
      "source": "Bloomberg",
      "ts": "2026-12-17T14:06:23+00:00"
-    },
-    {
-     "title": "European Central Bank follows Fed with rate hike after surprise UK hold",
-     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9Vbi0xVEpaS216Yll6X3ZQbXVGUHhXNlpWZVlJMFBEY3ZtNmUxaENJWnNqR2c4UTBxRDhyRmRMYXFpbk9PeXFIcmtrWWFXbGQyYzBRTlJGRkhEazk0UDliRmx3WW5sazNWTjUtQ2JMVHo?oc=5",
-     "source": "CNBC",
-     "ts": "2026-12-17T12:02:31+00:00"
     }
    ]
   },
@@ -448,7 +626,7 @@
      "title": "Fuel sales and Grand Theft Auto drive up UK retail sales",
      "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPM05IMVNKZFE5aG01RUk4dWFBbG5rX3NYdERaNUxOdjFRT2ZQbFdldnh0Sk5mUmpmbGFMWGpmREQ1NjVCRTlWamZyeWhUUmlyNlp2bkJQMzV5eHpEeWM4aVRiOFdFSFpfYkt4UDNWUnB6T1JHcU1QMERtbGhwS3FkNVJOdUNrSEVDRlpOUzJaejNPWGladUtxRV8zRjFoUjk5bDhQeUxJTnJpeXJCQnNzMERGUQ?oc=5",
      "source": "Reuters",
-     "ts": "2026-12-18T08:13:33+00:00"
+     "ts": "2026-12-18T09:36:32+00:00"
     },
     {
      "title": "UK Retail Sales Surprise by Rising Again in November",
@@ -467,6 +645,12 @@
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNZUdHMDllZGxsZVpqcWd1bi1uZEs1YUlvRVZpNFh1bmp1cVQ5QXN5WG5nX3JIOUNkanVpS2RORXMzOWppckttenZaNm9oLVNrTHBTUUQ0UjlTT21HbGl4Y3dGdk9SZnBZNmxqYk1maFhza0VPU0R0OEZJMkMwOThvNHFwejVDWW82N1NQbU9YWVpleVlZ?oc=5",
      "source": "Reuters",
      "ts": "2026-12-18T00:19:59+00:00"
+    },
+    {
+     "title": "Japan\u2019s Inflation Picks Up on Electricity Costs Ahead of BOJ",
+     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQZW1MZG5TX3M5Z1RQZllwMmVvTGl5NFd5c196Snc2dGliMmhMZ2xDLTNQU19oNkhWb21yb3lGSm1pMDVZNG9FYk1FdzE3NVZCbGZQS0NBTHpWQWVRNVNwQVNPTHFQVXl0dTJQa2laV254LVZVdmF3WGdxT25LVWhxM2ZHczhka2hpUFo3ZHVIWmpZVjJUWEVhM1Rfd3VWZDFxU0hScE9aS2w5ZkNCMHFnaQ?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T00:01:00+00:00"
     },
     {
      "title": "Greece's sovereign wealth fund pivots to development vehicle as economy rebounds",
@@ -523,6 +707,30 @@
    "title": "Global, FX and credit",
    "headlines": [
     {
+     "title": "Dollar Unlikely to See Significant Correction",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUHlpMlhkc0tqbzJKcTBqTHh2ZHpQQjNQWF9Lcm5neE53Z0NXVTJtTXRmZmtNdzhBNkstV2tmSURlMlBwQUpEZG02TDVGLXhqRjQtakhOb0g5cm5xOUhWcFFZbjZocFllTGplbTRNMWZIVW9MX0tyeVRWSXJ3NUhlZkNtM2NmdUUzX1J0RFdDM19zSDhkWjRj?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-18T10:04:57+00:00"
+    },
+    {
+     "title": "Gold on Track for Weekly Loss on Fed Rate-Hike Outlook",
+     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOVXhhLUdwMXNEQmIzSkRmTmM4NmpnWjRqOW9ZV1N4Z0FPaTVSajZOendSblEyS1BCMjQwSzlySkxhbmw0Wjl2QnlCcDh2U1drb1VOZUJ4bkUtQmU3MlJrUi1CQjVqQW9lelpiTGxldGZKSVd6bEYxSkhXUVpfVUlkQUlqcXJCOVZScnU5VjZVbUtCTG9IZ201SzFqLVNwOEMxYkxfQmNQbU84WVVB?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-18T10:04:57+00:00"
+    },
+    {
+     "title": "Gold heads for second weekly fall on hawkish Fed signals, dollar strength",
+     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-18T09:52:31+00:00"
+    },
+    {
+     "title": "Yen firms as BOJ delivers expected hike, dollar eyes best run since 2023",
+     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeTZoQmU0dFVoRGNpbnRSMmV6aHZYRUpBWU1Yanc3eE1rUmVvRWN2VXFMNlhmdHp1U2FNSmE0VnRvZzNHdVNFcVZadU5RZ3BLR2lzamhoYTRfVWE1SUREOEstZ1h2RXBIdXBvbERvRXNLTGdsaDlveEpNYlpYUGQtWkpZUmlsOFhhcXlxT0dORThIbjFpT0tZNVhYMlVGWFNfbWh6am81WkczaXE2?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-18T09:27:30+00:00"
+    },
+    {
      "title": "Stocks mixed as AI concerns persist; ECB, BoJ lift euro, yen",
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPSW1rQW01YVFydjN3WE9fZHBiNGhCSE5qbXRLbDEtU0trYjFNU0pFM2xmSWY2U2xPQ1Iwd2N0Uk5qNWdnaHdkNzlXcmxuU2JTYUpuM1JsdklEbC1UcUVwUWhocGp4Nmc5am1uUG1vbVhvQW5ER0x0UWRIbmw0ZENqNzI4RQ?oc=5",
      "source": "Reuters",
@@ -541,28 +749,10 @@
      "ts": "2026-12-18T08:28:21+00:00"
     },
     {
-     "title": "Dollar\u2019s Recent Strong Rally Pauses",
-     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUHlpMlhkc0tqbzJKcTBqTHh2ZHpQQjNQWF9Lcm5neE53Z0NXVTJtTXRmZmtNdzhBNkstV2tmSURlMlBwQUpEZG02TDVGLXhqRjQtakhOb0g5cm5xOUhWcFFZbjZocFllTGplbTRNMWZIVW9MX0tyeVRWSXJ3NUhlZkNtM2NmdUUzX1J0RFdDM19zSDhkWjRj?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-18T07:34:00+00:00"
-    },
-    {
      "title": "Investors react to BOJ's decision to raise rates",
      "url": "https://news.google.com/rss/articles/CBMilgFBVV95cUxQak5ubGEyMlZsTnJnN3NxMlh2ZmNhM0tOemlTM21DSWRhRnBQOTRqLTl4cU1YcGk5aFZuV2R1YW85a0lyS2ItZ1hFaF9vdXNabFBIRDZzSzNDZWEyRTMzMWZ6REljSHY2dUF3ZnFUdUx6dWJuRHFHMlc2bFlzcDlVLVNCenFFclMzbWxKNlp3YUpTMm5laHc?oc=5",
      "source": "Reuters",
      "ts": "2026-12-18T07:13:53+00:00"
-    },
-    {
-     "title": "Yen firms as BOJ delivers expected hike, dollar eyes best run since 2023",
-     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNeTZoQmU0dFVoRGNpbnRSMmV6aHZYRUpBWU1Yanc3eE1rUmVvRWN2VXFMNlhmdHp1U2FNSmE0VnRvZzNHdVNFcVZadU5RZ3BLR2lzamhoYTRfVWE1SUREOEstZ1h2RXBIdXBvbERvRXNLTGdsaDlveEpNYlpYUGQtWkpZUmlsOFhhcXlxT0dORThIbjFpT0tZNVhYMlVGWFNfbWh6am81WkczaXE2?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-18T06:58:29+00:00"
-    },
-    {
-     "title": "Gold set for second weekly fall as Fed rate concerns loom",
-     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxQeUh4SGdqRjJuanZJczF1eUVYcllTbmRRdk9qREZDeTJOSWoxNWM2QlV1aHFpMHY4S2FaYmtnR2l3MEFxNWFiSnFPWElDdFJob29YWFlyQmZOZnhiOG9BOVRjVGNnX2g2ZktybnVZZ0NqaFpEaE1OcUUtWVdZeWhHaDc4R1JPTmdGeXlRNzlPYi1odzh6UlQwZ3k0cEpUazUwTTRR?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-18T06:43:07+00:00"
     },
     {
      "title": "Behind China's renewed push to turn geopolitical turmoil into yuan gains",
@@ -595,16 +785,10 @@
      "ts": "2026-12-18T04:56:49+00:00"
     },
     {
-     "title": "Gold Wavers as Markets Weigh Central Bank Decisions",
-     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxOVXhhLUdwMXNEQmIzSkRmTmM4NmpnWjRqOW9ZV1N4Z0FPaTVSajZOendSblEyS1BCMjQwSzlySkxhbmw0Wjl2QnlCcDh2U1drb1VOZUJ4bkUtQmU3MlJrUi1CQjVqQW9lelpiTGxldGZKSVd6bEYxSkhXUVpfVUlkQUlqcXJCOVZScnU5VjZVbUtCTG9IZ201SzFqLVNwOEMxYkxfQmNQbU84WVVB?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-18T01:17:00+00:00"
-    },
-    {
-     "title": "Treasury Yields Rise, European Bond Yields Extend Gains After BOE, ECB Rate Decisions",
-     "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxPeE9mUlpUVENyU2szZnBza2w2Nk5NMEtsaWMzVzlYNWFjREVWQXhYYXBFTV8weHBuTVQ3ZnQ3MnU2OUtBQlhHWmxjeHJCWjhCZ0h6cWdCUEJpVFRUdFl2UjF1ZUNhTmt4Rm1CV1p5aUs5cE1YZjRFcE54QXRHNVA3c00tQnFhZWxhWFFBdkFhTFVIS3M0dUItbnFSRTk2empCaEJGbmhaNHpjYWF5S3owSUREOF9iTUpQZHZramlvXzBYYndoc0pmanEwcw?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-17T21:19:00+00:00"
+     "title": "Gold set for second weekly fall as Fed rate concerns loom",
+     "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxOcmQ4TndaVWd1YWVmdDR4M0RpNWhuUmlxQ2ZlZG1iNGc0YkgySmViWXNGbVdxT0hHRmhkWGZNaFVLMnZvd3JaU3dKT1ZFWGdxS2tEakd2Nm9kX2VrUzBlbFRBelBTdlUtdlRibF8xaURNeDFOa04xcEtiUE5tTnpVUE5R0gGHAUFVX3lxTFBzWHR0X3lJcHFQTmI5MUZrRFJHQm51MVJKcF9kN3hvbWJSSjBXNHJkYVl5U3I1aEJ0Rno3a2IxSmFoQ2xieU8zOTBKcTZENUE2RWhRLXZQSjNHUjNHMk1oMzcyVEc2eUhndkV0TllrX1hsaGQxSU53NU10Nl9KcDdxVWM0aHFiSQ?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-18T03:26:00+00:00"
     }
    ]
   },
@@ -635,6 +819,12 @@
      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNMEJIaWhzWmlNWFVqOVBiVWU0YXBsVDlhVGpUMlIxRWVOYWtoOENrR2lIZHlSNmtOU2lzSkV3ZGpyOWhOQXZUWjVZTVZ1c3ZwUHQwWGc0TU9Tclk1NmlwcERFckwxT1hOUlBCNHFhZll5UTZ5RVN6Z05tTVV3NWY4X2RXMjNIVExKVXA0SkRVbE1TUURlSExfYVp6aDQ2ZElMM3ZUODJQNVM?oc=5",
      "source": "Bloomberg",
      "ts": "2026-12-18T04:45:00+00:00"
+    },
+    {
+     "title": "Baillie Gifford Raises Anthropic Stake, Stays Bullish on Nvidia",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNaVVjS0s5a3o5cVpSZzhTbjJxU1FCUmdDVGZHQU4tdkpXcGt4c0tIWUZ5UVo1OTB4N0RCMHc1VlRxUlJjb3g4TjByRzFYeVd1c1VkcGFwNk0tMFlCY0F4em1PN2c0VFNwanVBRjFTTlZqbjhxbThpek9VUkpOSE13NnA0VS1UUGhBNFFyN3lHeGFqV2pmNDdSaWJtVDR0V1BlOEN0LVBEbVg4bDR4RGxjNHJvOA?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T00:45:00+00:00"
     },
     {
      "title": "TSMC Selects Texas Site for $22.6 Billion Chip-Making Campus",
@@ -689,12 +879,6 @@
      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOTzNEbHVNdEFxY2FWUGc2SWpPRTNJVmhxQmswQUxjQVZ1VmhRUHRDOXVkTl9vU1dwX2hPRGgzc0gySjdUcTROWkFnN3F2N0o4LTljLTR4YjFzNDdKd2RqVTJJY2FlNzRabFpoTUlmWnFjN0Q0dW5FMGpJSjFUZzdld3RicmltRW5WLWp3VlEwcUdlc2JzaHJsVG1ZWC14UVJNMGxDT0ZkbEU1bUtyRnEw?oc=5",
      "source": "Bloomberg",
      "ts": "2026-12-17T21:21:19+00:00"
-    },
-    {
-     "title": "Cramer's Kimberly-Clark buy level \u2014 plus, Amazon's trillion-dollar ambitions",
-     "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOaXN4eUdaSUdFcFJ6RmNYYUh5TENpb25JNTVqa3R5OEl1RlJiTFhqemEyNnlKdkh0cE1MOXhEU095OFBXMng1Y0dCU3YxZmdJNzRLT254VHJMSndGZlFYelA5V0RUX1pObWNkLTlVX0ZIT3FIazYtTkFJVjJxakVjZ0ZmTUdmY2ZYYmdoSW9iYXBDSnBOcXF3SkFVNTJ6dXUtdVRsNy1RSE9RaWFYNUtZNW9Cek9qNnJHeFNXdFduSQ?oc=5",
-     "source": "CNBC",
-     "ts": "2026-12-17T20:37:04+00:00"
     }
    ]
   },
@@ -702,6 +886,18 @@
    "id": "macro",
    "title": "Oil, tariffs and geopolitics",
    "headlines": [
+    {
+     "title": "EXCLUSIVE: Chinese, Indian refiners seek to loosen terms in Gulf oil contracts",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNRFVsSEs4N1hmS3hrbE02QTJISm8tR2lYX3c3TmpENDEwNkN1b2t6UnFNMm0tMFh0NElXT0RRRU56alVxNjZlNTJPUERuVWpXYzF2RGxaeTdXTXhjVl9aNVFEZVNTSFJmX3NMeTVqT2t1ZVhtWmVrQlhycGhEVGJCb2NVS3dwMjFDckZwSkhBdy1EekJUNFRTcG16TlZJbWU2NXhJVmx3RFI1SGRHZGtIcWdR?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-18T10:06:29+00:00"
+    },
+    {
+     "title": "Iran's economy is under siege, but resisting collapse",
+     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPaHJCZkhaOTl3eGE0YVoyX0ZwLXhqd1UzaTcyblJnaFdiRFpuZVNkbEczRGtoWlNkaW1hS1JWMlk5aS1heDBpR3NtdHNPMEZSMllWZkt6MGg2UThrZkRWUk9zOGgxNDNncVJUVEFDUFk5YWoxXzZDcE5FdV9xaHlWdGU2YnQyMmt0a0lIT1VTMVlmMHRwRXBLU0UzRkRKY1NGRmpv?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-18T09:40:26+00:00"
+    },
     {
      "title": "Iran Widens Strikes to Hit Vessels Carrying Everything From Gas to Goats",
      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxPOEs0TTNQNzhpZVlHeDA3UUptdzMyVkFUbmxJWHNPTmJwQUFreVh2VEVoV0FzaVE2ckhWUGRqcHBYd0dfcXJJMlBEb09YT2V6clpLQVlTREw5NjB6RTI2Y25HTVNvOEp4eEdLSWdBMnFjNlItLTV5dkh1UUQzaWQwZ2wweFowTWFSQ0RPbV9IN3VyRVlfMnlSQXJ5WnRadzZTUW10UC01R1JmR0ZpbVdTYVZNR21PNUtYZ1Nn?oc=5",
@@ -713,12 +909,6 @@
      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxPRWdocFh6VFRFYzRIUUt0QU56R0NYUEt3MGFXbG1ad1Mxb2tNSnZMbHRueFdvQ3V2RVFDN2VTa2ExdHhmYmZaMWpXb0Y3cDVfVHFEQlN2eEk2RW1RVDZ6eWE5eHMtM09XYjBWcnN6MTNHdl8wMlhISG9haldmNEg4Rk9KZXB1RzZUOVNDQ3lRUXU5eUp0OFBXRDNONGlEUWtyYmo1dDJNczhFOEQwT1U0UWtKTEoxOVlDcEE?oc=5",
      "source": "Reuters",
      "ts": "2026-12-18T08:36:28+00:00"
-    },
-    {
-     "title": "Iran's economy is under siege, but resisting collapse",
-     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxPaHJCZkhaOTl3eGE0YVoyX0ZwLXhqd1UzaTcyblJnaFdiRFpuZVNkbEczRGtoWlNkaW1hS1JWMlk5aS1heDBpR3NtdHNPMEZSMllWZkt6MGg2UThrZkRWUk9zOGgxNDNncVJUVEFDUFk5YWoxXzZDcE5FdV9xaHlWdGU2YnQyMmt0a0lIT1VTMVlmMHRwRXBLU0UzRkRKY1NGRmpv?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-18T08:15:46+00:00"
     },
     {
      "title": "Oil heads for 5% weekly gain as Middle East tanker attacks reboot risk premium",
@@ -763,28 +953,112 @@
      "ts": "2026-12-18T05:00:00+00:00"
     },
     {
+     "title": "Oil Steadies After Two-Day Jump as Iran Steps Up Gulf Attacks",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPaXhfLTliTTFYYjc2eUt1d3M3YUJFSWg3MlAzMUhzeFcwODZZX0U0di1HeXVyY1VMQWxaZEZHdXY5ZURNeFVzVWtESGhscDRDNGMta1lqT0xwMkM2WUV5Q2FoV096bzNpOVRTY0wybFN0TU5sXzJPNWIyRld1akZVYWZNZ1B6SG5lWU5PV0g5UVRqRlFEUVVydHNOSzZfdw?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T04:10:00+00:00"
+    },
+    {
+     "title": "Oil slips but Middle East tanker attacks reboot risk premium",
+     "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5QMUJKaVdOeEdpYVdBaGRhWjdKN2dsa0RQYTZhaFVBZ1NVSUlPTEJ0SnJUbmRveXBjRTdGTktsYjZaZWRjVUhlNEJRdnZrSHBleXFtLUZNUGxUai0tczBOVWxSUy1sQU1UVkJjazR2RUpIVjdrQTJuWdIBfkFVX3lxTE5WazFOd1AxZXpLMUtRRDZSS2tzaGx4bWJTaTZmNV85dTNLWV9OdWVFVGZWamRHTllwYnZlTmhNem9Ed2VnNWwyWk1SQTBqZnVqTEVKbUVIX3JNU3JxY1A3eE5EbFJlb2N1T3ZvZThEN2VFVzBKRGpZZjlmSjVGQQ?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-18T02:11:00+00:00"
+    },
+    {
      "title": "China, Sri Lanka agree to strengthen maritime ties",
      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPTndUQzlTbk1XMXlvREZtMndSbElvYnlFci1xdU1UYVJYUWJaVmlnNGVnTUlxZHN5YTNyWlJqdW9BMkI3S3pTb2FNMVlRRnczVi14Q0VUQWRpNngyVHpRUUxEZ2ZwWjh5MWN2c1pLaDJETDBkWWtZNWplNjFCSXQ0UF9rMlFpV2lZSVdscjkzRU96SVE4NW1WR2ZB?oc=5",
      "source": "Reuters",
      "ts": "2026-12-18T02:00:05+00:00"
+    }
+   ]
+  },
+  {
+   "id": "mkts",
+   "title": "Market wrap & breadth",
+   "headlines": [
+    {
+     "title": "Micron Outlook Underwhelms Investors After AI-Fueled Stock Rally",
+     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPbTVGSXNERTVZNDJTRnk1S2o1bnlBQWNUYWNMMDdEbjhLZVBhRDhEMVZvR2YtZWMteGVTMUh0MEd2VUF5TzVtbW9KaVgtQWJpd2Qza09EblBRUk1ydEJxbG1iQk1sYThQOUhGV3JvVEZSMVNuNFpDUXFZdUZBU2JFQ3lLQkdsTnhHTmpEZXlyOTBkdUNqTUwyWUVfaFVtS200Ny1iZ3AyUGhiSFZhVWtDbVpra2kzZw?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T09:01:03+00:00"
     },
     {
-     "title": "Britain's Miliband to visit Berlin for Iran talks",
-     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPd0tkWDgwcWFjV29qMDIyclZCM0RhQWt4MEZuV2lRZGxrOUp5YmlwYndPVWswaV9lUGl3Njc2U3NCTUZENTVvdXdad1FkQzYtZ1BITWhuLUZHd01FOWx6VFZTQ1BxYjkxSVlQazA4VERORExLNE01T0t6M0NhSnVCcUtVQ0I4a1BVYW5KS2tZSFNRWElreGhKRnoyeU1tV21RTjlhWDRR?oc=5",
+     "title": "Micron earnings were not an 'absolute blowout': Analyst",
+     "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQUl9YS2N5UGpvSW05MVp1ZkpiYWhrcWw1cnlNbWtLekk2dlVQVVVWR3l0YjEzU0dLMTJ1YWNYLXZPcUdyUFE4N1FNSklta1I1a2M2QVdVOUhKaG54TWZQemJFSXl3ZFBLT3VKU1dOM0dnbUVrd1BQQU1od1pPMTZNUGhjWEhQb0EzYlJESDBBTnFqd2pnNEc4bmdOZw?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-18T06:19:00+00:00"
+    },
+    {
+     "title": "The Bond Market\u2019s Long Winter May Be Ending",
+     "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNMkxZN2pjdVZEVjQwTk50RlV0b2FfMFY2OWV0ajluUXExYzgzekIxY2FfSVQtRXhRMlpBM3pMbkVGeXo3WWM2b28tdXZrTmV6Y21YNVNqVXIxUEFVRHowVzNkQ2RILW5XMXVzaG9KRW5JQmJLaEZZX2MxQ1IwcEtXX0dQQ3h5NHZyQURZQU1ZUzRhLVVFaGVkYnZzSGxXUQ?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T03:16:58+00:00"
+    },
+    {
+     "title": "Stocks surge, Nasdaq leaps more than 4% as tech powers rally",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQRTg2ZmNGOVJIOHk1N1VlZ19kc0FnX2N4d0ozU0JQMUY1eHA3TDgwa2hTRjhLeDA1NE1lcXVaZmp4MGV5Tm5Ya0NoU0dsd3ZOSHZxNFZ6S1Vpc25oeEx3Qm05Z3FWWi0xYUR3Q0F3UU56OFY2azY0WFg1dlBaMHhnZExFSHZYVENMc204YnNLYnBaVHJUdTNSUWdBaW1hd3pibHFwTVYyWVNyTWs?oc=5",
      "source": "Reuters",
-     "ts": "2026-12-18T01:06:26+00:00"
+     "ts": "2026-12-18T00:17:31+00:00"
     },
     {
-     "title": "Exclusive | Banks Facing AI-Fueled Cyberattacks Suspected From China, State Actors",
-     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPSFZXb0UzM28teTBIUzRQUllPVF9QOElEbXhNck5WWkhkcU5Va0oyaXdYTW0teGxKbXQzVmFyeHRnckh6MUxPSkZaVmV0Y3N0d0NKWHBjVW5DdlJmSy1va0RPTXh2SEdLNUVpMXZPV09PS2l5VlZJWUJlQ3R6RFZoMXV3N1MzR01fNnVIc3ZRRUV3Z2c3dWJENlVObmpRdDIwbVJJWEJXWUhUSTMwdkh6Tl9hcFA?oc=5",
+     "title": "Jim Cramer: Steer clear of these two rideshare stocks as robotaxi competition heats up",
+     "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxObnRQbUpsWHdQeVJfQ0NXSjlxZmsweHJTSXVZREV0Ym12RXpfMTUyd0Zvcktlc3VVcmMtcDFhWHJvcVl3dExMN1N3MENLSW9taWFzZEg4ZDd5eEVjRlREbUY1N1FVaXZhbjdmQjNoZkd6eV9rZ1F6T2x2c1VqRGo0cGdRVWJYVFhtRXJ3RUhBLTNzbmEtOXpFSkhHRjlPRm1KazRvMdIBqgFBVV95cUxPS0FzNG1ET2Izd3pGVEdsbm40Y3NQa3ZmVDZCTTZXdDdYektNVVg2bnVWUWRvMkhSVDBzUUJKTkdYTUxNcHg2QWZ1dmpoVnVmYTBlR2FubXBGYVppMUlTczFuOTd5bkgzMUFCU08tVjJVNFN5LTBkODZDNlFIdXhQbUZpOHZxWnU5NEt3bHhWRFA0dV9QX3drUlJzVVNZRHEya2s2bVV3S0g5Zw?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T23:38:41+00:00"
+    },
+    {
+     "title": "Jim Cramer says Wall Street\u2019s worst fears didn\u2019t materialize \u2014 and stocks soared",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQUWdnbXptNkNlTTh4T3NBUWRVajBVU2NNcWxLa3ZSbm93OHdDWDJxWTIzV3ZCYW1TWkpYS2oyQkVybGl3ZzFwRldDTGtKNU9fdF96OFFOWkZvTUZXc2N4SG9HWFg1T1YyNk0wRWd1elV5Y0JXQU5JY1kzaFZ2QUNrRWl1empvYmtVZURPX2J1aGRoUlVHMjRlQU9WY2NULWlF0gGmAUFVX3lxTE1yVDgxNzdmN3NxX3pJY0Jveno4Nm9nbkhGS3d6UTQ4NW9ZYU12T3BZQXhSeG90NkZxb2E2WUVTakh6akFiMVUxSUxvb3E3cU1qSVVra0dzM1R0YzlNV0ZHZ3ljbEZqa2N1NUQtR3FPUUFtRkQ1LUEtamFlY3ZlcV82NVczamhPSUpHei0xaU5WZkpNRGltdUdEUDVOeXBhNVFUVll5NWc?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T23:15:50+00:00"
+    },
+    {
+     "title": "'Fast Money' traders talk Micron selling despite earnings beat",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQWhtbGVVRTI3NFhhcnBETjlJcWl0VVZ4VDlsODA1eE9VcGtVN2t0T2hqR010ZGxHbU9JcEsxTWJHVEQ1bXVJSUVCNzhBMUUtU2xDQnpXbHJlTGVWN3NrUl9Cc0UwVlhXSWJfWHdRYnRzYk1EakJEdE8zOGRQUlJIV3ZVWXE4WDAxcmNCWVl2SzhtZGdYcFExUVVmSWt1Z2RySVpTeTZB?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T22:28:00+00:00"
+    },
+    {
+     "title": "COMMENTARY: TRADING DAY Nvidia supercharges Wall Street surge",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcG15d3ZHazZ2ZHpLaE5PbXVxOWViYlptcHVKdS0zdnZfMmdPN1kyTDNlcXZqaEZOMmhqN2N3U2d1UzJaMnBwZ3NPMzF1TS1La1VXQWs2Q0c4MTVLMjNUYmxEczloWkNFRzlCUFU5QmtWU2ZqeDBSaDh3d1hOa1h2cmlSSmszQkE5N3QtUFZMenhkZ1JSajE3MWRVYmRpcDItVTlYeFhR?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-17T22:04:40+00:00"
+    },
+    {
+     "title": "U.S. Stocks Surge as AI Optimism Rekindles",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxNUWNsZHg5OFJhaDdJR3RqS0syZ1I1UUs5TDBENlE0OHFqZ1hLSFpteVNqV29GaXktWC1FdVdUOWNjbi01am1BemxPZllXQ005ZXF5dHpRYjY2UmplZ3hiWlJrQlVpZjZCTjMwbDd2OFYteXZ6QWdzeUlBMkwwcUZhOXhNZWtmMGVRVzlVc1FR?oc=5",
      "source": "WSJ",
-     "ts": "2026-12-18T00:16:00+00:00"
+     "ts": "2026-12-17T21:52:00+00:00"
     },
     {
-     "title": "Nike misses sales estimates as record China slump clouds Hill's turnaround",
-     "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQaWJ2cms3SUc0REhHNlZsX0Q1OEswTGtXOURJa3M0dUI3YUFpYXcxMjhuUHUxSjRRVXBIdHpvTVpSbUw1dkFFWlB4c1plYzJhY0UwWkJkQ196bFN2RVl3ZjFIYVF4NXpEWTVkMkRaWV9rd0I0ZEtub3AyV1c0bjgxeVdONjR5U3VSX0pTLVhhSjRKSW5yR3VETThLRklYM3lNZ1R0Zlgzd3BjOTNWTFhHSHV5NXY2UzVmUjAwMU5jSnhKZENoZFUtRG1VVkk?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-17T23:44:40+00:00"
+     "title": "Micron beats Wall Street estimates on revenue and earnings",
+     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNM1VxQ1g4QVFka3BNb1RDSkxBX3hfSVdUZnhUSmtEenlJeGJnU1FlY0h3ZFI3YXJxZEd3blhUREt4ZFB6WjlkeVk0eEZfTDU2UkZnNXZHTFgySHBIdlJtUm93LW1IU0owMFZWaThXUEYzeGRfWEtJdTZfeHZaekdQTGlNWkpWWmt2T3dzQ195TUFqbzlXX3FsUjk2UGp3cE90N3VJ?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T21:46:00+00:00"
+    },
+    {
+     "title": "Micron beats on earnings as revenue more than quadruples. Stock still drops",
+     "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTFB2UzVxZ2I0Znk5ZHVyR1ZMV3hHX1d4d3NWaWRLUVhZbEs2bVFhT0pFT1poMmJsenFwaUtHSjZCS0h1eDB2OXNITlZzZGpyQ2hTZUtEOFhLZzFaWnNneGdYTm92ZUJqUzBrVmhBejdzekpfcE54V0RNaUdB0gF_QVVfeXFMTTZzaG1qNlItenNsbjd6ZVBaU1dGRFBaNjViXzJwRlcyVTBjVjJRaUwtMkJzOXhYWVpyMERDaTdUa3Z3ajJMUkRoZG9pcURnTnE5X3hjMGZmRm5OMkpqSnJhSXFSR3I4Y0RLN2g4dzY0Q1ZCekExSmtlYjhjaDRvSQ?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T21:06:58+00:00"
+    },
+    {
+     "title": "Oil Extends Rally as Iran Steps Up Attacks on Shipping",
+     "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNcnJfWENLRC1GX0NpQS15S0dfWWFOeXJScy1FNWZBamZhd2lLUXcybm9HTDFER241V0M5Zlk0bTVKVGF5SndLWHJValRoY21MVVVVdXR3dHIzdGEzQWxNZERIYzd0NVloYXMzczh0emZGRy10T2xXdE1ZcTBXLV8yWDBrZ1huUHpXMWFBeW5RbmFCTDIyUDZ3a2Y5b0RINmhYVXNfNmlEOG1TLXozTkpaTmx2X0FMTmtfcEZ2akZrUmJrS2Vh?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-17T20:39:00+00:00"
+    },
+    {
+     "title": "Nike misses earnings and revenue estimates as sales drop in all key markets",
+     "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1lODRONjhINW9FcHpRenZGSE5ZVXU1d0lrd2dxX2ZNY2ltLUxheHdFTVFRSDVGQ0dDbUtERnFoM0MxZ0luVHFwVFA1WFA5Nld2U2NkQ1UzUEpZeUJuMjVqVW5GWUNkLUgweHVLYkNPONIBdEFVX3lxTFBJTlR4bjRNdkVOYmlDQTJPWkc2UEIyTUg3S09IakQ2X0Y1QnYwZHRWSTBiMnZFX1dYMmNXdlBRdlRFdVk0Z3RmeDM0U202ZFJXZjlTR3hVMVN2MmRSSjQ3RHFMdmo2c2tJWVRranZsd3ZaV1Ry?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T17:00:01+00:00"
+    },
+    {
+     "title": "U.S. Stock Futures Rise, Putting Major Indexes Back on Course for 2026 Gains",
+     "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNcF9qT0ZNZk5EWm1GUUV0U2JubzFuMjVqSnJDeTF2M1pISlJXckx2eVZPSDhlX0l2aUhkTnRJcUtkQThPVEQtWHRXSkhPQzR4S243dl90LWdVR3FjS3NFbnRMSHhXMUVSZVVCQUR6d0tJaUEwb01LdlNyYlNTSWQ0LTVzRThVNUotSENDckVIeEpiYmo1Y01SeVp5SmQ2aHU4azZNM0syZWQ3d3g2V2RsUklVSmRwZWhPenc?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-17T13:49:00+00:00"
     }
    ]
   }
