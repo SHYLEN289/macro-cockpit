@@ -1,12 +1,10 @@
 {
  "mode": "summary",
- "model": "gemini-flash-lite-latest",
- "generated_at": "2026-12-18 19:44 UTC",
+ "model": "gemini-3.5-flash-lite",
+ "generated_at": "2026-12-18 19:49 UTC",
  "errors": [
   "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out",
-  "Gemini gemini-3.6-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
-  "Gemini gemini-3.5-flash-lite (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
-  "Gemini gemini-flash-latest (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+  "Gemini gemini-3.6-flash (pass 1): TimeoutError The read operation timed out"
  ],
  "cockpit": {
   "as_of": "2026-12-18",
@@ -35,19 +33,19 @@
   ]
  },
  "summary": {
-  "big_picture": "Equities face heavy morning chop as Wall Street braces for massive monthly triple-witching OPEX alongside cooling tech sentiment sparked by Micron guidance. NQ carries a headwind tilt under semiconductor pressure, while ES holds a neutral posture.",
+  "big_picture": "Wall Street braces for massive monthly triple-witching options expiry as cooling tech sentiment driven by Micron's guidance weighs on risk appetite. NQ carries a headwind tilt under semiconductor pressure, while ES maintains a neutral posture.",
   "session_brief": {
-   "headline_driver": "Wall Street braces for triple witching options expiry as stock futures slip following Micron's cautious outlook and persistent tech-sector drag.",
-   "overnight_fx": "The WSJ Dollar Index rose to 100.33 as the dollar turns higher on bets of further U.S. rate rises, while the yen wavers following the BOJ's rate hike.",
-   "what_changed_today": "Fresh morning headlines highlight the DOJ trying to question a Commerce official over Nvidia chip smuggling, compounding tech regulatory pressure heading into OPEX.",
-   "key_risk": "All-day monthly options expiry (OPEX) expiration pinning risks driving sudden intraday liquidity crunches and erratic index swings."
+   "headline_driver": "Micron's mixed earnings report and cooled guidance put a damper on tech optimism, pulling stock futures lower as monthly OPEX arrives.",
+   "overnight_fx": "The US dollar turned higher and hovered near 106.29 as markets bet on further US rate rises, while the BOJ hiked rates to a 31-year high.",
+   "what_changed_today": "Anthropic is set to join the Nasdaq-100, and stock futures have slipped ahead of triple witching OPEX amid lingering tech headwinds.",
+   "key_risk": "All-day monthly options expiry (OPEX) creating heavy volatility and intraday chop."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
    "DXY",
-   "USD/JPY",
+   "VIX",
    "NVDA",
    "WTI"
   ],
@@ -57,17 +55,16 @@
     "title": "Fed and rates",
     "items": [
      {
-      "title": "Williams warns AI inflation may require higher terminal rates",
+      "title": "Williams Warns AI-Driven Inflation May Require Higher Rates",
       "impact": "high",
-      "is_new": true,
+      "is_new": false,
       "assets": [
        "10Y",
-       "NQ",
-       "ES"
+       "DXY"
       ],
-      "what_changed": "New York Fed President Williams stated that AI-driven inflation likely will require higher interest rates.",
-      "nq_es": "Higher terminal rate expectations weigh heavily on high-duration NQ relative to value-heavy ES.",
-      "approach": "Respect 10Y yields hovering just below 5.00% (4.90%) as a direct ceiling for tech multiples.",
+      "what_changed": "New York Fed President Williams stated that AI-driven inflation will likely require higher interest rates.",
+      "nq_es": "Higher terminal rate expectations apply direct multiple pressure to NQ growth valuations relative to ES.",
+      "approach": "Monitor 10-year Treasury yields hovering under 5.00% for spillover into equity index pressure.",
       "horizon": "both",
       "tone": "bearish",
       "ts": "2026-12-18T14:32:22+00:00",
@@ -77,29 +74,12 @@
         "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNanE5U2Z3UzFSckVnenRBdXV1RzRXOEg1X3FVZlhPQ3FRS2xHOW5qcG85OGE0Vm91X0liVGxHTGZUb0VIRjRCVXZiTllBVndfYnUwdW9IR2VjbVIzT3czenp3LUdXckdNSmhuQlBtWTVmSUNmOVN6TlJkSzJIU2M5UGhwd9IBiAFBVV95cUxOZzJwVlRWdGJqRlZFVzVmNHdNNnMwcUd5c3JtTmZ6WnJheGQ1TXp2WU1ZSDZzTnUyOXUtbkEzcTd5Z2tmOWJQbEtXdHR2Zkl2VzBmUFBWc2N5M2xqWk91WHBBVUwxcjNyMnZIMkUzVWp1bnF4YWg2MHNlMlhUNUdNQmRpU1FCbXdO?oc=5",
         "source": "CNBC",
         "ts": "2026-12-18T14:32:22+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Trump to review White House report on Fed's Cook soon",
-      "impact": "medium",
-      "is_new": true,
-      "assets": [
-       "10Y",
-       "DXY"
-      ],
-      "what_changed": "Hassett confirms Trump will review a White House report on Fed's Cook soon as succession friction mounts.",
-      "nq_es": "Sparks mild volatility across macro instruments, keeping ES neutral and NQ sensitive to political headlines.",
-      "approach": "Monitor headline tape for central bank governance chatter, but do not fade trend purely on political noise.",
-      "horizon": "short",
-      "tone": "neutral",
-      "ts": "2026-12-18T17:12:09+00:00",
-      "links": [
+       },
        {
-        "title": "Trump to review White House report on Fed's Cook 'soon,' Hassett says",
-        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOYnVrNmZCS2hUWkhvN2NvWWtRdWtkeFNMS3dXR0k2WW9OOEdYc3hWOWU2Q3NIaWJwZHllMWJ5QlY2bnl1RGtpZ3lwSXhldU9DWjBhTzJqaENEN2lWaFBTdEpsV0hwQnlTcC1ZT180NkFaVDlacEh2TTJsemFILUpnMFlNMXJISUl0czZEYVp6Z01FSjdtdzFZQ3VQSm9hZkUtelFDeUZ1QQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-18T17:12:09+00:00"
+        "title": "Treasury yields are little changed as 10-year hovers under 5%",
+        "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE8xeG1YR3FfWTJncmYtX3o4TGItamdQdWlHZmRSNFQzR0RwbWtWRVZ2Z3FsVnFnVXhwOEVpY3VEN2lFYWNIa19SUGh3TmdHNk5aRVpnV0JrZVpmbXNlZ0tPMUl0czFfTGJPVUdsX295NNIBdEFVX3lxTE9IZFNqYTJYQWFGalFiVlhKd1RvekpSZmRQZ1IxRHlBbWJITUJTNFNZcVpCRTNaZUJHLVBmTmpMQW1teFVMeGlscE9FeE1RYU9BcHJtYnFZNVU2aThyVUlRaFczZlBpZnVNUWFIanozTGx1bEZn?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-18T10:24:07+00:00"
        }
       ]
      }
@@ -110,16 +90,16 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "DOJ targets Commerce official in Nvidia chip smuggling probe",
+      "title": "Micron Guidance and DOJ Probe Weigh on Semis and NQ",
       "impact": "high",
       "is_new": true,
       "assets": [
-       "NVDA",
-       "NQ"
+       "NQ",
+       "NVDA"
       ],
-      "what_changed": "The DOJ tried to question a Commerce official on their role in an ongoing Nvidia chip smuggling investigation.",
-      "nq_es": "Direct negative drag on NVDA and high-beta semis, giving NQ an intraday headwind relative to ES.",
-      "approach": "Watch NVDA price action closely; avoid long NQ setups if semiconductor weakness breaks morning support.",
+      "what_changed": "Micron's outlook cooled AI fervor, while the DOJ tried to question a Commerce official in an Nvidia chip smuggling probe.",
+      "nq_es": "NQ bears the direct brunt of semiconductor and tech weakness, while ES absorbs broader sector cushioning.",
+      "approach": "Watch key tech support levels as triple witching OPEX magnifies downside momentum in semis.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-18T18:14:49+00:00",
@@ -129,29 +109,40 @@
         "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQUjltc0VjNDBEQmpXdWJjMTFqTjNNci1OTGRROWJ4UDV1cGJmWjRkSmg2UHFaRGNiaDdPR01KVV91TFZZWEpQeW1TX3dTRWNYLVF5bC1tdE5tTS1ranN6UHNKc3Q0Z05FX3Q4RnFDbmx4eVc1dEpjaWFhTWxnbDhwNXM2X1lpSEJTelZxTFJZOGFlUFc1dE9sbDc0bXRiUFgxTm0tMWZXWkpzSVJPczE5R0N6MV9icGxKRXZ3QmJWd04?oc=5",
         "source": "Reuters",
         "ts": "2026-12-18T18:14:49+00:00"
+       },
+       {
+        "title": "Micron offers year-end reassurance on AI buildout. But skepticism remains",
+        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNdm9Ya1o1NjdEVlNlUUR1bTJlbW9TTW5NUGc1X0NTRDFpaTZINFNSOHhsZGZCa0xnb0ljMlZNUWJqUEdQSUpUY19ZQ3FibGFjeUFGUGtZRnNlTml6OWxEUTJMcUNyN1B1eTVJTUNEVDY2OGRQd1hsbVVaZExra3l3OGlYdGhVNHVhVUpJYnJBdXg2MVhiT0hvMUdVbFU0SklMbktfZkFqYWNOQdIBrwFBVV95cUxOcUhPTGQ0OGU5TFFWOC1ZXzhoTWxzbzg4VVZIdDVFRkg5S0l4STQ1Rzl3cVZWM0lmdnZtREdJN2pKOTVHM1JxY0p1VnFZZGZ4QVlhX3BaVTF2bkNOUHg5N0dZVWdWTnhNOVM2SVY4YndyRDFHR05WZi0zci04alFQaTF1X2ZMUlQxaFFZYmM5MjVvaTZFR1draVRINWNlcXlRTjRrQjV0Y0NvZGszODQ4?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-18T12:00:01+00:00"
+       },
+       {
+        "title": "US Stock Futures Slip as Micron\u2019s Outlook Cools AI Fervor",
+        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQUjNILVVMTGVRQkRYaV9pcHRlMndjMlEtUEduRlpNMUJwdDd3TlUwQVBkZGhsSEdCcGxhMjZLZjJLUVZEdXItRlRiNHJEY2dZV05hRkhpZ1l2bnZMb0x4a1JVZzBsUnQ0YmxOME5BSHdrRlE2N2R2bmRKQVl6RDQtaTVsZVlrb19RRHc0eU9URGpSOVBGNVRZd3NVUWN1bGxJN05WS3J4ek5Cc3BfSXBkdS13?oc=5",
+        "source": "Bloomberg",
+        "ts": "2026-12-18T17:58:16+00:00"
        }
       ]
      },
      {
-      "title": "Nvidia forces cloud providers to police customer infrastructure",
+      "title": "Anthropic Set to Join the Nasdaq-100 Index",
       "impact": "medium",
       "is_new": true,
       "assets": [
-       "NVDA",
        "NQ"
       ],
-      "what_changed": "Internal documents show Nvidia is making AI cloud providers police their customers' customers.",
-      "nq_es": "Reinforces compliance overhead fears, acting as a persistent friction point for mega-cap tech sentiment.",
-      "approach": "Treat rallies in mega-cap tech as fade candidates while regulatory and compliance overhang persists.",
+      "what_changed": "Anthropic is scheduled to join the Nasdaq-100, generating expected demand for its shares.",
+      "nq_es": "Provides isolated index-rebalancing support to NQ despite broader semiconductor headwinds.",
+      "approach": "Factor index rebalancing flows into late-session execution around OPEX.",
       "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-18T13:21:41+00:00",
+      "tone": "bullish",
+      "ts": "2026-12-18T15:00:53+00:00",
       "links": [
        {
-        "title": "Nvidia is making AI cloud providers police their customers\u2019 customers, documents show",
-        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE40WlFKVEN5WHdwWTZmNm9aNnlqSF83WVlCUzJ5OWd0SGNvdWlfOUNQMmpqdDF0aVBIb2dkRmVld0xTSXYyVVM0Y3RvczkxUFM1b2tPbjNzbEoxc0c5ZllqenU1TXFLVU1GU0MxeGFuM2PSAXZBVV95cUxOMzlPYmNRSnpWQkJfcm1XYTNKTlE5NE9NTzBRV3JrVnNsamNkV1U1bG0tSWI2Sm05YnRQS1ZoQlpUVTNIS1RpQVN5dS1xc2JqemxjSS01LUQ5eHF0OVY3ZzBoYnhseHVsaU9nbWNTZWxQZUdzLS1R?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-18T13:21:41+00:00"
+        "title": "Anthropic is set to join the Nasdaq-100. The shares should be in demand",
+        "url": "https://www.cnbc.com/2026/12/18/anthropic-is-set-to-join-the-nasdaq-100-the-shares-should-be-in-demand-next-week.html",
+        "source": "CNBC markets",
+        "ts": "2026-12-18T15:00:53+00:00"
        }
       ]
      }
@@ -162,16 +153,15 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Crude steadies near $80.61 following Persian Gulf tanker attacks",
+      "title": "Crude Steadies Near $80.61 Amid Persian Gulf Tanker Attacks",
       "impact": "medium",
       "is_new": true,
       "assets": [
-       "WTI",
-       "ES"
+       "WTI"
       ],
-      "what_changed": "WTI holds around $80.61 as oil steadies following a two-day jump driven by Iranian Gulf attacks and tanker strikes.",
-      "nq_es": "Energy sector resilience cushions ES, helping maintain its neutral posture against tech sector weakness.",
-      "approach": "Use WTI price stability to gauge energy stock leadership within ES components.",
+      "what_changed": "WTI crude steadied near $80.61 following Persian Gulf tanker strikes and ongoing Middle East disruptions.",
+      "nq_es": "Persistent energy elevation acts as a cross-current for broader index margins, keeping ES neutral.",
+      "approach": "Track WTI reactions around the $80.61 handle for immediate inflation and input-cost sentiment cues.",
       "horizon": "short",
       "tone": "mixed",
       "ts": "2026-12-18T15:49:30+00:00",
@@ -197,16 +187,17 @@
     "title": "Market wrap & breadth",
     "items": [
      {
-      "title": "Wall Street braces for triple witching OPEX as rally fades",
+      "title": "Wall Street Braces for Massive Monthly OPEX and Rally Fade",
       "impact": "high",
       "is_new": true,
       "assets": [
        "NQ",
-       "ES"
+       "ES",
+       "VIX"
       ],
-      "what_changed": "Wall Street braces for massive monthly triple-witching options expiry today as stocks slip and the recent rally fades.",
-      "nq_es": "High options expiration volume introduces erratic pinning and sharp whipsaws across both NQ and ES.",
-      "approach": "Expect explosive, liquidity-driven reversals around standard options strike pins; reduce size into the cash open.",
+      "what_changed": "Wall Street faces heavy morning chop as triple-witching OPEX arrives while the post-earnings stock rally fades.",
+      "nq_es": "NQ faces a headwind tilt with higher sensitivity to tech option unwinds, while ES holds a neutral posture.",
+      "approach": "Expect erratic intraday pinning and sharp reversals; manage position size strictly during OPEX hours.",
       "horizon": "short",
       "tone": "mixed",
       "ts": "2026-12-18T19:39:18+00:00",
@@ -230,7 +221,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-18 19:44 UTC",
+ "summary_at": "2026-12-18 19:49 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -459,6 +450,12 @@
      "ts": "2026-12-18T09:16:00+00:00"
     },
     {
+     "title": "BOJ Hikes Rate to Highest Since 1995, Signals More Coming",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPSDd1MEducnAwdXZYVHRYQ2JQUkkwRE1ES1FOQjlMX0l5SlNwRTk1RThuM0NlQVdtSjJQdU5fR3k1YkdhSzNGNlV0OWpSNnBsQ0MwN1dJMmxvU3VxMFdUcjVVTFpSVklJdlRldERkTXoxUHRYRjB3R05QWWxUOW1kbU8zQ00yN3JJa3JFUGgzNXhPcm15MEhPdGJSdmFHZEl1RTF4RFUwNFJFQ0E?oc=5",
+     "source": "Bloomberg",
+     "ts": "2026-12-18T08:47:51+00:00"
+    },
+    {
      "title": "Japan yields retreat from highs, yen pares gains on BOJ's measured tone",
      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQQU9BLWg5akctcnM2SmwwVURGTkZpWGNVZkJWOUVPZ2JxSmtGY0tyOGVvNFc5WDRKS2hvR0U1T3V5WHh6aElFUzJ0NGJZVDRhNHd5X2dMQUZoT2p0YmZzRU1Za3Y4NmNfdkZDUGFsV2hMSXE2Y212SmxQaU50OXZiTnpGM1FmT0cxT2RWeHJnM0VzdVJBOUIwcVJPMlFwOWJzQWJSQUxLaTZia3o5eVVta0ttZFJHNk5kNEd0blAxcjU?oc=5",
      "source": "Reuters",
@@ -475,12 +472,6 @@
      "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQVEpkcDA3UVB3LTdmSjhUZ0YyRkRRQmNzS2kxbG9MN294VEsxRkVHeDZXcGZsRVo5TjdrajZMd0VwWTlEM1VobU5SRzUwbEQxVjEwR3VhMTFUT2xrX2hmQ1JNUzRKbnZ3V0pKVGNTQ3dhYVpYUkItTTNhbFdKZFc1T2k1bDlGZ0JBS0RQMGxfRVN0ankxV0NXZDk5ekwyOU1zSkh3M0ViYTc2bUFManZ4TEpwenpkQlFhWFJR?oc=5",
      "source": "Reuters",
      "ts": "2026-12-18T06:15:30+00:00"
-    },
-    {
-     "title": "SMBC Nikko Set to Regain Top Yen Bond Ranking After Six Years",
-     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxOQXlWdVB2M2NPQUhIT0RRVnJaNGlyRnU2RFdZc18wazE4dDh1WHRSVGFSUXF0V1BFdkJyajJndFRjOHRLdVVKUDJXcWwwbkhfWFpra3VIT3J3YkVjeFZuWHhxWXRNZ2ZDbWdjUDRhdmJkYnpIWFNwTkJwN2oxUDJTWWxIWENSVVVSbFRVeGItTzlrY1Y0amNFTXJfYkN1WFd3d1o1V2Q4bjQ4SGh6WVJQYTBn?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-18T02:47:00+00:00"
     }
    ]
   },
@@ -711,12 +702,6 @@
      "ts": "2026-12-18T11:42:19+00:00"
     },
     {
-     "title": "Cheap Stocks Are Now More Expensive Than Expensive Stocks",
-     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxObnViLTZHb0xsWjlNOF9qS08xMVVLZFd1TDlzZUllQmYzYjdRMjM0VVJvT2ljRmdmLVdnRDAyS3NsNFdjaFFZY0liV25VT3RxOEVmWGxleUhLOXE1X2dzN0NjdG9OdXpYWS1namJWU1RIZ1hGOUVvM2FNaGQ1OGFqODNpclpEeXlSclc1RVFBdHlNWXJWYXZtTmlWTG4xbHlKT090ZnNFTQ?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-18T11:25:00+00:00"
-    },
-    {
      "title": "Micron earnings test tech-fueled stock market rally",
      "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE9QOG5NVkhmbFdDd3NwejZaSzhZQTBpOWs5NFhVd3RXZjF3V3BpU1o2ODR3WU9MSTFtVFpGMjhrcVBvSGxxZ0h0X0FWSlV3UFZXMFRJWk1UN21nVUZhcnBJTWdNeGRydHJNWWRYZkYzM1ptME83YXNoekRn0gF_QVVfeXFMTWltcENLWndYWkU3dks3b3BSbHRuaXp4YTllWk94ZWJuZEpRZG51NEtEeE5Icm9lU0NFdS1peXZ1UllZOW1aRG1JeWQ2ZzZzY2pENm11WnE5dkw5TVNPa29waXNINFJZQjZTeGdnWXZlZEhOOU43bmlBaTNUaDhRVQ?oc=5",
      "source": "CNBC",
@@ -751,6 +736,12 @@
      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQUWdnbXptNkNlTTh4T3NBUWRVajBVU2NNcWxLa3ZSbm93OHdDWDJxWTIzV3ZCYW1TWkpYS2oyQkVybGl3ZzFwRldDTGtKNU9fdF96OFFOWkZvTUZXc2N4SG9HWFg1T1YyNk0wRWd1elV5Y0JXQU5JY1kzaFZ2QUNrRWl1empvYmtVZURPX2J1aGRoUlVHMjRlQU9WY2NULWlF0gGmAUFVX3lxTE1yVDgxNzdmN3NxX3pJY0Jveno4Nm9nbkhGS3d6UTQ4NW9ZYU12T3BZQXhSeG90NkZxb2E2WUVTakh6akFiMVUxSUxvb3E3cU1qSVVra0dzM1R0YzlNV0ZHZ3ljbEZqa2N1NUQtR3FPUUFtRkQ1LUEtamFlY3ZlcV82NVczamhPSUpHei0xaU5WZkpNRGltdUdEUDVOeXBhNVFUVll5NWc?oc=5",
      "source": "CNBC",
      "ts": "2026-12-17T23:15:50+00:00"
+    },
+    {
+     "title": "'Fast Money' traders talk Micron selling despite earnings beat",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNQWhtbGVVRTI3NFhhcnBETjlJcWl0VVZ4VDlsODA1eE9VcGtVN2t0T2hqR010ZGxHbU9JcEsxTWJHVEQ1bXVJSUVCNzhBMUUtU2xDQnpXbHJlTGVWN3NrUl9Cc0UwVlhXSWJfWHdRYnRzYk1EakJEdE8zOGRQUlJIV3ZVWXE4WDAxcmNCWVl2SzhtZGdYcFExUVVmSWt1Z2RySVpTeTZB?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-17T22:28:00+00:00"
     }
    ]
   }
