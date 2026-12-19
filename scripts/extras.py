@@ -1091,4 +1091,110 @@ def build_all(raw, cfg, today, http_get, errors, demo, S, post_level=None, regim
             out["calendar"]["ff_events"] = build_ff_events(ff_items, fomc_p)
     out["consensus_store"] = store
     out["releases"] = build_releases(raw, init, out["calendar"], store) if out["calendar"] else []
+    out["auctions"] = build_auctions(raw, today, demo, S, http_get, errors)
     return out
+
+
+# --------------------------------------------------------------------------
+# US Treasury auctions (official Fiscal Data API)
+# --------------------------------------------------------------------------
+AUC_URL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
+AUC_TERMS = {"2-Year": ("2Y", "dgs2", "policy"), "5-Year": ("5Y", "dgs5", "policy"),
+             "7-Year": ("7Y", "dgs7", "policy"), "10-Year": ("10Y", "dgs10", "high"),
+             "30-Year": ("30Y", "dgs30", "high")}
+
+
+def _norm_term(s):
+    t = str(s or "").strip()
+    for k, v in AUC_TERMS.items():
+        if t.lower().startswith(k.lower()):
+            return v
+    return None, None, None
+
+
+def _prior_yield(raw, key, day_str):
+    ser = raw.get(key)
+    if not ser or not day_str:
+        return None
+    prev_d = (D(day_str) - dt.timedelta(days=1)).isoformat()
+    return at_or_before(ser, prev_d)
+
+
+def build_auctions(raw, today, demo, S, http_get, errors):
+    if demo:
+        y10 = raw["dgs10"][-1][1] if raw.get("dgs10") else 4.21
+        y30 = raw["dgs30"][-1][1] if raw.get("dgs30") else 4.55
+        y5 = raw["dgs5"][-1][1] if raw.get("dgs5") else 3.92
+        y2 = raw["dgs2"][-1][1] if raw.get("dgs2") else 3.85
+        d10 = round(y10 + (0.025 if S else -0.014), 3)
+        d30 = round(y30 + (0.031 if S else -0.008), 3)
+        upcoming = [
+            {"date": (today + dt.timedelta(days=4)).isoformat(), "time": "1:00 pm", "term": "10Y", "priority": "high", "size_bn": 39.0, "reopening": True},
+            {"date": (today + dt.timedelta(days=5)).isoformat(), "time": "1:00 pm", "term": "30Y", "priority": "high", "size_bn": 22.0, "reopening": True},
+        ]
+        recent = [
+            {"date": (today - dt.timedelta(days=3)).isoformat(), "term": "30Y", "priority": "high", "high_yield": d30, "prev_close": round(y30, 3),
+             "vs_prev_bp": round((d30 - y30) * 100, 1), "btc": 2.28 if S else 2.49, "indirect_pct": 61.2 if S else 69.8,
+             "direct_pct": 19.5, "dealer_pct": 19.3 if S else 10.7, "size_bn": 22.0, "grade": "Weak" if S else "Solid"},
+            {"date": (today - dt.timedelta(days=4)).isoformat(), "term": "10Y", "priority": "high", "high_yield": d10, "prev_close": round(y10, 3),
+             "vs_prev_bp": round((d10 - y10) * 100, 1), "btc": 2.34 if S else 2.62, "indirect_pct": 62.5 if S else 71.4,
+             "direct_pct": 18.8, "dealer_pct": 18.7 if S else 9.8, "size_bn": 39.0, "grade": "Weak" if S else "Strong"},
+            {"date": (today - dt.timedelta(days=11)).isoformat(), "term": "7Y", "priority": "policy", "high_yield": round(y5 + 0.13, 3), "prev_close": round(y5 + 0.13, 3),
+             "vs_prev_bp": 0.0, "btc": 2.51, "indirect_pct": 67.4, "direct_pct": 19.1, "dealer_pct": 13.5, "size_bn": 44.0, "grade": "Solid"},
+            {"date": (today - dt.timedelta(days=12)).isoformat(), "term": "5Y", "priority": "policy", "high_yield": round(y5 - 0.009, 3), "prev_close": round(y5, 3),
+             "vs_prev_bp": -0.9, "btc": 2.44, "indirect_pct": 66.0, "direct_pct": 20.2, "dealer_pct": 13.8, "size_bn": 70.0, "grade": "Solid"},
+            {"date": (today - dt.timedelta(days=13)).isoformat(), "term": "2Y", "priority": "policy", "high_yield": round(y2 + 0.006, 3), "prev_close": round(y2, 3),
+             "vs_prev_bp": 0.6, "btc": 2.58, "indirect_pct": 64.1, "direct_pct": 22.0, "dealer_pct": 13.9, "size_bn": 69.0, "grade": "Solid"},
+        ]
+        return {"upcoming": upcoming, "recent": recent, "source": "demo"}
+
+    upcoming, recent = [], []
+    try:
+        since = (today - dt.timedelta(days=110)).isoformat()
+        q = urllib.parse.urlencode({
+            "filter": f"record_date:gte:{since},security_type:in:(Note,Bond)",
+            "sort": "-record_date",
+            "page[size]": 80,
+        })
+        rows = json.loads(http_get(AUC_URL + "?" + q)).get("data") or []
+        for row in rows:
+            term, ykey, pri = _norm_term(row.get("original_security_term") or row.get("security_term"))
+            if not term:
+                continue
+            d_str = str(row.get("record_date") or row.get("issue_date") or "")[:10]
+            if len(d_str) != 10:
+                continue
+            hy = _num(row.get("high_yield") or row.get("high_rate"))
+            btc = _num(row.get("bid_to_cover_ratio"))
+            tot = _num(row.get("total_accepted"))
+            ind_raw = _num(row.get("indirect_bidder_accepted"))
+            dir_raw = _num(row.get("direct_bidder_accepted"))
+            dlr_raw = _num(row.get("primary_dealer_accepted"))
+            ind_p = round(ind_raw / tot * 100, 1) if (ind_raw is not None and tot) else None
+            dir_p = round(dir_raw / tot * 100, 1) if (dir_raw is not None and tot) else None
+            dlr_p = round(dlr_raw / tot * 100, 1) if (dlr_raw is not None and tot) else None
+            amt = _num(row.get("offering_amt")) or tot
+            sz_bn = round(amt / 1e9, 1) if amt else None
+            if hy is None:
+                if d_str >= today.isoformat():
+                    upcoming.append({
+                        "date": d_str, "time": "1:00 pm", "term": term, "priority": pri, "size_bn": sz_bn,
+                        "reopening": str(row.get("reopening", "")).lower() in ("yes", "true", "y"),
+                    })
+                continue
+            pv = _prior_yield(raw, ykey, d_str)
+            vp = None if pv is None else round((hy - pv) * 100, 1)
+            grade = "Strong" if (btc is not None and btc >= 2.55 and (vp is None or vp <= 0)) else (
+                "Weak" if (btc is not None and btc < 2.35) or (vp is not None and vp >= 2.5) else "Solid")
+            recent.append({
+                "date": d_str, "term": term, "priority": pri, "high_yield": round(hy, 3),
+                "prev_close": None if pv is None else round(pv, 3), "vs_prev_bp": vp,
+                "btc": None if btc is None else round(btc, 2),
+                "indirect_pct": ind_p, "direct_pct": dir_p, "dealer_pct": dlr_p,
+                "size_bn": sz_bn, "grade": grade,
+            })
+        upcoming.sort(key=lambda x: x["date"])
+        recent.sort(key=lambda x: x["date"], reverse=True)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"Treasury auctions: {str(e)[:90]}")
+    return {"upcoming": upcoming[:8], "recent": recent[:15], "source": "fiscaldata.treasury.gov"}

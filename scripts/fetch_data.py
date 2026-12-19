@@ -224,6 +224,7 @@ def load_demo(cfg, scenario="calm"):
     put("vix3m", D5, path(1300, [(0, 19), (.5, 20.5), (1, E(17.9, 25.1))], .45, rnd))
     put("vix6m", D5, path(1300, [(0, 20), (.5, 21), (1, E(19.0, 23.5))], .3, rnd))
     put("vvix", D, path(N, [(0, 90), (1, E(88.4, 118.0))], 1.2, rnd))
+    put("move", D, path(N, [(0, 92), (.75, E(94.0, 108.0)), (1, E(96.5, 134.0))], 1.8, rnd))
     spx = path(1300, [(0, 4300), (1, 6600)], E(28, 80), rnd)
     put("spx", D5, spx)
     put("dxy", D, path(N, [(0, 104), (.5, 106), (1, E(101.5, 108.9))], .25, rnd))
@@ -824,6 +825,39 @@ def build_vol(raw, cfg):
             "vrp_read": regime, "event_priced": event}
 
 
+def build_bond_vol(raw, vol):
+    """Build MOVE bond-volatility read (^MOVE primary, 20D 10Y realized yield vol fallback)."""
+    mv = raw.get("move")
+    is_proxy = False
+    if not mv:
+        y10 = raw.get("dgs10")
+        if not y10 or len(y10) < 25:
+            return None
+        diffs = [(y10[i][0], (y10[i][1] - y10[i - 1][1]) * 100.0) for i in range(1, len(y10))]
+        mv = []
+        for i in range(19, len(diffs)):
+            win = [x[1] for x in diffs[i - 19:i + 1]]
+            mv.append((diffs[i][0], statistics.stdev(win) * math.sqrt(252)))
+        is_proxy = True
+    now_v = val(mv)
+    d1, d5, w2, mo = chg(mv, 1), chg(mv, 5), chg(mv, 10), chg(mv, 21)
+    if is_proxy:
+        state = "spiking" if now_v >= 115 or (w2 or 0) >= 15 else "elevated" if now_v >= 90 or (w2 or 0) >= 8 else "calm"
+    else:
+        state = "spiking" if now_v >= 120 or (w2 or 0) >= 12 or (d5 or 0) >= 8 else "elevated" if now_v >= 95 or (w2 or 0) >= 6 else "calm"
+    vix_now = vol.get("vix") if vol else None
+    div = None
+    if vix_now is not None and vix_now < 16 and (w2 or 0) >= 6:
+        div = f"MOVE rose {w2:+.1f} over 2 weeks while VIX stays low ({vix_now:.1f}) — rate stress is building beneath equities."
+    elif state == "spiking":
+        div = "Bond volatility is elevated/spiking — Treasury moves can swing NQ sharply."
+    return {
+        "now": r(now_v, 1), "d1": r(d1, 1), "d5": r(d5, 1), "w2": r(w2, 1), "mo": r(mo, 1),
+        "state": state, "is_proxy": is_proxy, "divergence": div,
+        "spark": spark(mv, 120), "dates": [d for d, _ in mv[-120:]],
+    }
+
+
 # --------------------------------------------------------------------------
 # Oil and dollar
 # --------------------------------------------------------------------------
@@ -1229,6 +1263,12 @@ def release_due():
             has_num = bool(e.get("forecast") or e.get("previous"))
             cands.append((ev_ny.astimezone(dt.timezone.utc), has_num and not e.get("ff_actual")))
 
+    for a in (old.get("auctions") or {}).get("upcoming") or []:
+        if a.get("date") == today_ny:
+            ev_ny = _parse_ny_time(today_ny, a.get("time") or "1:00 pm")
+            if ev_ny:
+                cands.append((ev_ny.astimezone(dt.timezone.utc), True))
+
     try:
         cal = json.loads((ROOT / "calendar.json").read_text(encoding="utf-8"))
         for k, t_et in [("cpi", "8:30 am"), ("nfp", "8:30 am"), ("ppi", "8:30 am"), ("retail_sales_approx", "8:30 am"), ("pce_approx", "8:30 am")]:
@@ -1291,6 +1331,7 @@ def main():
     regime = build_regime(raw, cfg)
     triggers = build_triggers(raw, vals, cfg)
     vol = build_vol(raw, cfg)
+    bond_vol = build_bond_vol(raw, vol)
     credit = build_credit(raw, val(vix_s), chg(vix_s, 5))
     rates = build_rates(raw, cfg)
     energy = build_energy(raw, wti_s)
@@ -1317,7 +1358,7 @@ def main():
                  "as_of": latest, "errors": errors, "series_loaded": len(raw)},
         "posture": post, "regime": regime, "triggers": triggers, "tiles": tiles, "four_market": fm,
         "instruments": instruments, "pairs": pairs, "rates": rates, "credit": credit, "vol": vol,
-        "energy": energy, "dollar": dollar, "fx": fx, **ex,
+        "bond_vol": bond_vol, "energy": energy, "dollar": dollar, "fx": fx, **ex,
     }
     out["tag"] = extras.daily_tag(latest, post, regime, vol, rates, fm=fm, credit=credit)
     if not a.demo and not a.no_history:
