@@ -86,8 +86,7 @@
     "eu_10y": "IRLTLT01EZM156N",
     "eu_cpi": "CP0000EZ19M086NEST",
     "jp_call": "IRSTCI01JPM156N",
-    "jp_10y": "IRLTLT01JPM156N",
-    "jp_cpi": "JPNCPIALLMINMEI"
+    "jp_10y": "IRLTLT01JPM156N"
   },
   "yahoo": {
     "vix": "^VIX",
@@ -146,9 +145,11 @@
   },
   "manual": {
     "priced_cuts_12m": null,
-    "boj_policy_rate": null,
-    "boj_policy_date": null,
-    "_note": "No free source exists for fed funds futures. Type priced_cuts_12m to override 2Y proxy, or boj_policy_rate (e.g. 0.75) to override BOJ call rate."
+    "boj_policy_rate": 1.5,
+    "boj_policy_date": "2026-12-18",
+    "jp_cpi_yoy": 2.5,
+    "jp_cpi_date": "2026-11-01",
+    "_note": "No free source exists for fed funds futures. Type priced_cuts_12m to override 2Y proxy; boj_policy_rate & jp_cpi_yoy auto-override lagged monthly OECD series until live feeds pass that date."
   },
   "regime": {
     "risk_on_at": 65,
