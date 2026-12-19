@@ -83,6 +83,76 @@ def fetch_yahoo(sym, rng):
     return sorted(out.items())
 
 
+def fetch_mof_jgb10y():
+    """Fetch official daily Japan 10Y JGB yield CSV from Ministry of Finance Japan."""
+    url = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
+    txt = http_get(url, tries=2, timeout=20)
+    rows = list(csv.reader(txt.splitlines()))
+    idx10 = None
+    out = {}
+    for row in rows:
+        if not row:
+            continue
+        if idx10 is None:
+            hdr = [c.strip().upper() for c in row]
+            if "10Y" in hdr:
+                idx10 = hdr.index("10Y")
+            continue
+        if len(row) <= idx10:
+            continue
+        ds, vs = row[0].strip().replace("/", "-"), row[idx10].strip()
+        if not vs or vs in ("-", "—", "."):
+            continue
+        parts = ds.split("-")
+        if len(parts) == 3 and parts[0].isdigit() and len(parts[0]) == 4:
+            iso = f"{int(parts[0]):04d}-{int(parts[1]):02d}-{int(parts[2]):02d}"
+            try:
+                out[iso] = float(vs)
+            except ValueError:
+                pass
+    return sorted(out.items())
+
+
+def fetch_boj_mutan():
+    """Fetch latest daily BOJ uncollateralized overnight call rate from boj.or.jp."""
+    import re
+    url = "https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm"
+    page = http_get(url, tries=2, timeout=20)
+    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+              "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
+    out = {}
+    for rm in re.finditer(r"<tr[^>]*>(.*?)</tr>", page, re.S | re.I):
+        cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
+                 for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", rm.group(1), re.S | re.I)]
+        if len(cells) < 2:
+            continue
+        d_raw = cells[0]
+        iso = None
+        m1 = re.search(r"([A-Za-z]{3,5})\.?\s+(\d{1,2}),?\s*(20\d\d)", d_raw)
+        m2 = re.search(r"(20\d\d)[/-](\d{1,2})[/-](\d{1,2})", d_raw)
+        if m1 and m1.group(1).lower() in months:
+            iso = f"{int(m1.group(3)):04d}-{months[m1.group(1).lower()]:02d}-{int(m1.group(2)):02d}"
+        elif m2:
+            iso = f"{int(m2.group(1)):04d}-{int(m2.group(2)):02d}-{int(m2.group(3)):02d}"
+        if not iso:
+            continue
+        for c in cells[1:]:
+            mc = re.search(r"(-?\d+\.\d+)", c.replace(",", ""))
+            if mc:
+                v = float(mc.group(1))
+                if -0.5 <= v <= 5.0:
+                    out[iso] = v
+                    break
+    return sorted(out.items())
+
+
+def _merge_series(base, extra):
+    m = dict(base or [])
+    for d, v in extra or []:
+        m[d] = v
+    return sorted(m.items())
+
+
 def load_live(cfg):
     key = os.environ.get("FRED_API_KEY", "").strip()
     raw, errors = {}, []
@@ -128,6 +198,21 @@ def load_live(cfg):
                 raw[k] = s
             except Exception as e:  # noqa: BLE001
                 errors.append(f"Yahoo {sym}: {e}")
+    # Daily Japan updates so BOJ / JGB 10Y do not lag 1-2 months behind OECD monthly FRED series
+    try:
+        jgb = fetch_mof_jgb10y()
+        if jgb:
+            raw["jp_10y"] = _merge_series(raw.get("jp_10y"), jgb)
+            raw["_jp10_src"] = "MOF Daily"
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"MOF JGB 10Y: {e}")
+    try:
+        mutan = fetch_boj_mutan()
+        if mutan:
+            raw["jp_call"] = _merge_series(raw.get("jp_call"), mutan)
+            raw["_jpcall_src"] = "BOJ Daily"
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"BOJ Mutan: {e}")
     return raw, errors
 
 
@@ -930,6 +1015,7 @@ def build_fx(raw, rates):
             "us_jp_10y_bp": us_jp_bp, "us_jp_3m_bp": r(us_jp_bp - us_jp_prev, 0) if None not in (us_jp_bp, us_jp_prev) else None,
             "cpi_yoy": r(jyoy[-1][1], 2) if jyoy else None, "cpi_date": jyoy[-1][0] if jyoy else None,
             "cpi_prev_yoy": r(jyoy[-4][1], 2) if len(jyoy) > 3 else None,
+            "source": " · ".join(x for x in [raw.get("_jpcall_src"), raw.get("_jp10_src")] if x) or "FRED Monthly",
         }
 
     if ecb_dep or ecb_refi or eu10 or eucpi:
@@ -1352,6 +1438,31 @@ def main():
         pass
     ex = extras.build_all(raw, cfg, TODAY, http_get, errors, bool(a.demo), S, cal_path=str(ROOT / "calendar.json"),
                           cot_demo_rnd=random.Random(11), api_key=os.environ.get("FRED_API_KEY"), store=old_store)
+    # Apply newer BOJ policy rate from calendar Actual or config manual override
+    if fx and fx.get("boj"):
+        man_r = (cfg.get("manual") or {}).get("boj_policy_rate")
+        man_d = (cfg.get("manual") or {}).get("boj_policy_date") or TODAY.isoformat()
+        cur_d = fx["boj"].get("call_date") or ""
+        if man_r is not None:
+            fx["boj"]["call_rate"] = r(float(man_r), 2)
+            fx["boj"]["call_date"] = man_d
+            fx["boj"]["source"] = "Manual override"
+        else:
+            for fe in ((ex.get("calendar") or {}).get("ff_events") or []):
+                if fe.get("country") == "JPY" and fe.get("ff_actual") and any(k in fe.get("title", "").lower() for k in ("policy rate", "overnight call", "interest rate")):
+                    ac = extras._num(fe["ff_actual"])
+                    if ac is not None and fe.get("date", "") >= cur_d:
+                        old_jc = val(raw.get("jp_call"))
+                        fx["boj"]["call_rate"] = r(ac, 2)
+                        fx["boj"]["call_date"] = fe["date"]
+                        fx["boj"]["source"] = "BOJ / Calendar"
+                        if fx.get("rate_cmp") and fx["rate_cmp"].get("boj"):
+                            fx["rate_cmp"]["boj"][-1] = r(ac, 2)
+                        if old_jc is not None and abs(ac - old_jc) > 0.01:
+                            jc_6m = extras.at_or_before(raw["jp_call"], (D(fe["date"]) - dt.timedelta(days=182)).isoformat()) if raw.get("jp_call") else None
+                            if jc_6m is not None:
+                                fx["boj"]["call_chg_6m_bp"] = r((ac - jc_6m) * 100, 0)
+                        break
     latest = max((s[-1][0] for k, s in raw.items() if k in ("dgs10", "hy", "vix", "dxy") and s), default=TODAY.isoformat())
     out = {
         "meta": {"mode": "demo" if a.demo else "live", "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
