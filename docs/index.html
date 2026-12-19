@@ -700,6 +700,13 @@ HOW["Rate cycle"] = [
     "Find the phase and check the Yield Curve Risk Dial: never short solely because the curve is inverted; treat un-inversion via a bull steepener as the real fragility warning, and confirm with credit and jobs.",
     "The curve is a slow risk dial, not a timing signal for tomorrow. Confirm 2Y pricing and steepener/flattener direction on data days.",
     "From Phase 04 Lesson 06 (Rate Cycle) & Lesson 11 (What Does the Yield Curve Tell Me?)."];
+HOW["Auctions & MOVE"] = [
+    "Pre-market on 10Y/30Y auction days (check 1:00 PM ET / local time), and weekly to watch the MOVE bond-volatility trend.",
+    "The MOVE index (Treasury volatility), MOVE vs VIX divergence, upcoming 10Y/30Y auctions, and cleared High Yield, Bid-to-Cover, Indirect Bidders %, plus Tail vs Stop-through.",
+    "Low MOVE: bond traders are calm. Rising/spiking MOVE (especially if VIX is still calm): rate stress is building beneath equities. Auction Tail (+bp): weak demand, yields push up. Stop-through (-bp): strong demand.",
+    "At 1:00 PM ET on auction days, do not trade the headline. Enter the pre-auction WI yield in the calculator, watch 10Y yield over the next 15–20 minutes, and trade only if the move holds (Acceptance).",
+    "Do not treat 2Y/5Y auctions like 10Y/30Y for equity valuation — 10Y and 30Y move the NQ discount rate most.",
+    "From Phase 04, Lesson 12 (How Do Treasury Auctions and Bond Volatility Move Equities?)."];
 HOW["Central banks"] = HOW["FOMC"] = [
     "Weekly for upcoming BOJ/ECB/FOMC dates, pre-market to check USD/JPY & EUR/USD, and live around rate decisions.",
     "Fed (FOMC statements, Dot Plot, 2:00/2:30 PM), BOJ & USD/JPY (yen carry unwind risk), and ECB & EUR/USD (>50% of DXY weight).",
@@ -810,6 +817,15 @@ const SUMM = {
     return [`Phase: ${ph} (${CYCN[ph]}).`,
       `Bond market 12m pricing: ${cutsTxt(r)}${r.real ? `, real 10Y ${f1(r.real.real, 2)}%` : ""}.`,
       s210 ? `Yield curve: 2s10s ${sg(s210.bp, 0)} bp${cd ? ` (${cd.shape})` : ""}${r.move ? `, ${r.move.toLowerCase()}` : ""}${cd && cd.fragile ? " — fragile un-inversion warning, trust dip buys less." : "."}` : ""].filter(Boolean); },
+  "Auctions & MOVE": d => {
+    const bv = d.bond_vol, au = d.auctions || {}, o = [];
+    if (bv) o.push(`${bv.is_proxy ? "10Y realized bond vol (proxy)" : "MOVE index"}: ${f1(bv.now, 1)} (${String(bv.state || "calm").toUpperCase()}, 2W ${sg(bv.w2, 1)}).${bv.divergence ? " " + bv.divergence : ""}`);
+    const up10 = (au.upcoming || []).find(x => x.priority === "high") || (au.upcoming || [])[0];
+    if (up10) o.push(`Next key auction: ${up10.term} on ${fmtDay(up10.date)} at ${etLocal(up10.date, up10.time || "1:00 pm")} yours (${up10.time || "1:00 pm"} ET).`);
+    const rec = (au.recent || [])[0];
+    if (rec) o.push(`Latest completed: ${rec.term} (${rec.date}) at ${f1(rec.high_yield, 3)}% · BTC ${rec.btc != null ? f1(rec.btc, 2) + "x" : "n/a"}${rec.vs_prev_bp != null ? ` · ${sg(rec.vs_prev_bp, 1)} bp vs prev close` : ""}.`);
+    return o;
+  },
   "Central banks": d => { const I = fomcInfo(d), F = window.__fomc, fx = d.fx, o = [];
     if (I.nx) o.push(`${I.days === 0 ? "FOMC decision is TODAY" : `Next FOMC: ${fmtDay(I.nx.date)} (${I.days}d)`}${I.sep ? " + Dot Plot" : ""}.`);
     const st = F && F.statements && F.statements[F.statements.length - 1];
@@ -1753,6 +1769,154 @@ function viewCycle(d) {
       <div class="rows">${rs.f.map(x => `<div class="row">${ICON[x[0]]}<div class="small">${esc(x[1])}</div><span></span></div>`).join("")}</div>
       <p style="margin-top:8px"><b>${esc(rs.verdict)}</b></p></div>
     <p class="muted small" style="margin-top:10px">Do not trade the rate cycle itself — it moves over months. Use it to judge how strongly inflation and jobs prints will move 2Y yields and NQ.</p></section>`;
+}
+
+const TAIL_KEY = "mc-tail-v1";
+let TL = { wi: "", hy: "", term: "10Y", chk: {} };
+try { TL = Object.assign(TL, JSON.parse(localStorage.getItem(TAIL_KEY) || "{}")); } catch (e) { /* ignore */ }
+const tlSave = () => { try { localStorage.setItem(TAIL_KEY, JSON.stringify(TL)); } catch (e) { /* ignore */ } };
+
+function tailReadHtml(wiStr, hyStr) {
+  const wi = parseFloat(wiStr), hy = parseFloat(hyStr);
+  if (isNaN(wi) || isNaN(hy)) return `<p class="muted small" style="margin:6px 0 0">Enter pre-auction <b>When-Issued (WI) yield</b> and cleared <b>High Yield</b> to calculate the exact bp tail or stop-through.</p>`;
+  const bp = +((hy - wi) * 100).toFixed(1);
+  if (bp >= 1.5) return `<div class="verdict fragile" style="margin-top:8px"><b>+${bp.toFixed(1)} bp TAIL (Weak demand)</b> — Treasury had to pay up to clear the auction. Watch 10Y over the next 15–20 min: if yields hold higher, NQ usually struggles.</div>`;
+  if (bp > 0.2) return `<div class="verdict" style="margin-top:8px"><b>+${bp.toFixed(1)} bp Small Tail</b> — slightly softer demand. Only trade NQ off the confirmed 15–20 min 10Y yield reaction.</div>`;
+  if (bp <= -1.5) return `<div class="verdict" style="margin-top:8px"><b>${bp.toFixed(1)} bp STOP-THROUGH (Strong demand)</b> — cleared below pre-auction yield. Supportive for bonds &amp; NQ if yields hold lower.</div>`;
+  if (bp < -0.2) return `<div class="verdict" style="margin-top:8px"><b>${bp.toFixed(1)} bp Mild Stop-through</b> — solid demand. Check whether yields actually ease after the headline.</div>`;
+  return `<div class="verdict" style="margin-top:8px"><b>${bp >= 0 ? "+" : ""}${bp.toFixed(1)} bp On the Screws</b> — cleared right in line with pre-auction WI expectations.</div>`;
+}
+
+function viewAuctions(d) {
+  const bv = d.bond_vol, vix = d.vol, au = d.auctions || { upcoming: [], recent: [] };
+  const up = au.upcoming || [], rec = au.recent || [];
+  const filt = window.__aucFilt || "all";
+  const recVis = filt === "hi" ? rec.filter(x => x.priority === "high") : rec;
+  const stBadge = st => {
+    const s = String(st || "calm").toLowerCase();
+    const clsN = s === "spiking" ? "rising" : s === "elevated" ? "watch" : "falling";
+    return `<span class="yst ${clsN}">${esc(s.toUpperCase())}</span>`;
+  };
+  const demBadge = g => `<span class="yst ${g === "Strong" ? "falling" : g === "Weak" ? "rising" : "stable"}">${esc(g || "Solid")}</span>`;
+
+  const moveCard = `<div class="card">
+    <div class="cardhead"><h3>Bond volatility (${bv && bv.is_proxy ? "10Y Vol Proxy" : "MOVE Index"})</h3>${bv ? stBadge(bv.state) : ""}</div>
+    ${bv ? `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+        <div><span class="num" style="font-size:32px;font-weight:700">${nf(bv.now, 1)}</span>
+          <span class="muted small" style="margin-left:8px">1D ${sg(bv.d1, 1)} · 5D ${sg(bv.d5, 1)} · <b>2W ${sg(bv.w2, 1)}</b> · 1M ${sg(bv.mo, 1)}</span></div>
+        ${vix ? `<span class="chip">VIX ${nf(vix.vix, 1)} (${esc(vix.level)})</span>` : ""}
+      </div>
+      ${bv.divergence ? `<div class="warn" style="margin:10px 0">${esc(bv.divergence)}</div>` : `<p class="muted small" style="margin:6px 0 8px">Low MOVE = calm Treasury market. A 2-week climb in MOVE while VIX stays sleepy often warns before equities notice.</p>`}
+      <div class="chart" id="ch-move"></div>
+      ${bv.is_proxy ? `<p class="muted small" style="margin-top:6px">Showing 20D annualized 10Y realized yield vol (proxy) because <code>^MOVE</code> wasn't in this snapshot. Run update to pull <code>^MOVE</code>.</p>` : ""}`
+      : `<p class="muted small">Run <b>Update macro data</b> once to load live <code>^MOVE</code> bond volatility from Yahoo Finance.</p>`}
+  </div>`;
+
+  const hiRec = rec.filter(x => x.priority === "high").slice(0, 2);
+  const accSteps = [
+    ["pre", `Mark 1:00 PM ET (${etLocal(d.meta?.as_of || localToday(), "1:00 pm")} yours) pre-auction 10Y yield`],
+    ["wait", "Wait 15–20 min after release — check if 10Y holds the move (Acceptance rule)"],
+    ["trade", "Do not trade the headline alone; confirm NQ vs 10Y reaction before entry"],
+  ];
+  const calcCard = `<div class="card">
+    <div class="cardhead"><h3>1:00 PM ET Tail / Stop-Through &amp; Acceptance</h3>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">${hiRec.map(x => `<button type="button" class="ibtn" data-aucload="${esc(x.term)}" data-auchy="${esc(x.high_yield)}" data-aucwi="${esc(x.prev_close != null ? x.prev_close : "")}">Load ${esc(x.term)} (${esc(x.date.slice(5))})</button>`).join("")}</div>
+    </div>
+    <div class="fields" style="grid-template-columns:1fr 1fr">
+      <label class="field"><span>Pre-auction WI yield (%)</span><input type="text" inputmode="decimal" id="auc-wi" value="${esc(TL.wi)}" placeholder="e.g. 4.310"></label>
+      <label class="field"><span>Cleared High Yield (%)</span><input type="text" inputmode="decimal" id="auc-hy" value="${esc(TL.hy)}" placeholder="e.g. 4.335"></label>
+    </div>
+    <div id="auc-tail-out">${tailReadHtml(TL.wi, TL.hy)}</div>
+    <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+      <div class="small muted" style="font-weight:600;margin-bottom:4px">Auction execution checklist (1:00 PM ET)</div>
+      ${accSteps.map(([k, txt]) => `<label class="chk"><input type="checkbox" data-aucchk="${k}"${TL.chk && TL.chk[k] ? " checked" : ""}><span>${esc(txt)}</span></label>`).join("")}
+    </div>
+  </div>`;
+
+  const upHtml = `<div class="card" style="margin-top:14px">
+    <div class="cardhead"><h3>Upcoming US Treasury auctions</h3><span class="muted small">10Y &amp; 30Y move NQ valuation discount rates most · results at 1:00 PM ET</span></div>
+    ${up.length ? `<div class="scroll"><table><tr><th>Date</th><th>Local Time (ET)</th><th>Term</th><th>Priority</th><th>Est. Size</th><th>Type</th></tr>
+      ${up.map(u => {
+        const tm = u.time || "1:00 pm";
+        const locD = evLocalDay(u.date, tm);
+        return `<tr${u.priority === "high" ? ' class="ff-row-today"' : ""}>
+          <td><b>${fmtDay(locD)}</b>${locD !== u.date ? ` <span class="muted small">(${u.date} ET)</span>` : ""}</td>
+          <td><b>${esc(etLocal(u.date, tm))}</b> <span class="muted small">(${esc(tm)} ET)</span></td>
+          <td><b>${esc(u.term)}</b></td>
+          <td>${u.priority === "high" ? `<span class="yst watch">EQUITY CRITICAL</span>` : `<span class="yst stable">FED PATH</span>`}</td>
+          <td class="num">${u.size_bn != null ? "$" + nf(u.size_bn, 1) + "B" : "—"}</td>
+          <td class="muted small">${u.reopening ? "Reopening" : "New issue"}</td>
+        </tr>`;
+      }).join("")}</table></div>`
+      : `<p class="muted small">No upcoming Note/Bond auctions currently announced on Treasury Fiscal Data. Run <b>Update macro data</b> on auction week to populate upcoming schedules.</p>`}
+  </div>`;
+
+  const recHtml = `<div class="card" style="margin-top:14px">
+    <div class="cardhead"><h3>Recent auction results <span class="muted small" style="font-weight:400">· Official Treasury Fiscal Data</span></h3>
+      <div class="calbar-grp">
+        <button type="button" class="nwpill${filt === "all" ? " on" : ""}" data-aucf="all">All (2Y–30Y)</button>
+        <button type="button" class="nwpill${filt === "hi" ? " on" : ""}" data-aucf="hi">10Y &amp; 30Y Only</button>
+      </div>
+    </div>
+    ${recVis.length ? `<div class="scroll"><table class="rel">
+      <tr><th class="tal">Date</th><th class="tal">Term</th><th>Size</th><th>High Yield</th><th>Prev Close</th><th>vs Prev (bp)</th><th>Bid-to-Cover</th><th>Indirects</th><th>Dealers</th><th class="tal">Demand</th><th></th></tr>
+      ${recVis.map(x => `<tr>
+        <td class="tal" style="white-space:nowrap"><b>${esc(x.date)}</b></td>
+        <td class="tal"><b>${esc(x.term)}</b>${x.priority === "high" ? ` <span class="tag">NQ key</span>` : ""}</td>
+        <td class="num">${x.size_bn != null ? "$" + nf(x.size_bn, 1) + "B" : "—"}</td>
+        <td class="num"><b>${nf(x.high_yield, 3)}%</b></td>
+        <td class="num muted">${x.prev_close != null ? nf(x.prev_close, 3) + "%" : "—"}</td>
+        <td class="num d ${x.vs_prev_bp != null ? cls(-x.vs_prev_bp) : ""}">${x.vs_prev_bp != null ? sg(x.vs_prev_bp, 1) : "—"}</td>
+        <td class="num"><b>${x.btc != null ? nf(x.btc, 2) + "x" : "—"}</b></td>
+        <td class="num">${x.indirect_pct != null ? nf(x.indirect_pct, 1) + "%" : "—"}</td>
+        <td class="num muted">${x.dealer_pct != null ? nf(x.dealer_pct, 1) + "%" : "—"}</td>
+        <td class="tal">${demBadge(x.grade)}</td>
+        <td><button type="button" class="ibtn" data-aucload="${esc(x.term)}" data-auchy="${esc(x.high_yield)}" data-aucwi="${esc(x.prev_close != null ? x.prev_close : "")}" title="Load into Tail Calculator">Use</button></td>
+      </tr>`).join("")}
+    </table></div>
+    <p class="muted small" style="margin-top:8px"><b>Note on vs Prev (bp):</b> Positive = High Yield cleared above the prior day’s market close; negative = cleared below. Free public APIs do not publish live 12:59 PM When-Issued (WI) quotes, so enter your live WI quote in the Tail Calculator above for exact tails.</p>`
+      : `<p class="muted small">No completed auction records loaded yet. Run <b>Update macro data</b> once.</p>`}
+  </div>`;
+
+  POST.push(() => {
+    if (bv && bv.spark && bv.spark.length && $("#ch-move")) {
+      lineChart($("#ch-move"), {
+        cats: bv.dates || bv.spark.map((_, i) => String(i)),
+        height: 195,
+        aria: "Bond volatility MOVE index history",
+        yfmt: x => nf(x, 0),
+        tipfmt: x => nf(x, 1),
+        xlab: s => s.length >= 7 ? s.slice(5) : s,
+        series: [{ name: bv.is_proxy ? "10Y Vol Proxy" : "MOVE", values: bv.spark, color: css("s1"), width: 2.2 }],
+      });
+    }
+    const wiEl = $("#auc-wi"), hyEl = $("#auc-hy"), outEl = $("#auc-tail-out");
+    const syncCalc = () => {
+      TL.wi = wiEl ? wiEl.value.trim() : TL.wi;
+      TL.hy = hyEl ? hyEl.value.trim() : TL.hy;
+      tlSave();
+      if (outEl) outEl.innerHTML = tailReadHtml(TL.wi, TL.hy);
+    };
+    if (wiEl) wiEl.addEventListener("input", syncCalc);
+    if (hyEl) hyEl.addEventListener("input", syncCalc);
+    document.querySelectorAll("[data-aucchk]").forEach(el => el.addEventListener("change", () => {
+      TL.chk = TL.chk || {}; TL.chk[el.dataset.aucchk] = el.checked; tlSave();
+    }));
+    document.querySelectorAll("[data-aucf]").forEach(b => b.addEventListener("click", () => {
+      window.__aucFilt = b.dataset.aucf; const y = window.scrollY; render(d); window.scrollTo(0, y);
+    }));
+    document.querySelectorAll("[data-aucload]").forEach(b => b.addEventListener("click", () => {
+      TL.hy = b.dataset.auchy || "";
+      TL.wi = b.dataset.aucwi || "";
+      tlSave();
+      if (wiEl) wiEl.value = TL.wi;
+      if (hyEl) hyEl.value = TL.hy;
+      if (outEl) outEl.innerHTML = tailReadHtml(TL.wi, TL.hy);
+    }));
+  });
+
+  return `<section class="block">${secHead("Treasury auctions & bond volatility", "Watch 10Y/30Y auction demand at 1:00 PM ET and track MOVE bond volatility before it hits VIX.")}${sumBlock("Auctions & MOVE")}${howBlock("Auctions & MOVE")}
+    <div class="grid g2">${moveCard}${calcCard}</div>${upHtml}${recHtml}</section>`;
 }
 
 const FOKEY = "mc-fomc-v1";
@@ -2701,6 +2865,13 @@ const CAL_GUIDE = {
     how: "Size down or stay flat in thin pre-holiday tape until full institutional volume returns.",
     sched: "Scheduled exchange holiday",
   },
+  auction: {
+    name: "US Treasury Auction (10Y / 30Y / 2Y / 5Y)",
+    what: "The US Treasury sells new government debt and clears bids at 1:00 PM ET, reporting High Yield, Bid-to-Cover, and Indirect Bidder share.",
+    why: "Weak demand (a Tail = clearing above pre-auction WI yield) pushes Treasury yields up, hitting NQ valuation multiples in minutes. 10Y and 30Y auctions matter most for equities; 2Y/5Y reflect the Fed path.",
+    how: "Do not trade the 1:00 PM headline alone. Watch 10Y yield over the next 15–20 minutes: if the jump holds (Acceptance), NQ struggles; if yields reverse and NQ reclaims, fade the headline scare.",
+    sched: "Monthly (refunding & reopenings) · 1:00 PM ET · Source: US Treasury",
+  },
 };
 
 function calGuideFor(name, rid) {
@@ -2728,6 +2899,7 @@ function calGuideFor(name, rid) {
   if (/\bgdp\b/.test(s)) return CAL_GUIDE.gdp;
   if (/\badp\b/.test(s)) return CAL_GUIDE.adp;
   if (/opex|options expiry/.test(s)) return CAL_GUIDE.opex;
+  if (/auction|note auction|bond auction|treasury.*auction/.test(s)) return CAL_GUIDE.auction;
   if (/closed|early close|holiday/.test(s)) return CAL_GUIDE.holiday;
   return {
     name: String(name || "Macro release"),
@@ -3791,7 +3963,7 @@ function viewNews(d) {
   });
   return h + `</section>`;
 }
-const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["fomc", "Central banks"], ["fedbs", "Fed balance sheet"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
+const VIEWS = [["today", "Today"], ["news", "News"], ["story", "Story"], ["cycle", "Rate cycle"], ["auctions", "Auctions & MOVE"], ["fomc", "Central banks"], ["fedbs", "Fed balance sheet"], ["weekly", "Weekly"], ["calendar", "Calendar"], ["bias", "Bias builder"], ["history", "History"]];
 const curView = () => { const h = (location.hash || "").replace("#", ""); return VIEWS.some(v => v[0] === h) ? h : "today"; };
 
 function viewToday(d) {
@@ -3880,7 +4052,7 @@ function renderViewBody(d, view) {
   const m = d.meta;
   let b = m.mode === "demo" ? `<div class="banner"><b>Demo data.</b> Every number here is synthetic, so none of it is market data. The first scheduled run replaces it with live data.</div>` : "";
   try {
-    b += view === "fomc" ? viewFomc(d) : view === "fedbs" ? viewFedBS(d) : view === "cycle" ? viewCycle(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
+    b += view === "fomc" ? viewFomc(d) : view === "fedbs" ? viewFedBS(d) : view === "cycle" ? viewCycle(d) : view === "auctions" ? viewAuctions(d) : view === "news" ? viewNews(d) : view === "story" ? viewStory(d) : view === "weekly" ? viewWeekly(d) : view === "calendar" ? viewCalendar(d) : view === "bias" ? viewBias(d) : view === "history" ? viewHistory(d) : viewToday(d);
   } catch (err) {
     console.error("View error:", view, err);
     b += `<div class="banner err"><b>Could not render ${esc(view)} view:</b> ${esc(err && err.message || err)}</div>`;
@@ -3920,7 +4092,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v17</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v18</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
