@@ -2346,7 +2346,7 @@ function cbBojView(d) {
     ${corrRow ? `<p class="small" style="margin-top:8px"><b>NQ vs USD/JPY (60D corr):</b> ${sg(corrRow.now, 2)} (usual ${sg(corrRow.base, 2)}). ${esc(corrRow.note || "Tracks how tightly US tech is trading with yen carry.")}</p>` : ""}
   </div>`;
 
-  const rateCard = `<div class="card"><div class="cardhead"><h3>BOJ policy, JGB 10Y &amp; US–JP spread</h3><span class="chip">FRED Live</span></div>
+  const rateCard = `<div class="card"><div class="cardhead"><h3>BOJ policy, JGB 10Y &amp; US–JP spread</h3><span class="chip">${esc(boj.source || "FRED / BOJ")}</span></div>
     ${(boj.call_rate != null || boj.jgb_10y != null || boj.cpi_yoy != null) ? `
       <div class="tiles" style="margin-top:4px">
         <div class="tile"><div class="muted small">US 10Y − JP 10Y</div><div class="tv">${boj.us_jp_10y_bp != null ? `${nf(boj.us_jp_10y_bp, 0)} bp` : "n/a"}</div>
@@ -4092,7 +4092,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v18</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v19</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
