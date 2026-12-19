@@ -622,14 +622,16 @@ REL = [
 
 
 def fetch_initial(sid, api_key, http_get, start, end=None):
-    """First-reported values from FRED/ALFRED (tries output_type=4 initial-only, then output_type=2)."""
-    base = {"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start,
-            "realtime_start": start, "realtime_end": "9999-12-31"}
+    """First-reported values from FRED/ALFRED (stays within ALFRED's 2000-vintage cap)."""
+    rt_end = end or dt.date.today().isoformat()
+    rt_start = (D(rt_end) - dt.timedelta(days=540)).isoformat()
+    obs_start = max(start, rt_start)
+    base = {"series_id": sid, "api_key": api_key, "file_type": "json",
+            "observation_start": obs_start, "realtime_start": rt_start, "realtime_end": rt_end}
     data = None
     for params in (
         {**base, "output_type": 4},
-        {"series_id": sid, "api_key": api_key, "file_type": "json", "observation_start": start, "realtime_start": start, "output_type": 4},
-        {**base, "output_type": 2, "limit": 100000},
+        {**base, "output_type": 2, "limit": 10000},
     ):
         try:
             data = json.loads(http_get("https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(params)))
@@ -831,11 +833,17 @@ def update_store(store, items, today):
             fixed[k] = v
     store = fixed
     for it in items:
-        rid = _ff_match(it.get("title"))
+        cty = str(it.get("country", "USD")).upper()
+        title_s = str(it.get("title", "")).strip()
+        ed = str(it.get("date", ""))[:10]
+        if cty in ("JPY", "EUR") and len(ed) == 10 and any(k in title_s.lower() for k in ("policy rate", "overnight call", "main refinancing", "deposit facility")):
+            ac_v = _num(it.get("actual"))
+            if ac_v is not None:
+                store[f"cb|{cty}"] = {"actual": ac_v, "event_date": ed}
+        rid = _ff_match(title_s) if cty == "USD" else None
         if not rid:
             continue
         f = _num(it.get("forecast"))
-        ed = str(it.get("date", ""))[:10]
         if f is None or len(ed) != 10:
             continue
         key = f"{rid}|{ref_period(rid, ed)}"

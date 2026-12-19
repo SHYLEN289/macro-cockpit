@@ -15,6 +15,7 @@ import argparse
 import concurrent.futures
 import csv
 import datetime as dt
+import io
 import json
 import math
 import os
@@ -25,6 +26,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -113,36 +116,69 @@ def fetch_mof_jgb10y():
     return sorted(out.items())
 
 
+def _parse_boj_xlsx(xlsx_bytes):
+    """Extract the weighted-average overnight call rate from a BOJ mutan .xlsx file."""
+    with zipfile.ZipFile(io.BytesIO(xlsx_bytes)) as zf:
+        ss = []
+        if "xl/sharedStrings.xml" in zf.namelist():
+            root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in root.findall(".//{*}si"):
+                ss.append("".join(t.text or "" for t in si.findall(".//{*}t")))
+        sheet_names = sorted(n for n in zf.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+        if not sheet_names:
+            return None
+        sroot = ET.fromstring(zf.read(sheet_names[0]))
+        rows = []
+        for row in sroot.findall(".//{*}row"):
+            vals = []
+            for c in row.findall("{*}c"):
+                t = c.attrib.get("t", "")
+                v_el = c.find("{*}v")
+                if v_el is None or v_el.text is None:
+                    is_el = c.find(".//{*}t")
+                    vals.append(is_el.text.strip() if is_el is not None and is_el.text else "")
+                elif t == "s":
+                    idx = int(v_el.text)
+                    vals.append(ss[idx].strip() if 0 <= idx < len(ss) else "")
+                else:
+                    vals.append(v_el.text.strip())
+            if any(vals):
+                rows.append(vals)
+    # Prefer a row mentioning "Average" (Weighted Average rate); fallback to small numeric rate
+    for r_cells in rows:
+        joined = " ".join(r_cells).lower()
+        if "average" in joined:
+            for c in r_cells:
+                try:
+                    fv = float(c)
+                    if -0.5 <= fv <= 5.0:
+                        return fv
+                except ValueError:
+                    pass
+    return None
+
+
 def fetch_boj_mutan():
-    """Fetch latest daily BOJ uncollateralized overnight call rate from boj.or.jp."""
+    """Fetch latest daily BOJ uncollateralized overnight call rate from boj.or.jp XLSX releases."""
     import re
-    url = "https://www.boj.or.jp/en/statistics/market/short/mutan/index.htm"
-    page = http_get(url, tries=2, timeout=20)
-    months = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
-              "jul": 7, "aug": 8, "sep": 9, "sept": 9, "oct": 10, "nov": 11, "dec": 12}
+    base = "https://www.boj.or.jp"
+    page = http_get(base + "/en/statistics/market/short/mutan/index.htm", tries=2, timeout=20)
+    links = re.findall(r'href="(/en/statistics/market/short/mutan/d_release/(?:mp/mp|md/\d{4}/md)(20\d{6})\.xlsx)"', page, re.I)
     out = {}
-    for rm in re.finditer(r"<tr[^>]*>(.*?)</tr>", page, re.S | re.I):
-        cells = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip()
-                 for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", rm.group(1), re.S | re.I)]
-        if len(cells) < 2:
+    seen = set()
+    for rel, ymd in links:
+        if ymd in seen or len(seen) >= 3:
             continue
-        d_raw = cells[0]
-        iso = None
-        m1 = re.search(r"([A-Za-z]{3,5})\.?\s+(\d{1,2}),?\s*(20\d\d)", d_raw)
-        m2 = re.search(r"(20\d\d)[/-](\d{1,2})[/-](\d{1,2})", d_raw)
-        if m1 and m1.group(1).lower() in months:
-            iso = f"{int(m1.group(3)):04d}-{months[m1.group(1).lower()]:02d}-{int(m1.group(2)):02d}"
-        elif m2:
-            iso = f"{int(m2.group(1)):04d}-{int(m2.group(2)):02d}-{int(m2.group(3)):02d}"
-        if not iso:
-            continue
-        for c in cells[1:]:
-            mc = re.search(r"(-?\d+\.\d+)", c.replace(",", ""))
-            if mc:
-                v = float(mc.group(1))
-                if -0.5 <= v <= 5.0:
-                    out[iso] = v
-                    break
+        seen.add(ymd)
+        iso = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:8]}"
+        try:
+            req = urllib.request.Request(base + rel, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                val_r = _parse_boj_xlsx(resp.read())
+            if val_r is not None:
+                out[iso] = val_r
+        except Exception:  # noqa: BLE001
+            pass
     return sorted(out.items())
 
 
@@ -1003,9 +1039,10 @@ def build_fx(raw, rates):
         jc_now = val(jp_call)
         jc_6m = extras.at_or_before(jp_call, (D(jp_call[-1][0]) - dt.timedelta(days=182)).isoformat()) if jp_call else None
         j10_now = val(jp10)
-        j10_prev = val(jp10, 3) if jp10 and len(jp10) > 3 else None
+        d3m_jp = (D(jp10[-1][0]) - dt.timedelta(days=91)).isoformat() if jp10 else None
+        j10_prev = extras.at_or_before(jp10, d3m_jp) if (jp10 and d3m_jp) else None
         us_jp_bp = r((us10_now - j10_now) * 100, 0) if None not in (us10_now, j10_now) else None
-        us10_3m = extras.at_or_before(us10_s, (D(jp10[-4][0])).isoformat()) if (us10_s and jp10 and len(jp10) > 3) else None
+        us10_3m = extras.at_or_before(us10_s, d3m_jp) if (us10_s and d3m_jp) else None
         us_jp_prev = r((us10_3m - j10_prev) * 100, 0) if None not in (us10_3m, j10_prev) else None
         jyoy = extras.yoy_series(jpcpi) if jpcpi and len(jpcpi) > 13 else []
         out["boj"] = {
@@ -1438,31 +1475,38 @@ def main():
         pass
     ex = extras.build_all(raw, cfg, TODAY, http_get, errors, bool(a.demo), S, cal_path=str(ROOT / "calendar.json"),
                           cot_demo_rnd=random.Random(11), api_key=os.environ.get("FRED_API_KEY"), store=old_store)
-    # Apply newer BOJ policy rate from calendar Actual or config manual override
+    # Apply newer BOJ policy rate from calendar Actual, persisted CB store, or config manual override
     if fx and fx.get("boj"):
+        man_cpi = (cfg.get("manual") or {}).get("jp_cpi_yoy")
+        man_cpi_d = (cfg.get("manual") or {}).get("jp_cpi_date") or ""
+        if man_cpi is not None and (fx["boj"].get("cpi_yoy") is None or man_cpi_d >= (fx["boj"].get("cpi_date") or "")):
+            fx["boj"]["cpi_yoy"] = r(float(man_cpi), 2)
+            fx["boj"]["cpi_date"] = man_cpi_d or None
+        cur_d = fx["boj"].get("call_date") or ""
+        best_r, best_d, best_src = None, cur_d, None
+        cb_jpy = (ex.get("consensus_store") or {}).get("cb|JPY")
+        if isinstance(cb_jpy, dict) and cb_jpy.get("actual") is not None and (cb_jpy.get("event_date") or "") >= best_d:
+            best_r, best_d, best_src = float(cb_jpy["actual"]), cb_jpy["event_date"], "BOJ / Calendar"
+        for fe in ((ex.get("calendar") or {}).get("ff_events") or []):
+            if fe.get("country") == "JPY" and fe.get("ff_actual") and any(k in fe.get("title", "").lower() for k in ("policy rate", "overnight call", "interest rate")):
+                ac = extras._num(fe["ff_actual"])
+                if ac is not None and (fe.get("date") or "") >= best_d:
+                    best_r, best_d, best_src = ac, fe["date"], "BOJ / Calendar"
+                    break
         man_r = (cfg.get("manual") or {}).get("boj_policy_rate")
         man_d = (cfg.get("manual") or {}).get("boj_policy_date") or TODAY.isoformat()
-        cur_d = fx["boj"].get("call_date") or ""
-        if man_r is not None:
-            fx["boj"]["call_rate"] = r(float(man_r), 2)
-            fx["boj"]["call_date"] = man_d
-            fx["boj"]["source"] = "Manual override"
-        else:
-            for fe in ((ex.get("calendar") or {}).get("ff_events") or []):
-                if fe.get("country") == "JPY" and fe.get("ff_actual") and any(k in fe.get("title", "").lower() for k in ("policy rate", "overnight call", "interest rate")):
-                    ac = extras._num(fe["ff_actual"])
-                    if ac is not None and fe.get("date", "") >= cur_d:
-                        old_jc = val(raw.get("jp_call"))
-                        fx["boj"]["call_rate"] = r(ac, 2)
-                        fx["boj"]["call_date"] = fe["date"]
-                        fx["boj"]["source"] = "BOJ / Calendar"
-                        if fx.get("rate_cmp") and fx["rate_cmp"].get("boj"):
-                            fx["rate_cmp"]["boj"][-1] = r(ac, 2)
-                        if old_jc is not None and abs(ac - old_jc) > 0.01:
-                            jc_6m = extras.at_or_before(raw["jp_call"], (D(fe["date"]) - dt.timedelta(days=182)).isoformat()) if raw.get("jp_call") else None
-                            if jc_6m is not None:
-                                fx["boj"]["call_chg_6m_bp"] = r((ac - jc_6m) * 100, 0)
-                        break
+        if man_r is not None and man_d >= best_d:
+            best_r, best_d, best_src = float(man_r), man_d, "BOJ Decision"
+        if best_r is not None:
+            fx["boj"]["call_rate"] = r(best_r, 2)
+            fx["boj"]["call_date"] = best_d
+            j10_s = fx["boj"].get("source") or ""
+            fx["boj"]["source"] = f"{best_src} · MOF Daily" if "MOF Daily" in j10_s else best_src
+            if fx.get("rate_cmp") and fx["rate_cmp"].get("boj"):
+                fx["rate_cmp"]["boj"][-1] = r(best_r, 2)
+            jc_6m = extras.at_or_before(raw["jp_call"], (D(best_d) - dt.timedelta(days=182)).isoformat()) if raw.get("jp_call") else None
+            if jc_6m is not None:
+                fx["boj"]["call_chg_6m_bp"] = r((best_r - jc_6m) * 100, 0)
     latest = max((s[-1][0] for k, s in raw.items() if k in ("dgs10", "hy", "vix", "dxy") and s), default=TODAY.isoformat())
     out = {
         "meta": {"mode": "demo" if a.demo else "live", "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
