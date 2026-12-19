@@ -86,6 +86,21 @@ def fetch_yahoo(sym, rng):
     return sorted(out.items())
 
 
+def fetch_yahoo_intraday(sym, rng="60d", interval="5m"):
+    """Fetch 5m intraday yield bars for ^TNX/^FVX/^TYX (auto-scaled /10 from tenths of pct)."""
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/"
+           + urllib.parse.quote(sym, safe="") + f"?range={rng}&interval={interval}")
+    res = json.loads(http_get(url))["chart"]["result"][0]
+    out = []
+    for t, c in zip(res.get("timestamp") or [], (res.get("indicators") or {}).get("quote", [{}])[0].get("close") or []):
+        if c is not None:
+            v = float(c)
+            if v > 15.0:
+                v /= 10.0
+            out.append((int(t), v))
+    return out
+
+
 def fetch_mof_jgb10y():
     """Fetch official daily Japan 10Y JGB yield CSV from Ministry of Finance Japan."""
     url = "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"
@@ -249,6 +264,16 @@ def load_live(cfg):
             raw["_jpcall_src"] = "BOJ Daily"
     except Exception as e:  # noqa: BLE001
         errors.append(f"BOJ Mutan: {e}")
+    iy = {}
+    for term, sym in (("5Y", "^FVX"), ("10Y", "^TNX"), ("30Y", "^TYX")):
+        try:
+            bars = fetch_yahoo_intraday(sym)
+            if bars:
+                iy[term] = bars
+        except Exception:  # noqa: BLE001
+            pass
+    if iy:
+        raw["_intraday_y"] = iy
     return raw, errors
 
 
@@ -387,6 +412,19 @@ def load_demo(cfg, scenario="calm"):
             out.append(v)
         put(k, M, out)
     extras.demo_raw(raw, cfg, S, path, bdays, weekly, monthly, rnd)
+    # Synthetic 12:55 ET & 13:20 ET intraday bars for automatic auction Tail/Acceptance demo
+    iy_demo = {}
+    for term, key, d_off, tail_d, post_d in (
+        ("30Y", "dgs30", 3, 0.031 if S else -0.008, 0.044 if S else -0.015),
+        ("10Y", "dgs10", 4, 0.025 if S else -0.014, 0.058 if S else 0.003),
+        ("5Y", "dgs5", 12, -0.009, -0.004),
+    ):
+        base_y = val(raw.get(key)) or 4.2
+        ad = TODAY - dt.timedelta(days=d_off)
+        t_pre = dt.datetime(ad.year, ad.month, ad.day, 17, 55, tzinfo=dt.timezone.utc)
+        t_post = dt.datetime(ad.year, ad.month, ad.day, 18, 20, tzinfo=dt.timezone.utc)
+        iy_demo[term] = [(int(t_pre.timestamp()), round(base_y, 3)), (int(t_post.timestamp()), round(base_y + post_d, 3))]
+    raw["_intraday_y"] = iy_demo
     return raw, [f"Demo mode ({scenario}): all numbers are synthetic."]
 
 

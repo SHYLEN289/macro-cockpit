@@ -1128,7 +1128,70 @@ def _prior_yield(raw, key, day_str):
     return at_or_before(ser, prev_d)
 
 
+def _ny_utc_offset_hrs(d):
+    mar1 = dt.date(d.year, 3, 1)
+    dst_s = mar1 + dt.timedelta(days=(6 - mar1.weekday()) % 7 + 7)
+    nov1 = dt.date(d.year, 11, 1)
+    dst_e = nov1 + dt.timedelta(days=(6 - nov1.weekday()) % 7)
+    return -4 if dst_s <= d < dst_e else -5
+
+
+def _ny_auction_window(day_str, bars):
+    """Return (pre_1pm_yield, post_120pm_yield) from 5m UTC bars on day_str."""
+    if not bars or not day_str:
+        return None, None
+    d = D(day_str)
+    tz = dt.timezone(dt.timedelta(hours=_ny_utc_offset_hrs(d)))
+    ts_open = int(dt.datetime(d.year, d.month, d.day, 9, 0, tzinfo=tz).timestamp())
+    ts_1pm = int(dt.datetime(d.year, d.month, d.day, 12, 59, 59, tzinfo=tz).timestamp())
+    ts_115 = int(dt.datetime(d.year, d.month, d.day, 13, 15, 0, tzinfo=tz).timestamp())
+    ts_120 = int(dt.datetime(d.year, d.month, d.day, 13, 20, 0, tzinfo=tz).timestamp())
+    ts_140 = int(dt.datetime(d.year, d.month, d.day, 13, 40, 0, tzinfo=tz).timestamp())
+    pre_cands = [b for b in bars if ts_open <= b[0] <= ts_1pm]
+    post_cands = [b for b in bars if ts_115 <= b[0] <= ts_140]
+    pre_y = pre_cands[-1][1] if pre_cands else None
+    post_y = min(post_cands, key=lambda b: abs(b[0] - ts_120))[1] if post_cands else None
+    return pre_y, post_y
+
+
+def _classify_auction(hy, pre_y, pre_src, post_y, btc):
+    tail_bp = None if (hy is None or pre_y is None) else round((hy - pre_y) * 100, 1)
+    if tail_bp is None:
+        tail_lbl = None
+    elif tail_bp >= 1.5:
+        tail_lbl = "TAIL"
+    elif tail_bp > 0.2:
+        tail_lbl = "Small Tail"
+    elif tail_bp <= -1.5:
+        tail_lbl = "STOP-THROUGH"
+    elif tail_bp < -0.2:
+        tail_lbl = "Mild Stop"
+    else:
+        tail_lbl = "On Screws"
+    post_bp = None if (pre_y is None or post_y is None) else round((post_y - pre_y) * 100, 1)
+    acc = None
+    if post_bp is not None and tail_bp is not None:
+        if tail_bp >= 0.5:
+            acc = "HELD (Bearish NQ)" if post_bp >= 2.0 else ("FADED (Reversed)" if post_bp <= 0.5 else "Mixed")
+        elif tail_bp <= -0.5:
+            acc = "HELD (Supportive)" if post_bp <= -2.0 else ("FADED" if post_bp >= -0.5 else "Mixed")
+        else:
+            acc = "Moved Higher" if post_bp >= 2.0 else ("Moved Lower" if post_bp <= -2.0 else "Quiet")
+    grade = "Strong" if (btc is not None and btc >= 2.55 and (tail_bp is None or tail_bp <= 0)) else (
+        "Weak" if (btc is not None and btc < 2.35) or (tail_bp is not None and tail_bp >= 1.5) else "Solid")
+    return {
+        "pre_yield": None if pre_y is None else round(pre_y, 3),
+        "pre_src": pre_src,
+        "tail_bp": tail_bp,
+        "tail_label": tail_lbl,
+        "post_chg_bp": post_bp,
+        "acceptance": acc,
+        "grade": grade,
+    }
+
+
 def build_auctions(raw, today, demo, S, http_get, errors):
+    iy = raw.get("_intraday_y") or {}
     if demo:
         y10 = raw["dgs10"][-1][1] if raw.get("dgs10") else 4.21
         y30 = raw["dgs30"][-1][1] if raw.get("dgs30") else 4.55
@@ -1140,20 +1203,21 @@ def build_auctions(raw, today, demo, S, http_get, errors):
             {"date": (today + dt.timedelta(days=4)).isoformat(), "time": "1:00 pm", "term": "10Y", "priority": "high", "size_bn": 39.0, "reopening": True},
             {"date": (today + dt.timedelta(days=5)).isoformat(), "time": "1:00 pm", "term": "30Y", "priority": "high", "size_bn": 22.0, "reopening": True},
         ]
-        recent = [
-            {"date": (today - dt.timedelta(days=3)).isoformat(), "term": "30Y", "priority": "high", "high_yield": d30, "prev_close": round(y30, 3),
-             "vs_prev_bp": round((d30 - y30) * 100, 1), "btc": 2.28 if S else 2.49, "indirect_pct": 61.2 if S else 69.8,
-             "direct_pct": 19.5, "dealer_pct": 19.3 if S else 10.7, "size_bn": 22.0, "grade": "Weak" if S else "Solid"},
-            {"date": (today - dt.timedelta(days=4)).isoformat(), "term": "10Y", "priority": "high", "high_yield": d10, "prev_close": round(y10, 3),
-             "vs_prev_bp": round((d10 - y10) * 100, 1), "btc": 2.34 if S else 2.62, "indirect_pct": 62.5 if S else 71.4,
-             "direct_pct": 18.8, "dealer_pct": 18.7 if S else 9.8, "size_bn": 39.0, "grade": "Weak" if S else "Strong"},
-            {"date": (today - dt.timedelta(days=11)).isoformat(), "term": "7Y", "priority": "policy", "high_yield": round(y5 + 0.13, 3), "prev_close": round(y5 + 0.13, 3),
-             "vs_prev_bp": 0.0, "btc": 2.51, "indirect_pct": 67.4, "direct_pct": 19.1, "dealer_pct": 13.5, "size_bn": 44.0, "grade": "Solid"},
-            {"date": (today - dt.timedelta(days=12)).isoformat(), "term": "5Y", "priority": "policy", "high_yield": round(y5 - 0.009, 3), "prev_close": round(y5, 3),
-             "vs_prev_bp": -0.9, "btc": 2.44, "indirect_pct": 66.0, "direct_pct": 20.2, "dealer_pct": 13.8, "size_bn": 70.0, "grade": "Solid"},
-            {"date": (today - dt.timedelta(days=13)).isoformat(), "term": "2Y", "priority": "policy", "high_yield": round(y2 + 0.006, 3), "prev_close": round(y2, 3),
-             "vs_prev_bp": 0.6, "btc": 2.58, "indirect_pct": 64.1, "direct_pct": 22.0, "dealer_pct": 13.9, "size_bn": 69.0, "grade": "Solid"},
+        specs = [
+            ((today - dt.timedelta(days=3)).isoformat(), "30Y", "high", d30, y30, 2.28 if S else 2.49, 61.2 if S else 69.8, 19.5, 19.3 if S else 10.7, 22.0),
+            ((today - dt.timedelta(days=4)).isoformat(), "10Y", "high", d10, y10, 2.34 if S else 2.62, 62.5 if S else 71.4, 18.8, 18.7 if S else 9.8, 39.0),
+            ((today - dt.timedelta(days=11)).isoformat(), "7Y", "policy", round(y5 + 0.13, 3), round(y5 + 0.13, 3), 2.51, 67.4, 19.1, 13.5, 44.0),
+            ((today - dt.timedelta(days=12)).isoformat(), "5Y", "policy", round(y5 - 0.009, 3), y5, 2.44, 66.0, 20.2, 13.8, 70.0),
+            ((today - dt.timedelta(days=13)).isoformat(), "2Y", "policy", round(y2 + 0.006, 3), y2, 2.58, 64.1, 22.0, 13.9, 69.0),
         ]
+        recent = []
+        for ds, term, pri, hy, pv, btc, ind_p, dir_p, dlr_p, sz in specs:
+            pre_i, post_i = _ny_auction_window(ds, iy.get(term))
+            pre_y = pre_i if pre_i is not None else pv
+            src = "12:55 ET" if pre_i is not None else "Prior close"
+            cl = _classify_auction(hy, pre_y, src, post_i, btc)
+            recent.append({"date": ds, "term": term, "priority": pri, "high_yield": round(hy, 3),
+                           "btc": btc, "indirect_pct": ind_p, "direct_pct": dir_p, "dealer_pct": dlr_p, "size_bn": sz, **cl})
         return {"upcoming": upcoming, "recent": recent, "source": "demo"}
 
     upcoming, recent = [], []
@@ -1190,16 +1254,16 @@ def build_auctions(raw, today, demo, S, http_get, errors):
                         "reopening": str(row.get("reopening", "")).lower() in ("yes", "true", "y"),
                     })
                 continue
+            pre_i, post_i = _ny_auction_window(d_str, iy.get(term))
             pv = _prior_yield(raw, ykey, d_str)
-            vp = None if pv is None else round((hy - pv) * 100, 1)
-            grade = "Strong" if (btc is not None and btc >= 2.55 and (vp is None or vp <= 0)) else (
-                "Weak" if (btc is not None and btc < 2.35) or (vp is not None and vp >= 2.5) else "Solid")
+            pre_y = pre_i if pre_i is not None else pv
+            src = "12:55 ET" if pre_i is not None else "Prior close"
+            cl = _classify_auction(hy, pre_y, src, post_i, btc)
             recent.append({
                 "date": d_str, "term": term, "priority": pri, "high_yield": round(hy, 3),
-                "prev_close": None if pv is None else round(pv, 3), "vs_prev_bp": vp,
                 "btc": None if btc is None else round(btc, 2),
                 "indirect_pct": ind_p, "direct_pct": dir_p, "dealer_pct": dlr_p,
-                "size_bn": sz_bn, "grade": grade,
+                "size_bn": sz_bn, **cl,
             })
         upcoming.sort(key=lambda x: x["date"])
         recent.sort(key=lambda x: x["date"], reverse=True)
