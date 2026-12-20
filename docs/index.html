@@ -142,6 +142,43 @@ button { font: inherit; color: inherit; }
 .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--glass-hi); white-space: nowrap; }
 .theme { cursor: pointer; background: var(--glass-hi); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 12.5px; font-weight: 500; transition: border-color .15s ease, background .15s ease; }
 .theme:hover { border-color: var(--line-hi); background: var(--wash); }
+.mc-ai-btn { border-color: var(--line-hi); background: color-mix(in srgb, var(--s1) 14%, var(--glass-hi)); color: var(--ink); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 6px; }
+.mc-ai-btn:hover { background: color-mix(in srgb, var(--s1) 24%, var(--glass-hi)); }
+.mc-ai-fab { position: fixed; right: 18px; bottom: 18px; z-index: 80; cursor: pointer; display: none; align-items: center; gap: 7px; padding: 10px 15px; border-radius: 999px; border: 1px solid var(--line-hi); background: var(--surf); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 10px 30px rgba(0, 0, 0, .42); backdrop-filter: blur(14px); }
+.mc-ai-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 95; display: flex; flex-direction: column; background: var(--surf); border-left: 1px solid var(--line-hi); box-shadow: -14px 0 42px rgba(0, 0, 0, .48); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); transform: translateX(102%); opacity: 0; pointer-events: none; transition: transform .22s cubic-bezier(.22, .61, .36, 1), opacity .18s ease; }
+.mc-ai-drawer.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+.mc-ai-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.mc-ai-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+.mc-ai-hacts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.mc-ai-ib { cursor: pointer; border: 1px solid var(--line); background: var(--glass-hi); color: var(--ink2); border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 12px; font-weight: 500; transition: all .14s ease; }
+.mc-ai-ib:hover { border-color: var(--line-hi); color: var(--ink); background: var(--wash); }
+.mc-ai-ib.on { border-color: var(--s1); color: var(--ink); background: color-mix(in srgb, var(--s1) 20%, transparent); }
+.mc-ai-ib.live { border-color: var(--good); color: var(--good); background: color-mix(in srgb, var(--good) 14%, transparent); font-weight: 600; }
+.mc-ai-keybox { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--glass); font-size: 12.5px; display: none; gap: 7px; flex-direction: column; }
+.mc-ai-keybox.open { display: flex; }
+.mc-ai-keyrow { display: flex; gap: 6px; }
+.mc-ai-keyrow input { flex: 1; min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font: inherit; font-size: 12.5px; }
+.mc-ai-vbar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--s1) 12%, var(--glass)); font-size: 12.5px; }
+.mc-ai-vbar.on { display: flex; }
+.mc-ai-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); animation: mcPulse 1.3s infinite; flex-shrink: 0; }
+.mc-ai-pulse.spk { background: var(--s1); }
+@keyframes mcPulse { 0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, .55); } 70% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); } }
+.mc-ai-chips { display: flex; gap: 6px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--line); max-height: 86px; overflow-y: auto; }
+.mc-ai-chip { cursor: pointer; border: 1px solid var(--line); background: var(--glass-hi); color: var(--ink2); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 11.8px; white-space: nowrap; transition: border-color .14s ease, color .14s ease; }
+.mc-ai-chip:hover { border-color: var(--line-hi); color: var(--ink); background: var(--wash); }
+.mc-ai-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mc-ai-msg { max-width: 94%; padding: 9px 12px; border-radius: 11px; font-size: 13.5px; line-height: 1.48; border: 1px solid var(--line); word-break: break-word; }
+.mc-ai-msg.u { align-self: flex-end; background: color-mix(in srgb, var(--s1) 18%, var(--glass-hi)); border-color: var(--line-hi); color: var(--ink); }
+.mc-ai-msg.a { align-self: flex-start; background: var(--glass-hi); color: var(--ink); width: 100%; }
+.mc-ai-msg.err { border-color: color-mix(in srgb, var(--crit) 55%, var(--line)); color: var(--crit); }
+.mc-ai-msg ul { margin: 5px 0 4px 17px; padding: 0; }
+.mc-ai-msg li { margin: 3px 0; }
+.mc-ai-foot { display: flex; align-items: center; gap: 7px; padding: 10px 12px; border-top: 1px solid var(--line); background: var(--glass); }
+.mc-ai-in { flex: 1; min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; font: inherit; font-size: 13.5px; }
+.mc-ai-in:focus { outline: none; border-color: var(--s1); }
+.mc-ai-send { cursor: pointer; border: 1px solid var(--s1); background: var(--s1); color: var(--on-fill); border-radius: 9px; padding: 8px 13px; font: inherit; font-size: 13px; font-weight: 600; }
+.mc-ai-send:disabled { opacity: .48; cursor: not-allowed; }
+@media (max-width: 960px) { .mc-ai-fab { display: inline-flex; } }
 .banner { border: 1px solid var(--line); border-left: 4px solid var(--warn); background: var(--glass); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; box-shadow: var(--card-shadow); }
 .banner.err { border-left-color: var(--crit); }
 
@@ -4094,7 +4131,7 @@ function render(d) {
     </div>
     <div class="mc-meta">
       <div>As of <b>${esc(m.as_of)}</b></div>
-      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v20</span> <span class="muted" id="mc-perf"></span></div>
+      <div>Built ${fmtBuiltLocal(m.generated_at)} <span class="muted">· UI v21</span> <span class="muted" id="mc-perf"></span></div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px">
         ${stale ? `<span class="chip" style="border-color:var(--warn)">${age}d old</span>` : ""}
         ${m.errors.length && m.mode === "live" ? `<span class="chip" style="border-color:var(--warn)">${m.errors.length} series missing</span>` : ""}
@@ -4116,6 +4153,7 @@ function render(d) {
         <button class="theme" id="refresh" aria-label="Reload the latest data">Refresh</button>
         <a class="theme" id="runup" href="https://github.com/SHYLEN289/macro-cockpit/actions/workflows/update.yml" target="_blank" rel="noopener" title="Opens GitHub. Click Run workflow, wait for the green tick, then press Refresh here." style="text-decoration:none;color:inherit">Run update</a>
       </div>
+      <button class="theme mc-ai-btn" id="mc-ai-open" type="button" aria-label="Open Macro AI assistant">✨ Ask AI · Live Talk</button>
       <span id="rfmsg" class="muted small" style="font-size:11.5px;line-height:1.35" role="status"></span>
     </div>
   </aside>`;
@@ -4130,10 +4168,11 @@ function render(d) {
   $("#app").innerHTML = `<div class="mc-shell">${sidebarHtml}<main class="mc-main">${mainHtml}</main></div>`;
   initTheme();
   initRefresh();
+  if (typeof aiSyncView === "function") aiSyncView();
   POST.forEach(f => { try { f(); } catch (e) { console.error(e); } });
   const pf = $("#mc-perf"); if (pf) pf.textContent = `(${Math.round(performance.now() - t0)}ms)`;
 }
-window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); });
+window.addEventListener("hashchange", () => { if (window.__d) switchTabSmooth(window.__d); if (typeof aiSyncView === "function") aiSyncView(); });
 
 
 function syncLatest(silent) {
@@ -4253,6 +4292,416 @@ fetch("data.json?" + _nocache, ac ? { signal: ac.signal, cache: "no-store" } : {
   if (tmo) clearTimeout(tmo);
   $("#app").innerHTML = `<div class="banner err"><b>Could not load data.json.</b> ${esc(err.name === "AbortError" ? "Request timed out after 15s (slow network or GitHub CDN)." : err.message)} <button class="btn" onclick="location.reload()">Retry</button></div>`;
 });
+
+// ---- Cockpit AI Assistant + Real-Time Voice (Live Talk) ----
+const AI_KEY_LS = "mc-ai-key";
+const AI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+const AI_CHIPS = {
+  today: ["What's today's NQ bias & why?", "Any macro stress right now?", "Summarize key risks today"],
+  auctions: ["Explain latest 10Y/30Y tail or stop-through", "What is MOVE telling equities?", "Is bond volatility diverging from VIX?"],
+  cycle: ["Where are we in the rate cycle?", "What does 2s10s slope & curve say?", "Why do real yields matter for NQ today?"],
+  fomc: ["Summarize BOJ & yen carry risk", "Explain Fed stance & dot plot", "How does ECB/BOJ hit NQ/DXY?"],
+  story: ["What is the active macro story?", "What flips the current story?", "How should I size NQ in this regime?"],
+  calendar: ["What is the biggest catalyst ahead?", "How does today's data hit yields & NQ?", "Is Fed blackout active?"],
+  news: ["Summarize top market-moving headlines", "Any hawkish or dovish surprises in news?"],
+  fedbs: ["Is Fed liquidity supporting or draining NQ?", "Explain SOFR stress & TGA/RRP today"],
+  weekly: ["What changed most this week?", "Any sector rotation signal right now?"],
+  bias: ["Check if my macro bias agrees with cockpit", "Which markets confirm vs diverge right now?"],
+  history: ["How has the regime changed recently?", "Compare today vs last week's posture"]
+};
+const AI = { open: false, live: false, muted: false, busy: false, speaking: false, listening: false, rec: null, errCount: 0, msgs: [], hist: [] };
+
+function aiContext(d) {
+  const v = curView();
+  if (!d) return `Tab: ${v}. Cockpit data still loading.`;
+  const r = d.rates || {}, bv = d.bond_vol, au = (d.auctions && d.auctions.recent) || [], up = (d.auctions && d.auctions.upcoming) || [];
+  const nq = (d.instruments || []).find(x => x.id === "NQ"), es = (d.instruments || []).find(x => x.id === "ES");
+  const cv = m => (r.curve || []).find(x => x.m === m) || {};
+  const y10 = cv("10Y"), y2 = cv("2Y"), fx = d.fx || {}, boj = fx.boj || {}, ecb = fx.ecb || {};
+  const liq = d.liquidity || {}, vol = d.vol || {}, cred = d.credit || {}, cal = d.calendar || {};
+  const fSep = window.__fomc && window.__fomc.sep && window.__fomc.sep[window.__fomc.sep.length - 1];
+  const sIdx = typeof stScore === "function" ? stScore(d) : null;
+  const stg = sIdx != null && typeof stStage === "function" ? stStage(d, sIdx) : null;
+  const recHi = au.filter(x => x.priority === "high").slice(0, 3);
+  const aucTxt = (recHi.length ? recHi : au.slice(0, 2)).map(x => {
+    const t = x.tail_bp != null ? x.tail_bp : x.vs_prev_bp;
+    return `${x.term} ${x.date}: HY ${x.high_yield}% BTC ${x.btc}x Ind ${x.indirect_pct}%${t != null ? ` ${t >= 0 ? "+" : ""}${t.toFixed(1)}bp (${x.tail_label || ""})` : ""}${x.accept ? ` [${x.accept}]` : ""}`;
+  }).join(" | ");
+  const evs = (cal.events || []).filter(e => !evIsPast(e.date, e.time)).slice(0, 4).map(e => `${e.date} ${e.time || ""} ${e.name}${e.actual != null ? ` Act:${e.actual}` : ""}${e.forecast != null ? ` Fcst:${e.forecast}` : ""}`).join("; ");
+  const hdls = [];
+  if (window.__news && Array.isArray(window.__news.summary && window.__news.summary.sections)) {
+    window.__news.summary.sections.slice(0, 3).forEach(s => (s.items || []).slice(0, 2).forEach(it => hdls.push(it.title)));
+  }
+  return [
+    `Active tab: ${v} (${(VIEWS.find(x => x[0] === v) || ["", v])[1]})`,
+    `As of: ${(d.meta && d.meta.as_of) || "?"} | Posture: ${(d.posture && d.posture.level) || "?"} — ${(d.posture && d.posture.guidance) || ""}`,
+    `Regime: ${(d.regime && d.regime.label) || "?"} ${(d.regime && d.regime.avg) || "?"}/100 (${(d.regime && d.regime.direction) || ""}; weakest: ${((d.regime && d.regime.weakest) || []).join(", ")})`,
+    nq ? `NQ: ${nq.price} (1D ${sg(nq.d1_pct, 2)}%, 5D ${sg(nq.d5_pct, 2)}%, tilt ${nq.tilt_label})` : "",
+    es ? `ES: ${es.price} (1D ${sg(es.d1_pct, 2)}%, tilt ${es.tilt_label})` : "",
+    `Rates: Cycle=${r.cycle && r.cycle.phase} | EFFR=${r.fed && r.fed.effr}% (${r.fed && r.fed.lo}-${r.fed && r.fed.hi}%) | 2Y=${y2.now}% | 10Y=${y10.now}% | 2s10s=${r.spreads && r.spreads.s2s10s ? r.spreads.s2s10s.bp + "bp" : "?"} | Curve=${r.move || "?"} | Real10Y=${r.real && r.real.real}% BE=${r.real && r.real.be}%`,
+    bv ? `Bond Vol (MOVE${bv.is_proxy ? " proxy" : ""}): ${bv.now} (${bv.state}; 2W ${sg(bv.w2, 1)})${bv.divergence ? " — " + bv.divergence : ""}` : "",
+    aucTxt ? `Recent Auctions: ${aucTxt}` : "",
+    up.length ? `Next Auctions: ${up.slice(0, 2).map(x => `${x.term} ${x.date}`).join(", ")}` : "",
+    `Vol & Credit: VIX=${vol.vix} (${vol.level}, ${vol.state}, 1M VRP=${vol.vrp && vol.vrp.m1 ? vol.vrp.m1.vrp : "?"}) | HY OAS=${cred.bp}bp (${cred.band}, 5D ${sg(cred.d5_bp, 0)}bp)`,
+    `FX & Central Banks: DXY=${d.dollar && d.dollar.dxy} | WTI=$${d.energy && d.energy.wti} | USD/JPY=${fx.usdjpy && fx.usdjpy.now} | BOJ=${boj.rate}% (JP10Y ${boj.jp_10y}%, CPI ${boj.cpi_yoy}%) | ECB=${ecb.dep_rate}% (EU CPI ${ecb.cpi_yoy}%)`,
+    `Liquidity: Net Liq=$${liq.net_tn}T (${sg(liq.chg4_bn, 0)}B/4w, ${liq.direction}) | SOFR=${r.fed && r.fed.sofr}%${r.fed && r.fed.stress ? " (SOFR STRESS)" : ""}`,
+    fSep && fSep.med ? `Latest FOMC Dots (${fSep.date}): ${JSON.stringify(fSep.med)}, LR=${fSep.lr}%` : "",
+    stg ? `Active Macro Story: ${stg.name} — ${stg.why}` : "",
+    cal.blackout && cal.blackout.active ? `Fed Blackout ACTIVE until ${cal.blackout.end}` : "",
+    evs ? `Upcoming Calendar: ${evs}` : "",
+    hdls.length ? `Top News: ${hdls.slice(0, 5).join(" | ")}` : ""
+  ].filter(Boolean).join("\n");
+}
+
+function aiFmt(txt) {
+  const safe = esc(String(txt || "").trim());
+  const lines = safe.split(/\r?\n/);
+  let out = "", inUl = false;
+  const closeUl = () => { if (inUl) { out += "</ul>"; inUl = false; } };
+  for (const raw of lines) {
+    const line = raw.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+    const m = line.match(/^\s*(?:[-*•])\s+(.+)$/);
+    if (m) {
+      if (!inUl) { out += "<ul>"; inUl = true; }
+      out += `<li>${m[1]}</li>`;
+    } else if (!line.trim()) {
+      closeUl();
+    } else {
+      closeUl();
+      out += `<div style="margin:3px 0">${line}</div>`;
+    }
+  }
+  closeUl();
+  return out || safe;
+}
+
+function aiSpeakClean(txt) {
+  return String(txt || "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/^\s*[-*•]\s*/gm, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function aiRenderMsgs() {
+  const log = $("#mc-ai-log");
+  if (!log) return;
+  if (!AI.msgs.length) {
+    log.innerHTML = `<div class="mc-ai-msg a"><b>Macro AI ready.</b><ul><li>Ask about any chart, term, yield curve, BOJ, auction tail, or today's NQ bias.</li><li>Answers stay short and direct (no long paragraphs).</li><li>Click <b>🎙️ Live Talk</b> for real-time voice conversation.</li></ul></div>`;
+    return;
+  }
+  log.innerHTML = AI.msgs.map(m => `<div class="mc-ai-msg ${m.role === "u" ? "u" : "a"}${m.err ? " err" : ""}">${m.role === "u" ? esc(m.text) : aiFmt(m.text)}</div>`).join("");
+  log.scrollTop = log.scrollHeight;
+}
+
+function aiSetVoiceUI(stateText, speaking = false) {
+  const bar = $("#mc-ai-vbar"), txt = $("#mc-ai-vtxt"), dot = $("#mc-ai-dot"), lb = $("#mc-ai-live"), mic = $("#mc-ai-mic");
+  if (lb) { lb.classList.toggle("live", AI.live); lb.textContent = AI.live ? "🎙️ Live: ON" : "🎙️ Live Talk"; }
+  if (mic) mic.classList.toggle("on", AI.listening);
+  if (bar && txt && dot) {
+    const show = AI.live || AI.listening || AI.speaking;
+    bar.classList.toggle("on", show);
+    dot.classList.toggle("spk", !!speaking);
+    if (show) txt.textContent = stateText || (AI.speaking ? "Speaking..." : AI.listening ? "Listening... speak now" : "Live Talk ready");
+  }
+}
+
+function aiStopAudio() {
+  try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+  AI.speaking = false;
+  if (AI.rec) { try { AI.rec.abort(); } catch (_) {} AI.rec = null; }
+  AI.listening = false;
+  aiSetVoiceUI("");
+}
+
+function aiSpeak(text) {
+  if (AI.muted || !window.speechSynthesis) {
+    if (AI.live) setTimeout(() => { if (AI.live && !AI.busy) aiListen(); }, 250);
+    return;
+  }
+  try { window.speechSynthesis.cancel(); } catch (_) {}
+  const clean = aiSpeakClean(text);
+  if (!clean) return;
+  const u = new SpeechSynthesisUtterance(clean);
+  u.rate = 1.07;
+  u.pitch = 1.0;
+  AI.speaking = true;
+  aiSetVoiceUI("Speaking reply... (click Stop to interrupt)", true);
+  const done = () => {
+    AI.speaking = false;
+    aiSetVoiceUI("");
+    if (AI.live && !AI.busy) setTimeout(() => { if (AI.live && !AI.busy && !AI.speaking) aiListen(); }, 260);
+  };
+  u.onend = done;
+  u.onerror = done;
+  window.speechSynthesis.speak(u);
+}
+
+function aiListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    AI.live = false;
+    aiSetVoiceUI("");
+    AI.msgs.push({ role: "a", err: true, text: "Voice recognition is not supported in this browser. Try Chrome/Edge desktop or type your question below." });
+    aiRenderMsgs();
+    return;
+  }
+  if (AI.speaking) { try { window.speechSynthesis.cancel(); } catch (_) {} AI.speaking = false; }
+  if (AI.rec) { try { AI.rec.abort(); } catch (_) {} AI.rec = null; }
+  const rec = new SR();
+  rec.lang = "en-US";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  AI.rec = rec;
+  AI.listening = true;
+  aiSetVoiceUI("Listening... speak now", false);
+  let heardFinal = "";
+  rec.onresult = e => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0] ? e.results[i][0].transcript : "";
+      if (e.results[i].isFinal) heardFinal += t + " ";
+      else interim += t;
+    }
+    const inp = $("#mc-ai-in");
+    if (inp) inp.value = (heardFinal || interim).trim();
+    if (heardFinal.trim()) {
+      AI.errCount = 0;
+      const q = heardFinal.trim();
+      heardFinal = "";
+      try { rec.stop(); } catch (_) {}
+      AI.listening = false;
+      aiSetVoiceUI("Thinking...", false);
+      aiAsk(q, { spoken: true });
+    }
+  };
+  rec.onerror = e => {
+    AI.listening = false;
+    const code = e && e.error;
+    if (code === "not-allowed" || code === "service-not-allowed") {
+      AI.live = false;
+      aiSetVoiceUI("");
+      AI.msgs.push({ role: "a", err: true, text: "Microphone access blocked. Allow microphone permission in your browser to use Live Talk." });
+      aiRenderMsgs();
+      return;
+    }
+    if (code !== "aborted" && code !== "no-speech") AI.errCount += 1;
+    aiSetVoiceUI("");
+  };
+  rec.onend = () => {
+    AI.listening = false;
+    if (AI.rec === rec) AI.rec = null;
+    if (AI.live && !AI.busy && !AI.speaking) {
+      if (AI.errCount < 3) setTimeout(() => { if (AI.live && !AI.busy && !AI.speaking && !AI.listening) aiListen(); }, 350);
+      else { AI.live = false; aiSetVoiceUI(""); }
+    } else aiSetVoiceUI("");
+  };
+  try { rec.start(); } catch (_) { AI.listening = false; aiSetVoiceUI(""); }
+}
+
+function aiToggleLive() {
+  if (AI.live) {
+    AI.live = false;
+    aiStopAudio();
+    return;
+  }
+  const key = (localStorage.getItem(AI_KEY_LS) || "").trim();
+  if (!key) {
+    const kb = $("#mc-ai-keybox"); if (kb) kb.classList.add("open");
+    AI.msgs.push({ role: "a", err: true, text: "Paste your free Gemini API key in ⚙ Key above first, then click 🎙️ Live Talk." });
+    aiRenderMsgs();
+    return;
+  }
+  AI.live = true;
+  AI.errCount = 0;
+  aiListen();
+}
+
+async function aiCallGemini(key, promptText, spoken) {
+  const sys = [
+    "You are Macro Cockpit AI — a concise, practical macro & index futures (NQ/ES) assistant.",
+    "Rules:",
+    "1. NEVER write long paragraphs or filler.",
+    "2. Reply in 3 to 5 crisp bullets max under ~110 words total (under ~70 words if voice mode).",
+    "3. Use exact section headers: **Direct Answer**, **Live Cockpit** (cite exact current numbers from context when relevant), and **NQ / ES Impact**.",
+    "4. Only expand further if the user explicitly asks for deep detail.",
+    spoken ? "Voice mode is active: keep numbers and wording super clean to hear aloud." : ""
+  ].filter(Boolean).join("\n");
+  const ctx = aiContext(window.__d);
+  const recent = AI.hist.slice(-6).map(h => ({ role: h.role === "u" ? "user" : "model", parts: [{ text: h.text }] }));
+  const contents = [...recent, { role: "user", parts: [{ text: `[LIVE COCKPIT SNAPSHOT]\n${ctx}\n\n[QUESTION]\n${promptText}` }] }];
+  let lastErr = "Gemini request failed";
+  for (const model of AI_MODELS) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: sys }] },
+        contents,
+        generationConfig: { temperature: 0.25, maxOutputTokens: 320 }
+      })
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const txt = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts
+        ? json.candidates[0].content.parts.map(p => p.text || "").join("").trim() : "";
+      if (txt) return txt;
+    } else {
+      let msg = `HTTP ${res.status}`;
+      try { const e = await res.json(); if (e && e.error && e.error.message) msg = e.error.message; } catch (_) {}
+      lastErr = msg;
+      if (res.status === 400 || res.status === 403) break;
+    }
+  }
+  throw new Error(lastErr);
+}
+
+async function aiAsk(q, opts = {}) {
+  const text = String(q || "").trim();
+  if (!text || AI.busy) return;
+  const key = (localStorage.getItem(AI_KEY_LS) || "").trim();
+  if (!key) {
+    const kb = $("#mc-ai-keybox"); if (kb) kb.classList.add("open");
+    AI.msgs.push({ role: "a", err: true, text: "No Gemini API key saved yet. Paste your key in **⚙ Key** (stored only in this browser) and ask again." });
+    aiRenderMsgs();
+    return;
+  }
+  if (AI.speaking) { try { window.speechSynthesis.cancel(); } catch (_) {} AI.speaking = false; }
+  AI.busy = true;
+  const sendBtn = $("#mc-ai-send"), inp = $("#mc-ai-in");
+  if (sendBtn) sendBtn.disabled = true;
+  if (inp) inp.value = "";
+  AI.msgs.push({ role: "u", text });
+  AI.msgs.push({ role: "a", text: "Checking live cockpit..." });
+  aiRenderMsgs();
+  aiSetVoiceUI("Thinking...", false);
+  try {
+    const ans = await aiCallGemini(key, text, !!opts.spoken || AI.live);
+    AI.msgs.pop();
+    AI.msgs.push({ role: "a", text: ans });
+    AI.hist.push({ role: "u", text }, { role: "m", text: ans });
+    if (AI.hist.length > 12) AI.hist = AI.hist.slice(-12);
+    aiRenderMsgs();
+    if (AI.live || opts.spoken) aiSpeak(ans);
+    else aiSetVoiceUI("");
+  } catch (err) {
+    AI.msgs.pop();
+    AI.msgs.push({ role: "a", err: true, text: `Gemini error: ${err.message}` });
+    aiRenderMsgs();
+    aiSetVoiceUI("");
+  } finally {
+    AI.busy = false;
+    if (sendBtn) sendBtn.disabled = false;
+  }
+}
+
+function aiSyncView() {
+  const ob = $("#mc-ai-open");
+  if (ob && !ob.dataset.wired) { ob.dataset.wired = "1"; ob.addEventListener("click", () => aiOpen(true)); }
+  const v = curView();
+  const lbl = (VIEWS.find(x => x[0] === v) || ["", v])[1];
+  const tb = $("#mc-ai-tab"); if (tb) tb.textContent = lbl;
+  const chips = $("#mc-ai-chips");
+  if (chips) {
+    const list = AI_CHIPS[v] || AI_CHIPS.today;
+    chips.innerHTML = list.map(q => `<button type="button" class="mc-ai-chip" data-aiq="${esc(q)}">${esc(q)}</button>`).join("");
+    chips.querySelectorAll("[data-aiq]").forEach(b => b.addEventListener("click", () => aiAsk(b.dataset.aiq)));
+  }
+}
+
+function aiOpen(flag) {
+  AI.open = flag == null ? !AI.open : !!flag;
+  const dr = $("#mc-ai-drawer");
+  if (dr) dr.classList.toggle("open", AI.open);
+  if (!AI.open && AI.live) { AI.live = false; aiStopAudio(); }
+  if (AI.open) { const inp = $("#mc-ai-in"); if (inp) setTimeout(() => inp.focus(), 180); }
+}
+
+(function aiMount() {
+  if ($("#mc-ai-drawer")) return;
+  const fab = document.createElement("button");
+  fab.id = "mc-ai-fab"; fab.type = "button"; fab.className = "mc-ai-fab";
+  fab.textContent = "✨ Ask AI";
+  fab.addEventListener("click", () => aiOpen(true));
+  document.body.appendChild(fab);
+
+  const dr = document.createElement("aside");
+  dr.id = "mc-ai-drawer"; dr.className = "mc-ai-drawer"; dr.setAttribute("aria-label", "Macro AI Assistant");
+  dr.innerHTML = `
+    <div class="mc-ai-head">
+      <div class="mc-ai-title"><span>✨ Macro AI</span><span class="chip" id="mc-ai-tab">Today</span></div>
+      <div class="mc-ai-hacts">
+        <button type="button" class="mc-ai-ib" id="mc-ai-live" title="Real-time continuous voice talk">🎙️ Live Talk</button>
+        <button type="button" class="mc-ai-ib" id="mc-ai-mute" title="Mute / unmute AI voice">🔊</button>
+        <button type="button" class="mc-ai-ib" id="mc-ai-keybtn" title="Set Gemini API key">⚙ Key</button>
+        <button type="button" class="mc-ai-ib" id="mc-ai-clr" title="Clear chat">Clear</button>
+        <button type="button" class="mc-ai-ib" id="mc-ai-close" title="Close">✕</button>
+      </div>
+    </div>
+    <div class="mc-ai-keybox" id="mc-ai-keybox">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span><b>Gemini API Key</b> (saved only in this browser)</span>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get free key ↗</a>
+      </div>
+      <div class="mc-ai-keyrow">
+        <input type="password" id="mc-ai-keyin" placeholder="Paste AIza... key here" autocomplete="off">
+        <button type="button" class="mc-ai-ib on" id="mc-ai-keysave">Save</button>
+        <button type="button" class="mc-ai-ib" id="mc-ai-keydel">Remove</button>
+      </div>
+    </div>
+    <div class="mc-ai-vbar" id="mc-ai-vbar">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0"><span class="mc-ai-pulse" id="mc-ai-dot"></span><span id="mc-ai-vtxt" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Listening...</span></div>
+      <button type="button" class="mc-ai-ib" id="mc-ai-stop">Stop</button>
+    </div>
+    <div class="mc-ai-chips" id="mc-ai-chips"></div>
+    <div class="mc-ai-log" id="mc-ai-log"></div>
+    <form class="mc-ai-foot" id="mc-ai-form">
+      <button type="button" class="mc-ai-ib" id="mc-ai-mic" title="Tap to speak once" style="padding:8px 10px">🎤</button>
+      <input type="text" class="mc-ai-in" id="mc-ai-in" placeholder="Ask about any chart, tail, rate, or NQ impact...">
+      <button type="submit" class="mc-ai-send" id="mc-ai-send">Ask</button>
+    </form>`;
+  document.body.appendChild(dr);
+
+  const saved = localStorage.getItem(AI_KEY_LS) || "";
+  if (saved) $("#mc-ai-keyin").value = saved;
+  $("#mc-ai-close").addEventListener("click", () => aiOpen(false));
+  $("#mc-ai-live").addEventListener("click", aiToggleLive);
+  $("#mc-ai-stop").addEventListener("click", () => {
+    if (AI.speaking) { try { window.speechSynthesis.cancel(); } catch (_) {} AI.speaking = false; if (AI.live) aiListen(); else aiSetVoiceUI(""); }
+    else { AI.live = false; aiStopAudio(); }
+  });
+  $("#mc-ai-mute").addEventListener("click", () => {
+    AI.muted = !AI.muted;
+    $("#mc-ai-mute").textContent = AI.muted ? "🔇" : "🔊";
+    if (AI.muted && window.speechSynthesis) try { window.speechSynthesis.cancel(); } catch (_) {}
+  });
+  $("#mc-ai-keybtn").addEventListener("click", () => $("#mc-ai-keybox").classList.toggle("open"));
+  $("#mc-ai-keysave").addEventListener("click", () => {
+    const v = ($("#mc-ai-keyin").value || "").trim();
+    if (!v) return;
+    localStorage.setItem(AI_KEY_LS, v);
+    $("#mc-ai-keybox").classList.remove("open");
+    AI.msgs.push({ role: "a", text: "API key saved in browser. Ask anything or click **🎙️ Live Talk**." });
+    aiRenderMsgs();
+  });
+  $("#mc-ai-keydel").addEventListener("click", () => {
+    localStorage.removeItem(AI_KEY_LS);
+    $("#mc-ai-keyin").value = "";
+    AI.msgs.push({ role: "a", text: "API key removed from this browser." });
+    aiRenderMsgs();
+  });
+  $("#mc-ai-clr").addEventListener("click", () => { AI.msgs = []; AI.hist = []; aiRenderMsgs(); });
+  $("#mc-ai-mic").addEventListener("click", () => {
+    if (AI.listening) { if (AI.rec) try { AI.rec.stop(); } catch (_) {} return; }
+    aiListen();
+  });
+  $("#mc-ai-form").addEventListener("submit", e => { e.preventDefault(); aiAsk($("#mc-ai-in").value); });
+  aiRenderMsgs();
+  aiSyncView();
+})();
 </script>
 </body>
 </html>
