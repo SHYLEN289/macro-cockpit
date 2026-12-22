@@ -1,8 +1,13 @@
 {
  "mode": "summary",
- "model": "gemini-3.8-flash",
- "generated_at": "2026-12-22 20:50 UTC",
- "errors": [],
+ "model": "gemini-flash-lite-latest",
+ "generated_at": "2026-12-22 20:53 UTC",
+ "errors": [
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out",
+  "Gemini gemini-3.6-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
+  "Gemini gemini-3.5-flash-lite (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
+  "Gemini gemini-flash-latest (pass 1): TimeoutError The read operation timed out"
+ ],
  "cockpit": {
   "as_of": "2026-12-22",
   "posture": "Normal",
@@ -30,12 +35,12 @@
   ]
  },
  "summary": {
-  "big_picture": "Escalating Middle East shipping strikes and a surge in crude oil are rekindling energy-driven inflation fears that keep 10-year Treasury yields pinned near 5.0%. Technology equities face acute downside pressure from Match Act export curbs and Nvidia's rating cut, cementing a strong bearish tilt for NQ while ES remains comparatively insulated.",
+  "big_picture": "Stricter chip-export controls and an S&P credit downgrade for Nvidia drag tech shares lower while Middle East shipping attacks spike crude oil, fueling inflation fears. Expect continued underperformance in NQ relative to ES as tech sentiment falters.",
   "session_brief": {
-   "headline_driver": "Tightened Match Act chip-export regulations and S&P's credit downgrade of Nvidia over senior management failures are driving broad tech liquidation, snapping a four-day advance.",
-   "overnight_fx": "Crude oil jumped over 3% to $84.49 on Middle East escalation, pushing gold to a three-week low as energy-led inflation fears lifted bond yields while the dollar softened slightly ahead of PCE.",
-   "what_changed_today": "Geopolitical tensions deepened as Iran warned that deadly strikes in Iraq will not go unanswered, driving crude higher and intensifying inflation pressures.",
-   "key_risk": "Intraday geopolitical headline spikes in crude and defensive de-risking ahead of tomorrow's 8:30 am ET PCE inflation print (consensus 0.2%)."
+   "headline_driver": "Nvidia shares extend losses following an S&P credit rating cut on management failure and severe new chip-export restrictions.",
+   "overnight_fx": "The US dollar slips ahead of upcoming PCE inflation data while gold hovers near a three-week low on energy-driven yield pressures.",
+   "what_changed_today": "S&P downgraded Nvidia's credit rating, adding fundamental weight to the tech selloff alongside the passage of the Match Act export curbs.",
+   "key_risk": "Upcoming PCE inflation data scheduled for tomorrow at 8:30 am ET (estimated at 0.2%)."
   },
   "watch_tickers": [
    "NQ",
@@ -43,7 +48,8 @@
    "NVDA",
    "WTI",
    "10Y",
-   "DXY"
+   "DXY",
+   "VIX"
   ],
   "sections": [
    {
@@ -51,17 +57,16 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Nvidia Downgraded by S&P on Management Failure as Chip Restrictions Bite",
+      "title": "Nvidia Downgraded by S&P Amid Stricter Chip Export Restrictions",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "NVDA",
-       "NQ",
-       "ES"
+       "NQ"
       ],
-      "what_changed": "S&P cut Nvidia's credit rating citing senior management failure, compounding sharp equity losses following the passage of the Match Act's strict semiconductor export rules.",
-      "nq_es": "NQ is heavily lagging ES (-1.44% vs -0.49%) as heavy semiconductor weighting transmits outsized losses straight into the tech index.",
-      "approach": "Fade early NQ relief rallies as long as semiconductor leadership trades under export restriction and credit overhang.",
+      "what_changed": "S&P cut Nvidia's credit rating on senior management failure as the Match Act and new chip rules pressure tech stocks.",
+      "nq_es": "Highly detrimental to NQ due to heavy semiconductor concentration, while ES remains buffered by other sectors.",
+      "approach": "Wait for downside exhaustion in NVDA before attempting any long scalps in NQ.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-22T20:21:24+00:00",
@@ -85,10 +90,10 @@
         "ts": "2026-12-22T19:45:00+00:00"
        },
        {
-        "title": "Wall St retreats on chip-export curbs, Nvidia extends losses on S&P move",
-        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T18:22:52+00:00"
+        "title": "Nvidia and other chip stocks slide after the Match Act passes. China\u2019s next move is the big question.",
+        "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNTlJJV2NUVzYzdEtZcXE5eVRJZ0R5SGp6bjFteTEwc1IyZFlYSEs4VDR0QXNwX3FRMmIzbWVRbXQ2UG1tNkhHVUV6WHRoemZBaDlIbUtqVFBzRUc0Vm02eTBJMEQyUExKUGxySm5PNkVSdld1SHpYQ3dBbmx3ZFNBem5WOE5GSTk0YkQ0S2p4YUFhSW9jRzlZcUlTbXA1a09EbTBwdGR4Nm5hMW1WV0FkSlFaeE42ZEdobHBMRjRPc0wyejA2S00teXU3SGk1TG44?oc=5",
+        "source": "MarketWatch",
+        "ts": "2026-12-22T18:10:00+00:00"
        }
       ]
      }
@@ -99,22 +104,26 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Crude Oil Spikes Over 3% on Escalating Middle East Shipping Attacks",
+      "title": "Crude Oil Spikes on Escalating Middle East Shipping Attacks",
       "impact": "high",
-      "is_new": true,
+      "is_new": false,
       "assets": [
        "WTI",
-       "10Y",
-       "ES",
-       "NQ"
+       "10Y"
       ],
-      "what_changed": "WTI crude rallied over 3% to $84.49 after shipping risks escalated and Iran warned an attack that killed Iranians in Iraq will not go unanswered.",
-      "nq_es": "Rising oil provides relative breadth support to ES energy shares while hammering growth and long-duration multiples in NQ.",
-      "approach": "Watch for resistance near $85 WTI; sustained acceptance above this level will accelerate pressure on index futures.",
-      "horizon": "both",
+      "what_changed": "Oil prices jumped more than 3% as Middle East shipping risks escalate, reviving energy-driven inflation fears and pinning 10Y yields above 5%.",
+      "nq_es": "Both indexes face margin compression from higher energy input costs, but growth-heavy NQ suffers more from elevated discount rates.",
+      "approach": "Monitor WTI strength and 10Y yields at 4.98% for macro risk-off triggers.",
+      "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-22T20:10:00+00:00",
       "links": [
+       {
+        "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
+        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPeWdVZTlkWTFLOXZSNWRiWElGeTFSSjViMGRXbzZxbk9lUVdvMG1vaDF4ZmdRY0lFTy1vSUoyck9rczlNa0pmZzZ4MmUwMDRpTzZtNTltY2hXcktUWExJbjg3WGt3TnpqUTlUa1Z6TkhyOGVpSW5FZHFlUFlEa1pCUkVCY1B3NGJfcWI4bGp30gGTAUFVX3lxTE03Q3ZuNVpvdUdGTnVLX3kteHdoQkZvR3kzQ25OWkxRbzdvWHZvcDgwOFRvZkNKaHhXUGJCbXBrOUdQX01fNHJDT3V4eXplck9VMGhWMllTclN0TnVNR2h6S1ZGQUFZX2p3SHdrTDBqZGZBVGxQNlVwbXBCTHE3bldwLU04Z1hwbHZZOXltNHR1ZmVSRQ?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-22T08:42:47+00:00"
+       },
        {
         "title": "Oil Prices Rise as Middle East Shipping Risks Escalate",
         "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNOE95TlZNZHJDdm1xUEZ5YW1NeXJyQ05Da2NDNmtOTkRGWm91aHpYdGxnRkh0bGlIS3pGaEFDcVloUUE2RDlUVnFDTW44T1ZleC1jT2FDYldjZl9WaFJqNEx2VlAyYTdJQ0doWTZxekJHRVFUVnR5b3JYMHBOZlJ5Nnp5d2dBR01xVTlYR1hjNFZMaEZpRnV4NmtWQjNlZjVEblFLYjluTm9yNzhkaXJ4NzR1aGwwZmIxMlpQNA?oc=5",
@@ -126,113 +135,6 @@
         "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxQWmZZeFBxZ1VIQVVBSk1CLTk4eTVNWnBrRi1oX2JFLU5vYUVpbS12QmxFVHBSTklEcm9haFVjQ0tSa1JhaDNGMEFBUC1rdHdId0otTDJfVzJ1ZlNuNzRucEdCa1B0RHNkWXEzUjBSU0MyOEIyT0pPS2o5Z0ZiQ3F1QmVDSUhpQ0RyenlKV0MzcjIxUmVFYk9nX1BaOVNyREZhemFWNHhYaGF6ZGM?oc=5",
         "source": "Reuters",
         "ts": "2026-12-22T19:04:58+00:00"
-       },
-       {
-        "title": "Iran says attack that killed Iranians in Iraq will not go unanswered",
-        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOa2RzdTZDWG50MlRZNURSSUQ1UlNuWWI4aEhjV0FJbFdnZ1pqSldJa3BxRHk0cGtuUV96WFY5T3pMOXFlTE1oYWxZMUFXRlBJZS1vNWpNUlJxOG13QXBWb2QxUzF6TEVrbldCN0N3VzRfSDJwb29jNmN0VlhHVjFWalBod0VDY3RJaE8tR21GMDNHNHZzRWdQM2g2RGJBOFlaNFRtUzRlUklqMW1KQlE?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:01:37+00:00"
-       },
-       {
-        "title": "Stocks slide as AI sentiment falters again, Middle East attacks push up oil prices",
-        "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcVM3V3BVbUxUZ3VzVW1Pdm9lN2d1QTNScGdsVTFZajg0OHQ1R0lJWkJWTTNPZHptbGhkYXZnZzJXQjVmcVJsODNzRTVyUVpYNEZvUmotVk95VGI1dGxJUE52WWNwZ1NzbG1sM1hpQnNnMjl3amNMMnJ3VTQ2TXZrbXVjVQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T18:40:48+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "fed",
-    "title": "Fed and rates",
-    "items": [
-     {
-      "title": "10-Year Yield Remains Pinned Near 5% on Energy-Driven Inflation Concerns",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "10Y",
-       "NQ",
-       "ES"
-      ],
-      "what_changed": "Benchmark 10-year Treasury yields are holding firm at 4.98% as the crude rally stokes persistent inflation worries ahead of crucial PCE data.",
-      "nq_es": "Yields near 5% act as a firm ceiling on NQ valuation expansion, keeping the growth complex in a persistent headwind posture.",
-      "approach": "Respect 5.00% on the 10-year yield; a sustained breakout above will trigger fast programmatic selling across NQ.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T19:42:37+00:00",
-      "links": [
-       {
-        "title": "Gold hits more than three-week low as energy-driven inflation fears lift yields",
-        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaGZqSGY4T3pzcTlKdWZsbHE5S3hvY1ZHaWcxQzdBZUoyZVoyTC04aWVsUXk4cVNkeld1TklNWHdpenJpVTdfN0tmS3J2Unh0UEcwMXhBUTE1ZS04WnlBVTVkWkZSQndlSmc3eW4zOWFwZ3FVZy1mY2NYVkxXam9TRjRwTzJ1V01WZHR0Wk1mU1d1V3lWRXFDU2pGNFZjaXppMEZUX1dpUQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:42:37+00:00"
-       },
-       {
-        "title": "U.S. Treasury Yields Rise Following Flurry of Economic Data; Eurozone Yields Mixed",
-        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxQSFdPcFl3UlZ2NmtySkx5M21RVlU1WDc5OFAxNUplVDZSRFkyeGIwOU9tVDktek9ya1dFU2F5cWVvclN5bjRIU1p2RkNtUVBjYTZjM3pnZmM1bGpJWEpnamVxR2FzRXpPWjFZNWU3bno4S2FsblQzUk5jR2ZqdDJwek9XY1Z2S2l5NWtQREtYcTBob1g2OVZ0TWxqSGJYWDdmU094TXlzLXdranNJalFDV2dUNUxHLUx4RTY0dzRodDQzM0stY213VG1UUUk?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-22T10:39:58+00:00"
-       },
-       {
-        "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
-        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPeWdVZTlkWTFLOXZSNWRiWElGeTFSSjViMGRXbzZxbk9lUVdvMG1vaDF4ZmdRY0lFTy1vSUoyck9rczlNa0pmZzZ4MmUwMDRpTzZtNTltY2hXcktUWExJbjg3WGt3TnpqUTlUa1Z6TkhyOGVpSW5FZHFlUFlEa1pCUkVCY1B3NGJfcWI4bGp30gGTAUFVX3lxTE03Q3ZuNVpvdUdGTnVLX3kteHdoQkZvR3kzQ25OWkxRbzdvWHZvcDgwOFRvZkNKaHhXUGJCbXBrOUdQX01fNHJDT3V4eXplck9VMGhWMllTclN0TnVNR2h6S1ZGQUFZX2p3SHdrTDBqZGZBVGxQNlVwbXBCTHE3bldwLU04Z1hwbHZZOXltNHR1ZmVSRQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-22T08:42:47+00:00"
-       },
-       {
-        "title": "Gold hits more than three-week low as oil-driven inflation fears lift yields",
-        "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQUzhsVDlzZzIza2pta21GR0xUNnVVSktaX2g1YVBRbFZCM1Y2N0N1YXU3cDFwYWFhWGNCVWROa2RPbjJiR0wxMHVLRXR3ampWYWFhNVlVbXBTUkRGb1RUNWw2bDRvYmNGV2V4ZWIzSDJKTVZwU3lwUTZPZFJQZ0JZbDR30gGHAUFVX3lxTE5FTlV6cVNDWm95MkFPSld0ZXZiMHpILXlqX09waEdtZVgxa1A4S3VuUk5hNmduaWlHVS15M1lmalptNUFlM2g1WTJnRldMaVAyTXdpU18yY2s3MlFmN2ZYZWRLZkZnYXo3d2FqOG9LLWk2Wjd0LUtETGVEcjNtY19SSWdRdm5sQQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-22T02:44:00+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "fx",
-    "title": "Global, FX and credit",
-    "items": [
-     {
-      "title": "Dollar Slips Ahead of PCE as Gold Hits Three-Week Low",
-      "impact": "low",
-      "is_new": true,
-      "assets": [
-       "DXY",
-       "ES"
-      ],
-      "what_changed": "The US dollar slipped slightly to 106.12 ahead of PCE inflation data, while gold fell to a three-week low under pressure from elevated bond yields.",
-      "nq_es": "A softening DXY provides minor relief to multinational ES corporate earnings, though broader risk appetite remains capped by yields.",
-      "approach": "Track DXY 106.00 for support; a clean break lower may offer temporary intraday stabilization for ES.",
-      "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-22T19:50:10+00:00",
-      "links": [
-       {
-        "title": "Dollar slips ahead of PCE inflation data",
-        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbXdoV0F4MER1Y2RROHMxRjRlY2R2VGhDTVlDMFQzMEdXclVDWDdiUEU0a2lHVTlDdFI4LUN6OUZjWTZUcFRjWnhQY3p5VGQ1dmwtVVk2LUJPa0RReW51UXdiQVlYdE5zYXRNY3d5T2lkbTVPWjFzUDBHaUpoVm40aE43aG1NR1NfaWFwWHQ3emw3Wm1JcmpqSEFsOGR2a0lp?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:50:10+00:00"
-       },
-       {
-        "title": "Dollar slips ahead of PCE inflation data",
-        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbXdoV0F4MER1Y2RROHMxRjRlY2R2VGhDTVlDMFQzMEdXclVDWDdiUEU0a2lHVTlDdFI4LUN6OUZjWTZUcFRjWnhQY3p5VGQ1dmwtVVk2LUJPa0RReW51UXdiQVlYdE5zYXRNY3d5T2lkbTVPWjFzUDBHaUpoVm40aE43aG1NR1NfaWFwWHQ3emw3Wm1JcmpqSEFsOGR2a0lp?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:50:10+00:00"
-       },
-       {
-        "title": "Gold hits more than three-week low as energy-driven inflation fears lift yields",
-        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaGZqSGY4T3pzcTlKdWZsbHE5S3hvY1ZHaWcxQzdBZUoyZVoyTC04aWVsUXk4cVNkeld1TklNWHdpenJpVTdfN0tmS3J2Unh0UEcwMXhBUTE1ZS04WnlBVTVkWkZSQndlSmc3eW4zOWFwZ3FVZy1mY2NYVkxXam9TRjRwTzJ1V01WZHR0Wk1mU1d1V3lWRXFDU2pGNFZjaXppMEZUX1dpUQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:42:37+00:00"
-       },
-       {
-        "title": "Gold Holds Loss as Rally in Crude Oil Revives Inflation Risks",
-        "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPYjZ3QWgyTU9pU3FtMHFCODREQThKempoNFBEZlBOc19vZHdNdnBmajg1X1BMX0NOcHF1MjRsVGVud0w3b01UUENhWE5xUGFKZ3B6c2d6OEZpNkUtNUpKNUVFQ3ItTUVidkJQdUJmbDR0RVRzeXlPRHE1YWEzcHYtdkFUYnE5N2xJSDRUakxLanZzYTk2MGdMQXlROHpNQzdOVEg0UVB4djc5X3RrXzMzWHN3?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T16:51:22+00:00"
        }
       ]
      }
@@ -243,31 +145,24 @@
     "title": "Economy and data",
     "items": [
      {
-      "title": "US Consumer Confidence Drops in December as Election Euphoria Fades",
+      "title": "Dollar Slips Ahead of Key PCE Inflation Data Release",
       "impact": "medium",
-      "is_new": false,
+      "is_new": true,
       "assets": [
-       "ES",
-       "NQ"
+       "DXY"
       ],
-      "what_changed": "Consumer confidence declined in December as post-midterm optimism evaporated, signaling potential softening in domestic household demand.",
-      "nq_es": "Deteriorating consumer sentiment weighs on ES consumer discretionary components and confirms broad economic deceleration.",
-      "approach": "Treat midday rallies as potential bull traps given cautious consumer macro data and the overhang of tomorrow's PCE.",
+      "what_changed": "The US dollar slips as markets position ahead of tomorrow morning's PCE inflation print.",
+      "nq_es": "A softer dollar provides minor relief to equities, though offset by sticky yields.",
+      "approach": "Do not front-run positions ahead of tomorrow's 8:30 am ET PCE release.",
       "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T18:03:08+00:00",
+      "tone": "neutral",
+      "ts": "2026-12-22T19:50:10+00:00",
       "links": [
        {
-        "title": "US consumer confidence falls in December as midterm elections euphoria fizzles",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPd2FDNmw4X3o1dkozdkt3ZWczZDA0QzVUQ1FEX2dVLVVuaDVrZzdHSmZfQThkRFBFaGY3dXA3RUZwcFVzVnN0OFlxaWFJWlFPRjdKeXNSYU1zTENwTWtpRHdwN1FkbE1FMHloYVkxVFdCY3JJRmlSLWp3UF8yUjZ3aGdqZkV0V191c3IzbmpkaE9pUTNJQzV3NXpEczVsQzNOSG9ieUJTZ3RGXzR1QWw3c1FEODg?oc=5",
+        "title": "Dollar slips ahead of PCE inflation data",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbXdoV0F4MER1Y2RROHMxRjRlY2R2VGhDTVlDMFQzMEdXclVDWDdiUEU0a2lHVTlDdFI4LUN6OUZjWTZUcFRjWnhQY3p5VGQ1dmwtVVk2LUJPa0RReW51UXdiQVlYdE5zYXRNY3d5T2lkbTVPWjFzUDBHaUpoVm40aE43aG1NR1NfaWFwWHQ3emw3Wm1JcmpqSEFsOGR2a0lp?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-22T18:03:08+00:00"
-       },
-       {
-        "title": "Christmas tree indicator points to cautious consumer spending",
-        "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNcjRwbXdIa1pkVnpvcVNQNkdVZE9xYXV4RG9XeUR2SXc3aDhYMGxIUUVzYmRYb0RYcXJ3Q2FFNUtwOTQteE9MZUt4TjdZNDV6TFRVT0E4N2RKcDg5WHdndXcza0ZvTHhyOWFmUG1YMTlVNnFNR2FZZ2c1YTBqQlY4SjE1M29jd9IBiwFBVV95cUxOa1BMNjFPbkpYa25tOTV6ZUlqQlVPTk81SE0zeFd3S3lnYWQ1Z0M3MlQ1R21fazJJc011TWZDYU9vc05XdGYyZjluTkMwcGxGcHZWaHJWNEhVdzdiVzZITzVmcE1MRGV3REhaSFVqdmk1c1ZGNHpyTktZcHEzNV9xRTItbmg2bkhTczVV?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-21T18:50:52+00:00"
+        "ts": "2026-12-22T19:50:10+00:00"
        }
       ]
      }
@@ -276,7 +171,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-22 20:50 UTC",
+ "summary_at": "2026-12-22 20:53 UTC",
  "headlines": [
   {
    "id": "fed",
