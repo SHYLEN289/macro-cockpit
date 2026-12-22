@@ -1,26 +1,30 @@
 {
  "mode": "summary",
- "model": "gemini-3.8-flash",
- "generated_at": "2026-12-22 22:14 UTC",
- "errors": [],
+ "model": "gemini-3.5-flash-lite",
+ "generated_at": "2026-12-22 23:09 UTC",
+ "errors": [
+  "News feed failed (macro/Google News): HTTPError HTTP Error 429: Too Many Requests",
+  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are",
+  "Gemini gemini-3.6-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+ ],
  "cockpit": {
   "as_of": "2026-12-22",
   "posture": "Normal",
   "regime": "risk-on",
   "nq": {
-   "price": 27770.5,
-   "d1": -1.44,
+   "price": 27882.25,
+   "d1": -1.05,
    "tilt": "Headwind"
   },
   "es": {
-   "price": 7378.5,
-   "d1": -0.49,
+   "price": 7390.75,
+   "d1": -0.32,
    "tilt": "Neutral"
   },
-  "y10": "4.98%",
-  "dxy": 106.12,
-  "wti": 84.49,
-  "vix": 17.42,
+  "y10": "5.02%",
+  "dxy": 106.13,
+  "wti": 84.52,
+  "vix": 17.35,
   "vix_state": "contango",
   "hy_bp": 357,
   "net_liq_tn": 5.89,
@@ -30,21 +34,21 @@
   ]
  },
  "summary": {
-  "big_picture": "Escalating Middle East shipping disruptions have propelled crude oil up over 3%, reviving energy-driven inflation fears and pinning the 10-year yield near 5%. With Nvidia extending losses after an S&P credit rating cut and Anthropic's rout pressuring AI sentiment, NQ faces persistent downside pressure and should continue underperforming ES.",
+  "big_picture": "Stricter semiconductor export curbs, an S&P credit downgrade for Nvidia, and escalating Middle East shipping risks driving oil higher are putting persistent downward pressure on equities. Expect NQ to continue underperforming ES during the session as tech sentiment and elevated yields near 5% weigh heavily.",
   "session_brief": {
-   "headline_driver": "Crude oil jumped more than 3% alongside escalating Middle East attacks, driving gold to a three-week low and lifting yields while Nvidia slumped on an S&P credit downgrade.",
-   "overnight_fx": "The U.S. dollar softened ahead of PCE inflation data, while the Bank of Japan's underlying inflation indicator surged to a three-year high.",
-   "what_changed_today": "Anthropic's Nasdaq-inclusion rout worsened and U.S. consumer confidence declined in December, snapping four days of equity advances.",
-   "key_risk": "Accelerating energy prices reigniting inflation anxieties ahead of tomorrow's 8:30 am ET PCE release (consensus 0.2%)."
+   "headline_driver": "Nvidia faces a one-notch S&P credit downgrade amid senior management governance concerns and tighter chip-export restrictions.",
+   "overnight_fx": "The US dollar slips to 106.13 ahead of the upcoming PCE inflation data, while gold falls to a three-week low on energy-driven inflation fears.",
+   "what_changed_today": "Fresh semiconductor export curbs and the Match Act passage have triggered a sharp slide in chip stocks, snapping the prior four-day equity advance.",
+   "key_risk": "Upcoming PCE inflation data tomorrow at 8:30 am ET, estimated at 0.2%, posing an immediate catalyst for the 5.02% 10-year yield and index volatility."
   },
   "watch_tickers": [
    "NQ",
    "ES",
-   "NVDA",
-   "WTI",
    "10Y",
    "DXY",
-   "TSLA"
+   "WTI",
+   "NVDA",
+   "VIX"
   ],
   "sections": [
    {
@@ -52,21 +56,32 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Nvidia Downgraded by S&P as Chip Curbs Expand",
+      "title": "Nvidia Downgraded by S&P and Hit by New Chip Curbs",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "NVDA",
-       "NQ",
-       "ES"
+       "NQ"
       ],
-      "what_changed": "S&P cut Nvidia's credit rating by one notch citing senior management governance issues while the Match Act and stricter export controls pressured semiconductor shares.",
-      "nq_es": "Heavy semiconductor concentration creates an acute drag on NQ, cementing its severe relative lag versus ES.",
-      "approach": "Fade early relief rallies in NQ until NVDA establishes clear buy-side absorption.",
+      "what_changed": "S&P downgraded Nvidia by one notch citing management governance failures, alongside new chip-export restrictions and the passage of the Match Act.",
+      "nq_es": "Highly negative for NQ given heavy mega-cap tech weighting and direct semiconductor vulnerability compared to ES.",
+      "approach": "Wait for clear intraday stabilization levels on NVDA before attempting long setups in tech.",
       "horizon": "short",
       "tone": "bearish",
-      "ts": "2026-12-22T21:15:11+00:00",
+      "ts": "2026-12-22T22:45:00+00:00",
       "links": [
+       {
+        "title": "Nvidia and other chip stocks slide after the Match Act passes. China\u2019s next move is the big question.",
+        "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNTlJJV2NUVzYzdEtZcXE5eVRJZ0R5SGp6bjFteTEwc1IyZFlYSEs4VDR0QXNwX3FRMmIzbWVRbXQ2UG1tNkhHVUV6WHRoemZBaDlIbUtqVFBzRUc0Vm02eTBJMEQyUExKUGxySm5PNkVSdld1SHpYQ3dBbmx3ZFNBem5WOE5GSTk0YkQ0S2p4YUFhSW9jRzlZcUlTbXA1a09EbTBwdGR4Nm5hMW1WV0FkSlFaeE42ZEdobHBMRjRPc0wyejA2S00teXU3SGk1TG44?oc=5",
+        "source": "MarketWatch",
+        "ts": "2026-12-22T22:45:00+00:00"
+       },
+       {
+        "title": "S&P 500, Nasdaq end lower on chip-export curbs, Nvidia downgrade",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-22T21:27:42+00:00"
+       },
        {
         "title": "S&P downgrades Nvidia by one notch amid governance concerns, export scrutiny",
         "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNTHY0MV9sMHRpdVFMSUtKWl92cnpqSjJmc1dLVHVGN1dhLUNNNEpqMEY1eWxKaHowb3IwOW1Ha3lhQXVuUUp2LWpseHRHRVdlNDY2NUotX29YU0UtVlRTaHI1Zm1TR01uNkR0b2RESEF6ZG1hNWJrX1JSc2JNd1JPLTFPdGs?oc=5",
@@ -78,76 +93,6 @@
         "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxOZmQwS2djVjJiTjg5OS1fNllGT1BaQmtINnA3UU1mQ0oxaVYwZWlSV0pZcEJrRzZTSHhIMXp0eHNJM1dsVndHdDBxMlI2Tzc3amZ3TlBPRUNybklxdEh3X0JkQ3gxTnR2SzdEa3MwVXMwX1lsalh2MENodG55c1lpVXV0VHdJTjVEOGhTNDRfbmlVT1BFcWRYbml1SFNjSjktYTVyWlBFZzJmdy1DbE1NUUw5VQ?oc=5",
         "source": "Bloomberg.com",
         "ts": "2026-12-22T20:21:24+00:00"
-       },
-       {
-        "title": "Nvidia Downgrade, Chip-Trade Restrictions Weigh on Tech Stocks",
-        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxNNW1McVhOQTR4ZFJBWmVMeXJTNWxyanZlLUtYSEZpZm1oc1g4WF9ESFZ3SmpPMWEwMk9lUXo1QTVpZXEzNmFnY2FNU0ZfdUhYTFpJY096NlplU21xWDh0ODhrR3p4Wm9VZWczaXhCbG1haU1YdTdXRWdmRXhwdERiRGpweXFEejg1U3B2X0U2T3ptbEFodGhyeVdRbkF2SzlybFVqY0taZXVLdw?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-22T19:45:00+00:00"
-       },
-       {
-        "title": "Wall St retreats on chip-export curbs, Nvidia extends losses on S&P move",
-        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T18:22:52+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Anthropic Post-Inclusion Rout Deepens Across AI Complex",
-      "impact": "medium",
-      "is_new": true,
-      "assets": [
-       "NQ"
-      ],
-      "what_changed": "Anthropic's post-Nasdaq-inclusion decline deepened, dragging down peripheral AI momentum names and growth tech.",
-      "nq_es": "Directly weighs on NQ tech multiples while leaving broader value components of ES largely untouched.",
-      "approach": "Avoid buying opening dips in speculative software and AI beta without volume stabilization.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T21:16:01+00:00",
-      "links": [
-       {
-        "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T21:16:01+00:00"
-       },
-       {
-        "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T21:16:01+00:00"
-       },
-       {
-        "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T21:16:01+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Tesla Autopilot Faces Scrutiny After Fatal Crash",
-      "impact": "low",
-      "is_new": true,
-      "assets": [
-       "TSLA",
-       "NQ",
-       "ES"
-      ],
-      "what_changed": "Another fatal Tesla crash involving Autopilot and a semi truck surfaced, reigniting regulatory scrutiny.",
-      "nq_es": "Imposes mild headline resistance on TSLA, exerting higher relative drag on NQ than ES.",
-      "approach": "Track TSLA intraday support to assess whether selling broadens across mega-caps.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T19:00:00+00:00",
-      "links": [
-       {
-        "title": "Another Fatal Tesla Crash Points to Autopilot Danger Around Semi Trucks",
-        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE16NzdrMER6OUxOSE03b3YyaEl5UGdxbUtkeDNpVndmM3cydUFUamd5TjhrMDRydUpZSXN4eHdxTXdvcmwtRnU0NzZHaTloZy1NUEpHcXBROHpBbFIxcnhzZGVxOVRMazQ1RW9qYzRuS1g?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T19:00:00+00:00"
        }
       ]
      }
@@ -158,17 +103,17 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Oil Spikes Over 3% on Middle East Shipping Strikes",
+      "title": "Middle East Shipping Disruptions Push Oil and Yields Higher",
       "impact": "high",
       "is_new": true,
       "assets": [
        "WTI",
-       "ES",
-       "NQ"
+       "10Y",
+       "ES"
       ],
-      "what_changed": "Crude oil rallied more than 3% toward $84.49 as Middle East shipping attacks intensified and Iran threatened retaliation for strikes in Iraq.",
-      "nq_es": "Spiking energy prices penalize duration-sensitive NQ valuations while ES benefits from relative energy sector insulation.",
-      "approach": "Watch WTI around $85.00; sustained crude expansion warrants maintaining a short NQ/long ES spread bias.",
+      "what_changed": "Escalating Middle East attacks and shipping risks pushed oil prices up over 3% to $84.52, holding the 10-year yield near 5.02%.",
+      "nq_es": "Acts as a broad headwind for ES and risk assets by reviving energy-driven inflation fears.",
+      "approach": "Monitor WTI intraday momentum and 10-year yield reactions for broader equity risk appetite.",
       "horizon": "short",
       "tone": "bearish",
       "ts": "2026-12-22T20:10:00+00:00",
@@ -186,12 +131,6 @@
         "ts": "2026-12-22T19:04:58+00:00"
        },
        {
-        "title": "Iran says attack that killed Iranians in Iraq will not go unanswered",
-        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOa2RzdTZDWG50MlRZNURSSUQ1UlNuWWI4aEhjV0FJbFdnZ1pqSldJa3BxRHk0cGtuUV96WFY5T3pMOXFlTE1oYWxZMUFXRlBJZS1vNWpNUlJxOG13QXBWb2QxUzF6TEVrbldCN0N3VzRfSDJwb29jNmN0VlhHVjFWalBod0VDY3RJaE8tR21GMDNHNHZzRWdQM2g2RGJBOFlaNFRtUzRlUklqMW1KQlE?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:01:37+00:00"
-       },
-       {
         "title": "Stocks slide as AI sentiment falters again, Middle East attacks push up oil prices",
         "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcVM3V3BVbUxUZ3VzVW1Pdm9lN2d1QTNScGdsVTFZajg0OHQ1R0lJWkJWTTNPZHptbGhkYXZnZzJXQjVmcVJsODNzRTVyUVpYNEZvUmotVk95VGI1dGxJUE52WWNwZ1NzbG1sM1hpQnNnMjl3amNMMnJ3VTQ2TXZrbXVjVQ?oc=5",
         "source": "Reuters",
@@ -202,98 +141,20 @@
     ]
    },
    {
-    "id": "fed",
-    "title": "Fed and rates",
-    "items": [
-     {
-      "title": "Yields Hold Near 5% on Energy-Driven Inflation Threats",
-      "impact": "high",
-      "is_new": false,
-      "assets": [
-       "10Y",
-       "NQ",
-       "ES"
-      ],
-      "what_changed": "The 10-year Treasury yield hovered around 4.98% as crude-driven inflation risks pushed gold to a three-week low ahead of PCE data.",
-      "nq_es": "Sticky yields near 5% cap multiple expansion for NQ while keeping ES rangebound.",
-      "approach": "Treat 5.00% on the 10-year as the key pivot; trading above it invalidates long NQ breakout setups.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T19:42:37+00:00",
-      "links": [
-       {
-        "title": "Gold hits more than three-week low as energy-driven inflation fears lift yields",
-        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaGZqSGY4T3pzcTlKdWZsbHE5S3hvY1ZHaWcxQzdBZUoyZVoyTC04aWVsUXk4cVNkeld1TklNWHdpenJpVTdfN0tmS3J2Unh0UEcwMXhBUTE1ZS04WnlBVTVkWkZSQndlSmc3eW4zOWFwZ3FVZy1mY2NYVkxXam9TRjRwTzJ1V01WZHR0Wk1mU1d1V3lWRXFDU2pGNFZjaXppMEZUX1dpUQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:42:37+00:00"
-       },
-       {
-        "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
-        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPeWdVZTlkWTFLOXZSNWRiWElGeTFSSjViMGRXbzZxbk9lUVdvMG1vaDF4ZmdRY0lFTy1vSUoyck9rczlNa0pmZzZ4MmUwMDRpTzZtNTltY2hXcktUWExJbjg3WGt3TnpqUTlUa1Z6TkhyOGVpSW5FZHFlUFlEa1pCUkVCY1B3NGJfcWI4bGp30gGTAUFVX3lxTE03Q3ZuNVpvdUdGTnVLX3kteHdoQkZvR3kzQ25OWkxRbzdvWHZvcDgwOFRvZkNKaHhXUGJCbXBrOUdQX01fNHJDT3V4eXplck9VMGhWMllTclN0TnVNR2h6S1ZGQUFZX2p3SHdrTDBqZGZBVGxQNlVwbXBCTHE3bldwLU04Z1hwbHZZOXltNHR1ZmVSRQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-22T08:42:47+00:00"
-       },
-       {
-        "title": "Gold hits more than three-week low as energy-driven inflation fears lift yields",
-        "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaGZqSGY4T3pzcTlKdWZsbHE5S3hvY1ZHaWcxQzdBZUoyZVoyTC04aWVsUXk4cVNkeld1TklNWHdpenJpVTdfN0tmS3J2Unh0UEcwMXhBUTE1ZS04WnlBVTVkWkZSQndlSmc3eW4zOWFwZ3FVZy1mY2NYVkxXam9TRjRwTzJ1V01WZHR0Wk1mU1d1V3lWRXFDU2pGNFZjaXppMEZUX1dpUQ?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T19:42:37+00:00"
-       },
-       {
-        "title": "10-year yield remains above 5% as investors look ahead to a key inflation gauge",
-        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPeWdVZTlkWTFLOXZSNWRiWElGeTFSSjViMGRXbzZxbk9lUVdvMG1vaDF4ZmdRY0lFTy1vSUoyck9rczlNa0pmZzZ4MmUwMDRpTzZtNTltY2hXcktUWExJbjg3WGt3TnpqUTlUa1Z6TkhyOGVpSW5FZHFlUFlEa1pCUkVCY1B3NGJfcWI4bGp30gGTAUFVX3lxTE03Q3ZuNVpvdUdGTnVLX3kteHdoQkZvR3kzQ25OWkxRbzdvWHZvcDgwOFRvZkNKaHhXUGJCbXBrOUdQX01fNHJDT3V4eXplck9VMGhWMllTclN0TnVNR2h6S1ZGQUFZX2p3SHdrTDBqZGZBVGxQNlVwbXBCTHE3bldwLU04Z1hwbHZZOXltNHR1ZmVSRQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-22T08:42:47+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
     "id": "econ",
     "title": "Economy and data",
     "items": [
      {
-      "title": "Consumer Confidence Slides in December as Optimism Fades",
-      "impact": "medium",
-      "is_new": true,
-      "assets": [
-       "ES",
-       "NQ"
-      ],
-      "what_changed": "U.S. consumer confidence fell in December as post-midterm election optimism dissipated.",
-      "nq_es": "Softening consumer sentiment targets cyclical components within ES while dampening general macro risk appetite.",
-      "approach": "Observe ES breadth at the cash open to see if cyclical weakness spills into defensive sectors.",
-      "horizon": "short",
-      "tone": "bearish",
-      "ts": "2026-12-22T18:03:08+00:00",
-      "links": [
-       {
-        "title": "US consumer confidence falls in December as midterm elections euphoria fizzles",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPd2FDNmw4X3o1dkozdkt3ZWczZDA0QzVUQ1FEX2dVLVVuaDVrZzdHSmZfQThkRFBFaGY3dXA3RUZwcFVzVnN0OFlxaWFJWlFPRjdKeXNSYU1zTENwTWtpRHdwN1FkbE1FMHloYVkxVFdCY3JJRmlSLWp3UF8yUjZ3aGdqZkV0V191c3IzbmpkaE9pUTNJQzV3NXpEczVsQzNOSG9ieUJTZ3RGXzR1QWw3c1FEODg?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-22T18:03:08+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "id": "fx",
-    "title": "Global, FX and credit",
-    "items": [
-     {
-      "title": "Dollar Softens Ahead of PCE as BOJ Inflation Climbs",
+      "title": "US Consumer Confidence Falls as PCE Inflation Data Looms",
       "impact": "medium",
       "is_new": true,
       "assets": [
        "DXY",
-       "ES",
-       "NQ"
+       "10Y"
       ],
-      "what_changed": "DXY consolidated near 106.12 ahead of PCE figures while the BOJ inflation trend gauge hit a three-year peak.",
-      "nq_es": "Dollar weakness provides mild baseline support for multinational ES earnings, though rising yields cap gains.",
-      "approach": "Monitor DXY 106.00 for support ahead of tomorrow morning's PCE print.",
+      "what_changed": "US consumer confidence fell in December as midterm elections euphoria fizzled, with the dollar slipping ahead of tomorrow's PCE inflation print.",
+      "nq_es": "Neutral for intraday index direction, but sets a cautious tone ahead of tomorrow's 8:30 am ET inflation catalyst.",
+      "approach": "Keep risk exposure controlled and respect pre-data positioning ranges.",
       "horizon": "short",
       "tone": "neutral",
       "ts": "2026-12-22T19:50:10+00:00",
@@ -305,22 +166,10 @@
         "ts": "2026-12-22T19:50:10+00:00"
        },
        {
-        "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest in Three Years",
-        "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWWx3WDJYdXQyVzgtSW52d1BjaFR4cDZ5WDlrWjdHQlo2enZjcGM3SkQtWGE1bnRMaTdyZ0RpejhHNl81TTE5VjgwdzU1OHFzOEY3OTE0S1ZxNFQ2NEp1NWJqNF83cnBOMlFNLTBUUGhXNFB2WDlEZHN4ZzlubE1Gd0FxWkJPTUR5Nk5EWVktRnMxTW01ZnBaUEt0a04yNHRpdlQ4NzhuWlQ3NUtmclNMWHhiMFBkdGVFbV96bDFR?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T07:31:00+00:00"
-       },
-       {
-        "title": "Dollar slips ahead of PCE inflation data",
-        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbXdoV0F4MER1Y2RROHMxRjRlY2R2VGhDTVlDMFQzMEdXclVDWDdiUEU0a2lHVTlDdFI4LUN6OUZjWTZUcFRjWnhQY3p5VGQ1dmwtVVk2LUJPa0RReW51UXdiQVlYdE5zYXRNY3d5T2lkbTVPWjFzUDBHaUpoVm40aE43aG1NR1NfaWFwWHQ3emw3Wm1JcmpqSEFsOGR2a0lp?oc=5",
+        "title": "US consumer confidence falls in December as midterm elections euphoria fizzles",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPd2FDNmw4X3o1dkozdkt3ZWczZDA0QzVUQ1FEX2dVLVVuaDVrZzdHSmZfQThkRFBFaGY3dXA3RUZwcFVzVnN0OFlxaWFJWlFPRjdKeXNSYU1zTENwTWtpRHdwN1FkbE1FMHloYVkxVFdCY3JJRmlSLWp3UF8yUjZ3aGdqZkV0V191c3IzbmpkaE9pUTNJQzV3NXpEczVsQzNOSG9ieUJTZ3RGXzR1QWw3c1FEODg?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-22T19:50:10+00:00"
-       },
-       {
-        "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest in Three Years",
-        "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWWx3WDJYdXQyVzgtSW52d1BjaFR4cDZ5WDlrWjdHQlo2enZjcGM3SkQtWGE1bnRMaTdyZ0RpejhHNl81TTE5VjgwdzU1OHFzOEY3OTE0S1ZxNFQ2NEp1NWJqNF83cnBOMlFNLTBUUGhXNFB2WDlEZHN4ZzlubE1Gd0FxWkJPTUR5Nk5EWVktRnMxTW01ZnBaUEt0a04yNHRpdlQ4NzhuWlQ3NUtmclNMWHhiMFBkdGVFbV96bDFR?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-22T07:31:00+00:00"
+        "ts": "2026-12-22T18:03:08+00:00"
        }
       ]
      }
@@ -329,7 +178,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-22 22:14 UTC",
+ "summary_at": "2026-12-22 23:09 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -388,12 +237,6 @@
      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxQVzMxdUZabDhHRUlxMG4wWTI1d1Q2UzRyZlRPSnozakFyRjZ0cHI2Zm5Bakc4dFdwU0JnNGFEYjlvVmVUM3c5THlWdUhiTDh3NjFkYWJuU0R5WVR4U0I4SFJlQTN4dFVFQTNRVEEzMDRWcE9USW1FdnEyT09kZ2tmQy1pMlBnZmJXNXo5QmxsWnFtX21td0V4NE4tMkFUTnpqMFE?oc=5",
      "source": "Reuters",
      "ts": "2026-12-21T19:18:35+00:00"
-    },
-    {
-     "title": "NY Fed survey finds wage needed to accept new job at record high",
-     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxQLUY4Ym9VM1FQNWpueXRCZXlaSExORWRnbDJWaGdGMjVscG9iUlpKOHU1d2Q4QkowbTdtdUVZMm5ycWFvS0NyNzN2aWJRVXNwTXVfUmd5cWFHMXZVTDJHaS0xV2pJNTctMTYweEZwOE5wZlM4dmY2UldLc0Y2eDdoWnc0WTlBRy1DREViOGZoeWw5WXRqSldYeFpvanNhT1ZYVVgzMHhSS193aVEtdXc?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-21T18:29:58+00:00"
     }
    ]
   },
@@ -462,7 +305,7 @@
      "ts": "2026-12-22T08:17:02+00:00"
     },
     {
-     "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest in Three Years",
+     "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest Since 2023",
      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWWx3WDJYdXQyVzgtSW52d1BjaFR4cDZ5WDlrWjdHQlo2enZjcGM3SkQtWGE1bnRMaTdyZ0RpejhHNl81TTE5VjgwdzU1OHFzOEY3OTE0S1ZxNFQ2NEp1NWJqNF83cnBOMlFNLTBUUGhXNFB2WDlEZHN4ZzlubE1Gd0FxWkJPTUR5Nk5EWVktRnMxTW01ZnBaUEt0a04yNHRpdlQ4NzhuWlQ3NUtmclNMWHhiMFBkdGVFbV96bDFR?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-22T07:31:00+00:00"
@@ -478,12 +321,6 @@
      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPamJVSnFUZ0dnX2REZlFSVURwYkdYUzJ6SXo3c0VxNGtVV013R1gtZl9WclNoNXZwZ1RKYjF0X1dhakluQzVNZEtZdmJTQzc0U0xVeDJLYXctWURXUFJuU2tyekRHeUVKUkZtOVF1ZWI3WU80VGI4NUVfR0FLU1VwTlNMX1pJZ2Rw0gGOAUFVX3lxTE1ZbXd3cUcya3NWaGlZZ3RLalFaY3hTZkkzYklzUzRsbDlySTNjclBRYm1aWFVmdnhNcXhSdVRFVHhsQnV2dWdkcGVBV3hibHFkamhDZVVxOUt4bm4xVjFqWGNPUTFPbEZ0LW9pc2V3V3RjUUVDNFhXWWd3Z3U2ejhEaTVBWjJZTnNEZC1zaGc?oc=5",
      "source": "CNBC",
      "ts": "2026-12-21T21:13:10+00:00"
-    },
-    {
-     "title": "Christmas tree indicator points to cautious consumer spending",
-     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNcjRwbXdIa1pkVnpvcVNQNkdVZE9xYXV4RG9XeUR2SXc3aDhYMGxIUUVzYmRYb0RYcXJ3Q2FFNUtwOTQteE9MZUt4TjdZNDV6TFRVT0E4N2RKcDg5WHdndXcza0ZvTHhyOWFmUG1YMTlVNnFNR2FZZ2c1YTBqQlY4SjE1M29jd9IBiwFBVV95cUxOa1BMNjFPbkpYa25tOTV6ZUlqQlVPTk81SE0zeFd3S3lnYWQ1Z0M3MlQ1R21fazJJc011TWZDYU9vc05XdGYyZjluTkMwcGxGcHZWaHJWNEhVdzdiVzZITzVmcE1MRGV3REhaSFVqdmk1c1ZGNHpyTktZcHEzNV9xRTItbmg2bkhTczVV?oc=5",
-     "source": "CNBC",
-     "ts": "2026-12-21T18:50:52+00:00"
     }
    ]
   },
@@ -491,6 +328,12 @@
    "id": "fx",
    "title": "Global, FX and credit",
    "headlines": [
+    {
+     "title": "Gold Holds Loss as Rally in Crude Oil Revives Inflation Risks",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPYjZ3QWgyTU9pU3FtMHFCODREQThKempoNFBEZlBOc19vZHdNdnBmajg1X1BMX0NOcHF1MjRsVGVud0w3b01UUENhWE5xUGFKZ3B6c2d6OEZpNkUtNUpKNUVFQ3ItTUVidkJQdUJmbDR0RVRzeXlPRHE1YWEzcHYtdkFUYnE5N2xJSDRUakxLanZzYTk2MGdMQXlROHpNQzdOVEg0UVB4djc5X3RrXzMzWHN3?oc=5",
+     "source": "Bloomberg.com",
+     "ts": "2026-12-22T22:02:01+00:00"
+    },
     {
      "title": "Dollar slips ahead of PCE inflation data",
      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxQbXdoV0F4MER1Y2RROHMxRjRlY2R2VGhDTVlDMFQzMEdXclVDWDdiUEU0a2lHVTlDdFI4LUN6OUZjWTZUcFRjWnhQY3p5VGQ1dmwtVVk2LUJPa0RReW51UXdiQVlYdE5zYXRNY3d5T2lkbTVPWjFzUDBHaUpoVm40aE43aG1NR1NfaWFwWHQ3emw3Wm1JcmpqSEFsOGR2a0lp?oc=5",
@@ -508,12 +351,6 @@
      "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxQOG8xVmYxSXB2OVp2N2dqdHB2LThMZURKazRzM3VtR1U1MUFEMzVMREJLV0V5WmVKelhFRTJ4Z2kwdW0wTDFIRU1uWmhvOE9YQ1I4SVVBLU9jTk1lSE1LNm5TWVhnbXVLM25VdWlnMjVtMC1Sd1NrZGs5OEh4S2g3bkIydVpMQnJ3a1dpMmpoSWthR3lTOGtDRkVMNXNfNDNKYTV2bld5TTRuQXRKMFZ5b0VCYm9vV3FJSXdFcG5mV2dfTVJYR0p3MU5Zcw?oc=5",
      "source": "Reuters",
      "ts": "2026-12-22T17:04:17+00:00"
-    },
-    {
-     "title": "Gold Holds Loss as Rally in Crude Oil Revives Inflation Risks",
-     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPYjZ3QWgyTU9pU3FtMHFCODREQThKempoNFBEZlBOc19vZHdNdnBmajg1X1BMX0NOcHF1MjRsVGVud0w3b01UUENhWE5xUGFKZ3B6c2d6OEZpNkUtNUpKNUVFQ3ItTUVidkJQdUJmbDR0RVRzeXlPRHE1YWEzcHYtdkFUYnE5N2xJSDRUakxLanZzYTk2MGdMQXlROHpNQzdOVEg0UVB4djc5X3RrXzMzWHN3?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T16:51:22+00:00"
     },
     {
      "title": "Dollar on Track for Best Year Since 2015",
@@ -540,7 +377,7 @@
      "ts": "2026-12-22T08:33:00+00:00"
     },
     {
-     "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest in Three Years",
+     "title": "BOJ\u2019s Indicator of Inflation Trend Hits Highest Since 2023",
      "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNWWx3WDJYdXQyVzgtSW52d1BjaFR4cDZ5WDlrWjdHQlo2enZjcGM3SkQtWGE1bnRMaTdyZ0RpejhHNl81TTE5VjgwdzU1OHFzOEY3OTE0S1ZxNFQ2NEp1NWJqNF83cnBOMlFNLTBUUGhXNFB2WDlEZHN4ZzlubE1Gd0FxWkJPTUR5Nk5EWVktRnMxTW01ZnBaUEt0a04yNHRpdlQ4NzhuWlQ3NUtmclNMWHhiMFBkdGVFbV96bDFR?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-22T07:31:00+00:00"
@@ -552,7 +389,7 @@
      "ts": "2026-12-22T02:48:00+00:00"
     },
     {
-     "title": "Dollar steadies ahead of this week's U.S. inflation data",
+     "title": "Dollar slips ahead of U.S. inflation data due out Wednesday",
      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPbE5JMUw0dkpBSm9sLVRPODFrNmo5YUt6Sy1nc2o4M1h2RGRtNEFGMm5tZ3B4cU1tck52X3ZZOC1fcms4ZlVIemlFV1ltNDkyWVhYelhDYlFuV21zS3l4SmFWUVRtQ2JmTVdnRDRXQzJiLVEwdnRPOGNZUXBhVWJXZTlR0gGHAUFVX3lxTE44QTZBczV4cTF5Umx4ejMtUUNCVklsUE9weFpXcWdKU00xQkh1UTJwMWduZzlKZE1qazhwNUJleEk5aFRNdFdKcTRZeHdRUS03VGZ3WENRdW83bzdFWTlROG5WSUhJSUwxRWR6VnU2TlRNR2szMjZZMW13UC1KQlJCdV8zMERNbw?oc=5",
      "source": "CNBC",
      "ts": "2026-12-22T01:50:00+00:00"
@@ -582,16 +419,34 @@
    "title": "Index heavyweights & semis",
    "headlines": [
     {
+     "title": "Nvidia and other chip stocks slide after the Match Act passes. China\u2019s next move is the big question.",
+     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNTlJJV2NUVzYzdEtZcXE5eVRJZ0R5SGp6bjFteTEwc1IyZFlYSEs4VDR0QXNwX3FRMmIzbWVRbXQ2UG1tNkhHVUV6WHRoemZBaDlIbUtqVFBzRUc0Vm02eTBJMEQyUExKUGxySm5PNkVSdld1SHpYQ3dBbmx3ZFNBem5WOE5GSTk0YkQ0S2p4YUFhSW9jRzlZcUlTbXA1a09EbTBwdGR4Nm5hMW1WV0FkSlFaeE42ZEdobHBMRjRPc0wyejA2S00teXU3SGk1TG44?oc=5",
+     "source": "MarketWatch",
+     "ts": "2026-12-22T22:45:00+00:00"
+    },
+    {
+     "title": "Trump leaves open whether he\u2019ll sign AI chip export control bill",
+     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNZURTZjVOZkdjZEJuclg3N3hlYzg3VlBrMVAzdEx6X3UzRi14VDlOUVVncThLZ0xYakl4eXpDbE1nWTF3U1dFUWN6d3ZicHNFZ09mSG9jVEJHa2k2TzdxcEY3S3RDdXJwUnlNVmhCUkxwMVlwNi1aUzBZeWczNFhaQjlrWVF5UXRwZWdmRdIBkgFBVV95cUxQalBOWUV1M09jWXc2cTR0VzZzb0liYVFQVE9iN1JJMC1hV0VUZVZRUHA0ZUZlVjRwcldfQ0REcWUyQ2pFX3JlUHFoc0JKZXVucGYyazd5QTh5TzcxdEpwanRuYWpqTDU3YjAxWmxHU3BGQk1sM0VPczEtYU43VmNFVVFmZzc4VVZlWW9ILUgtenZzdw?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-22T22:15:00+00:00"
+    },
+    {
+     "title": "S&P 500, Nasdaq end lower on chip-export curbs, Nvidia downgrade",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T21:27:42+00:00"
+    },
+    {
      "title": "US Stocks Set to Snap Four-Day Advance on Stricter Chip Rules",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNYlV1VHdpeGF1ZWhxR2hvRUVpRG8zMTNDTWgxQlEyN2pBM0NxSDEzMFdSUnlzQkM1SjlzLXlkV3hiUmJUZW4welczR3NvTkVwVEFJV2thVFNaWEJSZ2dNMkR4LUVrY2tXcTZUakh6VmJNSG1SelZGdmctX2NDYlBIUklyUlhyZTlMSWVzZXpDOERGNjBpNlZqTl9IbnFfOG55dFlMVlpLaktQcm1PbWkwaE9R?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-22T21:25:43+00:00"
     },
     {
-     "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T21:16:01+00:00"
+     "title": "What happens if Jensen Huang gets \u2018hit by a bus\u2019? Nvidia now has a partial answer on succession.",
+     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNeThTbFlQQkJGMnZ2WXlDNi1LNDJMNzFUSm9EX1JuWktqOUdxZjhUS0EzTEJLNWdZa1otbXRrZ1hpczFaV1I3LTJ4cklUMkVlemhoQV9NU2g0YTMxYl9icTMzVFJDOWJ5ODFpWTZZV0E4RHVCUEhMSEdSS3NocTdPajJnUmNBd0lvbGRpSkdEY2pNMGY0elN1Vkw3TkNIaWFmVi1RVlMxN2prZGcyN0pqZUp0NURFSEFfdWJ6bEtKeWhuUTRCdkJnNlo4NVpUT05z?oc=5",
+     "source": "MarketWatch",
+     "ts": "2026-12-22T21:18:00+00:00"
     },
     {
      "title": "S&P downgrades Nvidia by one notch amid governance concerns, export scrutiny",
@@ -642,28 +497,10 @@
      "ts": "2026-12-22T19:44:22+00:00"
     },
     {
-     "title": "Another Fatal Tesla Crash Points to Autopilot Danger Around Semi Trucks",
-     "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE16NzdrMER6OUxOSE03b3YyaEl5UGdxbUtkeDNpVndmM3cydUFUamd5TjhrMDRydUpZSXN4eHdxTXdvcmwtRnU0NzZHaTloZy1NUEpHcXBROHpBbFIxcnhzZGVxOVRMazQ1RW9qYzRuS1g?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T19:00:00+00:00"
-    },
-    {
-     "title": "How the US Is Tightening Its Squeeze on China\u2019s Chip Access",
-     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPYy1Za2I0clFubnhiMDBwNWN4QUVzOFF2WkdrRF9ZUzlTMnJkVnd1UHdjXzBnc19ySFBRbnNHZjlPZmlDb1ZQTUo4akV3ckVNcXR2cE8zTXdDal9FdVpDbkVCT1UySlRfcGVYVF9UbFlHcWhzNGpFOTFfRVF4aG84MzBReVVMa0pSV1NSZ3oxbFJMUWNvelA4NVVRZHpxWjhLUXdNaEhBT2VucUxrZmdCTlEzQzlTc2dWRWRMUVRGOUZxRlk?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T18:42:57+00:00"
-    },
-    {
-     "title": "Wall St retreats on chip-export curbs, Nvidia extends losses on S&P move",
-     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-22T18:22:52+00:00"
-    },
-    {
-     "title": "Nvidia and other chip stocks slide after the Match Act passes. China\u2019s next move is the big question.",
-     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNTlJJV2NUVzYzdEtZcXE5eVRJZ0R5SGp6bjFteTEwc1IyZFlYSEs4VDR0QXNwX3FRMmIzbWVRbXQ2UG1tNkhHVUV6WHRoemZBaDlIbUtqVFBzRUc0Vm02eTBJMEQyUExKUGxySm5PNkVSdld1SHpYQ3dBbmx3ZFNBem5WOE5GSTk0YkQ0S2p4YUFhSW9jRzlZcUlTbXA1a09EbTBwdGR4Nm5hMW1WV0FkSlFaeE42ZEdobHBMRjRPc0wyejA2S00teXU3SGk1TG44?oc=5",
-     "source": "MarketWatch",
-     "ts": "2026-12-22T18:10:00+00:00"
+     "title": "Microsoft Resolves Xbox Outage, Citing Server Issue",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxPdnNXRmtKZHZ3Z0t5SGUteFRSRTJfdEVZQXdHQXlNVWxVTk1PYlNpWFE0QW0wWE5oMXU5RXBGeWdLeTRpbXNEYWRYbXY5WWlHUl9tRnlMcHU0eXRKZGNnanl5ZEo1bm90TDJ0c3hjN1RmMTlTRUo4YnVPS3Q5RUphcEtRd3VZaGVtSUMyOEVybWhua0FkcjZvbzZFb29Wbzlm?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-22T19:22:00+00:00"
     }
    ]
   },
@@ -678,22 +515,16 @@
      "ts": "2026-12-22T21:17:32+00:00"
     },
     {
-     "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T21:16:01+00:00"
+     "title": "Iran says attack that killed Iranians in Iraq will not go unanswered",
+     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOa2RzdTZDWG50MlRZNURSSUQ1UlNuWWI4aEhjV0FJbFdnZ1pqSldJa3BxRHk0cGtuUV96WFY5T3pMOXFlTE1oYWxZMUFXRlBJZS1vNWpNUlJxOG13QXBWb2QxUzF6TEVrbldCN0N3VzRfSDJwb29jNmN0VlhHVjFWalBod0VDY3RJaE8tR21GMDNHNHZzRWdQM2g2RGJBOFlaNFRtUzRlUklqMW1KQlE?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T21:17:10+00:00"
     },
     {
      "title": "IMF approves $1.6 billion for Ukraine as Russian attacks strain economy",
      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQcXpsMVctUmc1Y1JEVlJZUEJsdHR2VXc1a2NkdUI2WFJnRThCTF9WOWthOEs3RFZtRFJlZ2R6MDA1QW9QTklsYlFUVmhQRElWYmZVc1E5MVBubUJyMXNOTlMzQ1dSSjFHRW5hd1hmdHcxcGhNbVBKa2FUNzVaRnF0aWRJaFpEaXhPZHFfOVV5QjREQk5ORFJsZkhBdU9pY1hxbkU0TWkxcW01Y1B1VlpxQw?oc=5",
      "source": "Reuters",
      "ts": "2026-12-22T21:00:30+00:00"
-    },
-    {
-     "title": "U.S. Natural Gas Futures Gain As Some Colder Weather Seen",
-     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOR0xiVlZnQnZDSXhkWGhQSE91WXNQdzhGTzh1RW1taTBSeTkxS2JpeURLZWFNRTRhNm1zdmM5cy1HN21zVk8yZFN2R2RSYmJCeWdKMDhjV2tESEhtWGR0S085cXFPRlRfUGdHWGRiZDN6NWhfVW1lYWR4dnN6ckxyeWgtdkVTZl9NcDlPSUVvRmhibFRURmxfQk42em1UczVZS1E?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-22T20:31:00+00:00"
     },
     {
      "title": "PODCAST: Iran vows revenge, Ukraine ballistic missile, Maradona verdict (updated)",
@@ -714,12 +545,6 @@
      "ts": "2026-12-22T20:10:00+00:00"
     },
     {
-     "title": "Gold hits more than three-week low as energy-driven inflation fears lift yields",
-     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPaGZqSGY4T3pzcTlKdWZsbHE5S3hvY1ZHaWcxQzdBZUoyZVoyTC04aWVsUXk4cVNkeld1TklNWHdpenJpVTdfN0tmS3J2Unh0UEcwMXhBUTE1ZS04WnlBVTVkWkZSQndlSmc3eW4zOWFwZ3FVZy1mY2NYVkxXam9TRjRwTzJ1V01WZHR0Wk1mU1d1V3lWRXFDU2pGNFZjaXppMEZUX1dpUQ?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-22T19:42:37+00:00"
-    },
-    {
      "title": "EXCLUSIVE: States must act 'right now' to protect ICC from US sanctions, top court official says",
      "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxPOWZjTnMzZ1NwbTkteGFEc2RucFlBUE5EakJ1Rnc1X1ZBRFhib21qR3NIeGxJU3hGR3hfVjgxQ241eGxmOUJLRXpnNnlfS25ZUzJPTkF5SzJsczFKVlczYnRZLWlnTHNLNG5KMXBpN1IyM2NrOThSZURRSmpkYmVEU2pYaWs2ZUN5S0F3VWRrSUZ0NEd0VUNLS1NKOGJNWlpSZkxubmRBZ2ZZLTJPc3ozQ2loZUNaaUs2aUpCVkkwbzNmRUs1c1E?oc=5",
      "source": "Reuters",
@@ -732,18 +557,6 @@
      "ts": "2026-12-22T19:04:58+00:00"
     },
     {
-     "title": "Iran says attack that killed Iranians in Iraq will not go unanswered",
-     "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOa2RzdTZDWG50MlRZNURSSUQ1UlNuWWI4aEhjV0FJbFdnZ1pqSldJa3BxRHk0cGtuUV96WFY5T3pMOXFlTE1oYWxZMUFXRlBJZS1vNWpNUlJxOG13QXBWb2QxUzF6TEVrbldCN0N3VzRfSDJwb29jNmN0VlhHVjFWalBod0VDY3RJaE8tR21GMDNHNHZzRWdQM2g2RGJBOFlaNFRtUzRlUklqMW1KQlE?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-22T19:01:37+00:00"
-    },
-    {
-     "title": "Israel's Eisenkot lands in Florida for first meeting with Trump",
-     "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE5VeDc1VHNHZHc5Q0x6TjdwWlZ4MGdrZGF4OE5aU2RvdHBhaWtDVHFiUFNIOVpwbWZEek1jM2ZXT1RIZ3o5a3d0T2d3ZnpXLVJqY25DbUVtY0lPczBtR240eDgtR2JRSHFBbWfSAW9BVV95cUxPQjgydE1OcktuRUZhMERrUFFYYWR4MG04dmJROXk4UHJ0dEE2ZktZVkdiMDdqZFd3WTJtTk1RWFhoVXpJSFBLdzJ1cmxGRUZGWFhkc1FzV0hlSWw2bXVQbVRjWnRjYnR1WjBpYUJIM3M?oc=5",
-     "source": "CNBC",
-     "ts": "2026-12-22T18:49:03+00:00"
-    },
-    {
      "title": "How the US Is Tightening Its Squeeze on China\u2019s Chip Access",
      "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPYy1Za2I0clFubnhiMDBwNWN4QUVzOFF2WkdrRF9ZUzlTMnJkVnd1UHdjXzBnc19ySFBRbnNHZjlPZmlDb1ZQTUo4akV3ckVNcXR2cE8zTXdDal9FdVpDbkVCT1UySlRfcGVYVF9UbFlHcWhzNGpFOTFfRVF4aG84MzBReVVMa0pSV1NSZ3oxbFJMUWNvelA4NVVRZHpxWjhLUXdNaEhBT2VucUxrZmdCTlEzQzlTc2dWRWRMUVRGOUZxRlk?oc=5",
      "source": "Bloomberg.com",
@@ -754,6 +567,30 @@
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcVM3V3BVbUxUZ3VzVW1Pdm9lN2d1QTNScGdsVTFZajg0OHQ1R0lJWkJWTTNPZHptbGhkYXZnZzJXQjVmcVJsODNzRTVyUVpYNEZvUmotVk95VGI1dGxJUE52WWNwZ1NzbG1sM1hpQnNnMjl3amNMMnJ3VTQ2TXZrbXVjVQ?oc=5",
      "source": "Reuters",
      "ts": "2026-12-22T18:40:48+00:00"
+    },
+    {
+     "title": "Ukraine claims first successful FP-7 ballistic missile strike",
+     "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQVDlVd1VsVUJROXpTOHJJOUdTUXBzbWM1Wm5ENjFQcHoyNUZIckw0SWI4aDVuemZvcmQwblZQRDdUeGlzazBSaFhNR0hGOWFQLUhQaC03S0JGMlY3cEpwSjZXRl84bktnUG5QVkhZc1VHMGxfMFVOUnJ1VXh5UXlRLVlaeEpmTWN3cHF3TlpRMHA2UkV2R1g0cW1oNUNhRUNRZ2ZOWHdOWlZLY1RzYW5yejVfcnEzQjhGWFRyZ2dPMXdPdw?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T16:25:44+00:00"
+    },
+    {
+     "title": "Senate Democrat calls Hegseth to testify before Congress on Iran war",
+     "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPY2JROXZ3dG5GbXZkYlJQTWZCdmxBcGNFUVVfeDFDajRrVVVmSEF4V1JaNlRibEEwWWFkMTJvZTY0aHNNS0hxZmE3TU1iaFJGWTlQak8zaXVaSkFRMHZuQW8tQlExLTF5N0FJaUJiWW9Bd3dGT2VOY3cwekw4Q2Q2b0Qxa9IBiAFBVV95cUxOTzdGTHlzMVV1ZWlZSzR3aXAxT1lfNGMzQ05aV0hJRXRTS281c2xyaldNMTNUVE9BSklJbUM0Q1B4UTJfOFdnU3ZhcFRuRzBQeWlJQWs1b2ZuN2pENGhWNThmQnpjdF9YN0ozYnFNdXNFTXVodHdWTDA4azJYdjl1OHJ0dHNteFdU?oc=5",
+     "source": "CNBC",
+     "ts": "2026-12-22T16:23:03+00:00"
+    },
+    {
+     "title": "Italy's Conte plots return to power with opposition to Ukraine military aid",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxOOW54SEp6S1dUVWhKNkdHZm0xem45cEJzUVltVW1pbVFCcmN4WjBHYzhsSFhCYTJONDRJaHJUdlpEWUFUcWo5NzJFWjBQNW1IUzY0QXNiQmRVekUwOTZoYXRxcFRiNjF6T1Zfd1BDbXlMTlpfOVhVb0lCV0ZLbzBqWnAzdnBYcDlTZHNsVTFDellneFRua29IcGJVcGVDOW1aT1lQYk1zZ0RkcmRkQjlsem1sXzhmM3lD?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T16:13:44+00:00"
+    },
+    {
+     "title": "EXCLUSIVE: Intel wins major China AI chip commitments as Nvidia falters",
+     "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxNOVJ5V09vNHYtNnhyMEFZU0NKUndLcFVJZ2hMUThlVTBoR2NUZV9EeFp2a2JYVjM2eDNQWmcyeGN3SU9wZHF4RjN3aFNpS2tWOUhvc1UyYjEtRTJ2V3J2eXh3bXEzdVpSLWx5QkZYSkxqNWxRNHJiZzc1MEptWVlHVFBPR1kzU0FOeFdramNuYVpRVU5QU291VGJERkVkSGdMSzVlZ3ByazE?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T16:00:49+00:00"
     }
    ]
   },
@@ -762,28 +599,28 @@
    "title": "Market wrap & breadth",
    "headlines": [
     {
+     "title": "S&P 500, Nasdaq end lower on chip-export curbs, Nvidia downgrade",
+     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-22T21:27:42+00:00"
+    },
+    {
+     "title": "U.S. Stocks Fall as AI, War Worries Return",
+     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOOW5VUlN4MHM5RTVVYXZ5WDhQSWN0MzZsQmE4TlEyOUpaNGtKMlFpcWFENW5nQk9pVU92YmtCS3dydU9kUUNBSDBzc1JxV2ZVc2VLNGdLQ01FVFJrRk8tc0RSSTgxb0I0WGhIMExURVNIdzFRT2lPYk9EcFI1ZWoxZko2MW10clJaUXpQMg?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-22T21:26:31+00:00"
+    },
+    {
      "title": "US Stocks Set to Snap Four-Day Advance on Stricter Chip Rules",
      "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxNYlV1VHdpeGF1ZWhxR2hvRUVpRG8zMTNDTWgxQlEyN2pBM0NxSDEzMFdSUnlzQkM1SjlzLXlkV3hiUmJUZW4welczR3NvTkVwVEFJV2thVFNaWEJSZ2dNMkR4LUVrY2tXcTZUakh6VmJNSG1SelZGdmctX2NDYlBIUklyUlhyZTlMSWVzZXpDOERGNjBpNlZqTl9IbnFfOG55dFlMVlpLaktQcm1PbWkwaE9R?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-22T21:25:43+00:00"
     },
     {
-     "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
-     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-22T21:16:01+00:00"
-    },
-    {
      "title": "This Nvidia ETF is up about 40% in the quarter. Think twice before you hop in",
      "url": "https://www.cnbc.com/2026/12/22/nvidia-inverse-etf-performance-and-risks.html",
      "source": "CNBC markets",
      "ts": "2026-12-22T20:56:26+00:00"
-    },
-    {
-     "title": "U.S. Natural Gas Futures Gain As Some Colder Weather Seen",
-     "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOR0xiVlZnQnZDSXhkWGhQSE91WXNQdzhGTzh1RW1taTBSeTkxS2JpeURLZWFNRTRhNm1zdmM5cy1HN21zVk8yZFN2R2RSYmJCeWdKMDhjV2tESEhtWGR0S085cXFPRlRfUGdHWGRiZDN6NWhfVW1lYWR4dnN6ckxyeWgtdkVTZl9NcDlPSUVvRmhibFRURmxfQk42em1UczVZS1E?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-22T20:31:00+00:00"
     },
     {
      "title": "Nvidia Downgrade, Chip-Trade Restrictions Weigh on Tech Stocks",
@@ -798,10 +635,10 @@
      "ts": "2026-12-22T18:40:48+00:00"
     },
     {
-     "title": "Wall St retreats on chip-export curbs, Nvidia extends losses on S&P move",
-     "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNWHgwTDBtbDl5UnlKTnhOS3p5bjBBV1JMUHpkRzJZWV9Ra3EwejlwUEg1R2F4RmlkNDExV2hKRnJOOWpDYmg2V1FOazVjd0Itd21GSkxUSzBYZEFMbXU2TjBnanoxanZvQnJIZUE3X19IdjVzMkdKMXR1Mm9QSWVDOWtKd2lod2M0NzVsYTdlak1MM2s2X3ljcXcyMnc5VENpZGdVT0d0WHFPYk5Tbllqdnh1UnZjYzdZ?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-22T18:22:52+00:00"
+     "title": "Anthropic\u2019s Nasdaq-Inclusion Rout Worsens as AI Trade Gets Hit",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPbUI0eEpEQUltU0R1VlNyNWM4TjJ4UzMxemMxZmtZWjMzVDRNaGdDQzN0YXFGTVZNOFd3VFA3bXMydHpyMmY4anBOUEthbmtDS0ppRFpuX2diVjBaUDgza1JTMlRNUWxzWjI1UURPZWxEUDdaNnpDNW44OVQ5X0Q0aDhsOFJvZ2V1MFZtX2djY0lsUlJJbFM1UHV4MWJmaDgyMlFVbXd6SHFXTTBKeDdsc0JRVQ?oc=5",
+     "source": "Bloomberg.com",
+     "ts": "2026-12-22T18:27:25+00:00"
     },
     {
      "title": "Energy & Utilities Roundup: Market Talk",
