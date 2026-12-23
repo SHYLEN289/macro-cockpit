@@ -1,28 +1,29 @@
 {
  "mode": "summary",
- "model": "gemini-3.6-flash",
- "generated_at": "2026-12-23 19:10 UTC",
+ "model": "gemini-3.5-flash-lite",
+ "generated_at": "2026-12-23 19:16 UTC",
  "errors": [
-  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out",
+  "Gemini gemini-3.6-flash (pass 1): TimeoutError The read operation timed out"
  ],
  "cockpit": {
   "as_of": "2026-12-23",
   "posture": "Normal",
   "regime": "risk-on",
   "nq": {
-   "price": 28048.0,
-   "d1": 0.84,
+   "price": 28049.75,
+   "d1": 0.85,
    "tilt": "Neutral"
   },
   "es": {
-   "price": 7427.25,
-   "d1": 0.59,
+   "price": 7425.75,
+   "d1": 0.57,
    "tilt": "Neutral"
   },
   "y10": "5.02%",
   "dxy": 106.34,
-  "wti": 80.72,
-  "vix": 15.87,
+  "wti": 80.78,
+  "vix": 15.83,
   "vix_state": "contango",
   "hy_bp": 358,
   "net_liq_tn": 5.89,
@@ -34,50 +35,85 @@
   ]
  },
  "summary": {
-  "big_picture": "Persistent Fed rate-hike expectations driven by sticky core PCE inflation keep 10-year Treasury yields anchored above 5.02%, capping tech valuations. Meanwhile, a 3% pullback in WTI crude oil following softened geopolitical rhetoric offers baseline support for ES near 7427.",
+  "big_picture": "U.S. stock futures are steady as markets brace for the upcoming PCE inflation print against a backdrop of persistent rate-hike expectations and sticky core inflation. Both NQ and ES tilt neutral as tech valuations face headwinds from elevated yields and lingering AI-export policy concerns.",
   "session_brief": {
-   "headline_driver": "Core PCE inflation accelerating to a three-year high keeps 10-year Treasury yields above 5.02% and reinforces bets on Fed rate hikes.",
-   "overnight_fx": "The US dollar extended gains to 106.34 on firm growth data while BOJ minutes and ECB comments signaled potential further policy tightening abroad.",
-   "what_changed_today": "Trump signaled skepticism over China chip export restrictions to avoid a trade war, while WTI crude fell 3% after immediate military action against Iran was ruled out.",
-   "key_risk": "Today's 8:30 am ET PCE inflation release and lingering semiconductor supply-chain trade headlines."
+   "headline_driver": "Core inflation accelerating to a three-year high drives sticky rate-hike expectations, keeping the 10-year yield elevated above 5.02%.",
+   "overnight_fx": "The dollar holds firm on growth and inflation data backing Fed hike bets, while the BOJ maintains a hawkish posture signaling future rate hikes toward neutral.",
+   "what_changed_today": "Traders are closely tracking upcoming PCE inflation data after recent reports highlighted core inflation hitting a three-year high.",
+   "key_risk": "Today's scheduled 8:30 am ET PCE inflation report presents the primary reversal risk for the session."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
    "DXY",
-   "WTI",
+   "USD/JPY",
    "NVDA",
-   "TSLA"
+   "WTI"
   ],
   "sections": [
+   {
+    "id": "econ",
+    "title": "Economy and data",
+    "items": [
+     {
+      "title": "US Stock Futures Steady Ahead of Key PCE Inflation Report",
+      "impact": "high",
+      "is_new": true,
+      "assets": [
+       "NQ",
+       "ES",
+       "10Y"
+      ],
+      "what_changed": "US stock futures are steady as traders await the key PCE inflation print after reports showed core inflation accelerating to a three-year high.",
+      "nq_es": "NQ and ES remain tightly rangebound with a neutral tilt as participants await definitive inflation confirmation.",
+      "approach": "Wait for the 8:30 am ET PCE inflation print before initiating directional intraday index positions.",
+      "horizon": "short",
+      "tone": "neutral",
+      "ts": "2026-12-23T18:37:40+00:00",
+      "links": [
+       {
+        "title": "US Stock Futures Steady Ahead of Inflation Report: Markets Wrap",
+        "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQMWc1WnY5a3FMNGZQYWFWendwY3FXY21ZOW1UUG5yV1JFNWI0LUFpWVJ2bndSN2szRnpoTzVDY2o0RUppall0U2VlOVA2d3J1cXk5LWJxSUpJWk5BUzBMeV9Lek9ld2Vkdi1nSUNLN3JPRE0yVmt4S0RTcGN5Y1JPTjVsc1dNQjlhei1VUHhDOXd1eFcw?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-23T18:37:40+00:00"
+       },
+       {
+        "title": "US Stock Futures Steady as Traders Await Key PCE Inflation Print",
+        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxOeGJVb081WDNBazR4R2h1TTB4UEY5QW1vcmVfX3JrN29PNHZNSWMwQ1FYeTlsQTRuc1BOZW9aOERkc2haQkIyVXNLaEZMSGJrYmQ1OWJieW1TdjZpZURZTGEyZWJyN2NuZnZCWGRMSnZfNzVRMWh6SjNJVmFaSFBGeFQwWTZGMTg0blVUMkprOEJick51cFpUSWlYNmV2N2xEVkVNek9ZS1ppbmpEVks0TzJQZ1lPUQ?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-23T15:25:56+00:00"
+       },
+       {
+        "title": "Core inflation accelerated to a three-year high, Fed\u2019s preferred measure shows",
+        "url": "https://www.cnbc.com/2026/12/23/pce-inflation-november.html",
+        "source": "CNBC economy",
+        "ts": "2026-12-23T15:16:06+00:00"
+       }
+      ]
+     }
+    ]
+   },
    {
     "id": "fed",
     "title": "Fed and rates",
     "items": [
      {
-      "title": "Sticky Core PCE Keeps 10Y Yield Above 5.02%",
+      "title": "Sticky Inflation Keeps 10-Year Yield Above 5.02% and Fed Hikes in Play",
       "impact": "high",
-      "is_new": false,
+      "is_new": true,
       "assets": [
        "10Y",
-       "NQ",
-       "ES",
-       "DXY"
+       "DXY",
+       "NQ"
       ],
-      "what_changed": "Core PCE accelerated to a three-year high, holding 10-year Treasury yields above 5.02% and sustaining market expectations for Fed rate hikes.",
-      "nq_es": "Elevated benchmark yields exert disproportionate valuation drag on long-duration NQ tech components versus ES.",
-      "approach": "Treat 5.02% on the 10Y yield as a primary headwind line for intraday NQ breakout attempts.",
-      "horizon": "short",
+      "what_changed": "Core inflation accelerated to a three-year high, keeping the 10-year Treasury yield above 5.02% and bolstering Fed rate-hike bets.",
+      "nq_es": "NQ is more sensitive to the elevated 5.02% yield due to tech valuation pressures, while ES absorbs broader sector offsets.",
+      "approach": "Monitor 10Y yield stability around 5.02% for clues on tech multiple compression.",
+      "horizon": "both",
       "tone": "bearish",
-      "ts": "2026-12-23T14:26:25+00:00",
+      "ts": "2026-12-23T13:33:39+00:00",
       "links": [
-       {
-        "title": "Sticky US inflation keeps Fed on track for 2027 rate hikes",
-        "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxNVDRRWHVwVV9YWWJHc1FpQ0JiMWx2M1hSS2xIbkc5dVdqaDYzeGc4XzRMUVozMTBpZWdGc0E3TWVCdEtzSkpNZ3VDNTJBandZZzNPOC0zanc5MVNkc3VGZFI0aTdELU9TVTNreE5vVUY0MUZzWnNIMjI1SHRFcEwtdEc1a0FZYjVnb05RMnhaS3g3R2c5?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-23T14:26:25+00:00"
-       },
        {
         "title": "Core inflation accelerated to a three-year high, Fed\u2019s preferred measure shows",
         "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBvcnJZY29OZ3RxWlVxR0xuc0hLRDNTSHdoalQ1MDBncVpMX01xcHJ2ZzNkZXdXcmJRTDMzanN3b1R3ZXhDY1hYRVlyMXh1NzdtUE13NVNuYldVLU14OWZEZ3RsVEVwc0JiSC1j0gFwQVVfeXFMUEk2bXd4ZC1ibFplZjlXWWZBUmVrbllCR1NFSHhOVlRRMXZjYUg2bWpQbEVxbUVVZGNCNXZVZjN1blZDVmI5a256U0Zaa3RpQmtDTGlnNXpjTjBGX1ZXSm1JbEpOU3Vsc2hxd3RSdVp4YQ?oc=5",
@@ -101,66 +137,30 @@
     ]
    },
    {
-    "id": "fx",
-    "title": "Global, FX and credit",
-    "items": [
-     {
-      "title": "USD Gains as BOJ and ECB Maintain Hawkish Stances",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "DXY",
-       "ES",
-       "NQ"
-      ],
-      "what_changed": "BOJ minutes indicated members favor raising rates to neutral soon while ECB's Simkus warned of further rate hikes, as DXY traded up to 106.34.",
-      "nq_es": "Global central bank hawkishness keeps cross-asset financial conditions tight, weighing modestly on both indices.",
-      "approach": "Watch DXY price action around 106.34 for broader dollar strength spillovers into index futures.",
-      "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-23T15:18:46+00:00",
-      "links": [
-       {
-        "title": "Dollar gains as inflation, growth data back Fed hike bets",
-        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWlZzZGxpOENaekJiaExsSTJXMDJHclFyYy10UHR5WDRpMTgtb2pobGcwTmFRSGU0aThZOV9EVlJlS3FNa0ZXd1prSnlRZDk2VzY4SWlXRVlydXI5Yi01WTNGN0JZS2ZLYjBzcEpkT3RLeGZrY291eEdObXVOT3llVllqZlpMeHc3WU5QZkhVQW1VdTFlOGg0d2xJVWtKbVQ1YzVQXzJsZjdUZkE?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-23T15:18:46+00:00"
-       },
-       {
-        "title": "BOJ agreed to keep raising rates, some want hike to neutral 'soon', October minutes show",
-        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQ3BjZUQ5QUNwSTJ3ZVVnNVByYklQWHRfTkNSd3BfZllVVEkyODFOWXdreVcyNUVXYXllLUpFTngxa0lENXdrblVnV196N3U5WjVfLUtBTEc4SExLQ0FqSlR0a2Y4OXA4N1hqWUxLb0RPOHpVWXhUN1RKQkhSVlJkSmpveHdnNGZlUEZzUFpYM0FBMmVsQ19PMmNFVkN6WGlXNVdHUA?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-23T09:17:40+00:00"
-       },
-       {
-        "title": "ECB Will Probably Have to Raise Rates Further, Simkus Says",
-        "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNaXlXa2s4Z09PdnVhZW5xYzJKelBmb0EwRWpHLW1jVzY3OS1hNllpSUlRZExFaTdoQUtObV9FT09xeGpUcjlDZlBHNUE2dVpNVUdmdEpDd0hZYzVaeWtRMEFOT3BINkZQNk52YWdTWkhnN3pEU1BxWXRiVlRyTjdlLTk1cHg2cmpVTlF0WkxFN1RyQUFVSXBJaktyM0VfNm9qQmpRVGVZeE1zcUF4?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-23T08:56:20+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
     "id": "mega",
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Trump Expresses Doubts on Chip Export Curbs Amid Retaliation Risks",
-      "impact": "high",
+      "title": "Altimeter Re-Accumulates Nvidia and CoreWeave While Chip Export Curbs Loom",
+      "impact": "medium",
       "is_new": true,
       "assets": [
-       "NQ",
-       "NVDA"
+       "NVDA",
+       "NQ"
       ],
-      "what_changed": "Trump warned that restricting chip exports to China could provoke a trade war and depress stock prices, even as China considers broader rare earth export curbs.",
-      "nq_es": "NQ is highly sensitive to policy headlines surrounding semiconductor trade flow and tariff risks.",
-      "approach": "Monitor semiconductor heavyweights like NVDA closely for intraday momentum swings on export control news.",
-      "horizon": "short",
+      "what_changed": "Altimeter's Gerstner re-accumulated Nvidia and CoreWeave positions as stocks got too cheap, while China weighs broader rare earth export curbs in response to US chip bills.",
+      "nq_es": "NQ faces direct headline sensitivity to Nvidia and semiconductor trade policy developments.",
+      "approach": "Track NVDA price action for tech sector sentiment leading into the cash open.",
+      "horizon": "both",
       "tone": "mixed",
-      "ts": "2026-12-23T18:40:07+00:00",
+      "ts": "2026-12-23T18:50:01+00:00",
       "links": [
+       {
+        "title": "Altimeter\u2019s Gerstner got back into buying Nvidia and CoreWeave after stocks got \u2018too cheap to ignore\u2019",
+        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQ1NFbDdjbDZTeGduaXAzVjJXYnl2WnloUHFacnpfaGZqMUJJY19mMGhvckZPVHVYcWotX04xeWgyOE5wN3BpYnIzaHp3ZHRqVXRKZjdBeU05eThlN0lScW91MTc4NG1jSzZncUVrSm9QLXRtTTZuODV1aG1nRE9xU1R3eW5STjJzTWM5UGxZNHNhZVVqNnYyNWt4NGxlUnY1RTVqbNIBqgFBVV95cUxQMTkwaEhBNmtOMk9VenV3Ymw0djhnRWdwLWFjdUptT0Z2Y2czLXA4TmlsTVZOV3pqNGtObVRDQUJFOEVJNWpVV3MzOFpENTZNSUUwNXBacVlXdGRSODhvZEtQaS1TVTllMnp1Y1p6TlVhaVFlM3FuT1U2RzdvT1ZrbGpvMVR2X29Rb0loQXdZMVRNQy1Fakowd0FvWFpRblVSSXJWOWNZci1WQQ?oc=5",
+        "source": "CNBC",
+        "ts": "2026-12-23T18:50:01+00:00"
+       },
        {
         "title": "EXCLUSIVE: China weighs broader rare earth export curbs in showdown over US chip bill, sources say",
         "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxOQ3BseWtsOFN5NzhOcW1UMzVnMXE4RmlUWHluSlhweWtDMGNpOUQxaGRnYkJNUHpid2JmSldSeUV1SDBkWFVDZ1JfNnBWOGFCMzJwS1k4UHJjY2YwR3BaN3EweU9FbnVhSXl5SW9YMGNoamdhV3BvNE9JWjF0WVdXaDhLR1cwbEJrcjNEVVFZWDFIeGMzYlFJTDhEUzhwak9odEtBYno4akY0TGtmQTA1NWZRUl9MUWlCbjZCalFraTJGd19hMnc?oc=5",
@@ -172,41 +172,6 @@
         "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPNHhyLXB5aUV0bHY3TEVqRWtjcHozaU1OUWFFQkxXZGNmbFBQdkRkcjNHc3hUa1FzZEx2UzJPcVpIXy04dThwNjBoOXZxUUlMNWszVmx3andPdjB3Z2FJekVzY195VkxYZWdHNlVNZ1lMaC0zaEtVZG5xN3pBZGZQSGtHb2dRM2JQN3FoVGNyUFdka3dfMDFRa1lCR2RoT0lBbGlxbEh1WG9nMzdnMXV5Ym1WQWsydw?oc=5",
         "source": "Bloomberg.com",
         "ts": "2026-12-23T16:45:49+00:00"
-       },
-       {
-        "title": "Exclusive | Trump Says Bill Restricting Chip Exports to China Will Likely Cause Trade War, Drive Stock Prices Down",
-        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOUVhGQ0trY05yMXh0d3lLUUJZSGZIa25HWlloUXBQWlNBZmJIcWh2WFBMZlFwZzV2cjlpTzhaMEVFRndFdkxFTEZDSFZJbk9Zekg2SEIyR3NuVktOVnBrWVFSZzB3bVBYaW9Wa3ZfbnQxZ21qZHN0WXVUOFltNDlGdDVHVURoQzhfTlZlaDVjY0ZmM1pBak5vSDBMMldUSnZ3Qk9weU9mM3ZWVjNxV3c?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-23T12:58:00+00:00"
-       }
-      ]
-     },
-     {
-      "title": "Altimeter Re-Accumulates Nvidia and CoreWeave Positions",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "NQ",
-       "NVDA"
-      ],
-      "what_changed": "Altimeter's Gerstner resumed buying Nvidia and CoreWeave after citing that recent pullbacks made valuations too cheap to ignore.",
-      "nq_es": "Provides localized dip-buying support for key NQ semiconductor and AI infrastructure components.",
-      "approach": "Use institutional re-accumulation headlines to gauge underlying support levels during tech pullbacks.",
-      "horizon": "short",
-      "tone": "bullish",
-      "ts": "2026-12-23T18:50:01+00:00",
-      "links": [
-       {
-        "title": "Altimeter\u2019s Gerstner got back into buying Nvidia and CoreWeave after stocks got \u2018too cheap to ignore\u2019",
-        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQ1NFbDdjbDZTeGduaXAzVjJXYnl2WnloUHFacnpfaGZqMUJJY19mMGhvckZPVHVYcWotX04xeWgyOE5wN3BpYnIzaHp3ZHRqVXRKZjdBeU05eThlN0lScW91MTc4NG1jSzZncUVrSm9QLXRtTTZuODV1aG1nRE9xU1R3eW5STjJzTWM5UGxZNHNhZVVqNnYyNWt4NGxlUnY1RTVqbNIBqgFBVV95cUxQMTkwaEhBNmtOMk9VenV3Ymw0djhnRWdwLWFjdUptT0Z2Y2czLXA4TmlsTVZOV3pqNGtObVRDQUJFOEVJNWpVV3MzOFpENTZNSUUwNXBacVlXdGRSODhvZEtQaS1TVTllMnp1Y1p6TlVhaVFlM3FuT1U2RzdvT1ZrbGpvMVR2X29Rb0loQXdZMVRNQy1Fakowd0FvWFpRblVSSXJWOWNZci1WQQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-23T18:50:01+00:00"
-       },
-       {
-        "title": "Brad Gerstner: We added back positions like Nvidia and CoreWeave that we had previously taken off",
-        "url": "https://news.google.com/rss/articles/CBMi1gFBVV95cUxNRm5HRmJKel8wSGV2VTcxRzlpemxQSkppTlNpWnRUbFNBbDh1c21jTXhJNGtmN2VkMGpkLThOcUxyUFRPcXNubVF6cnFCY2JlZjBuUzBjZnpVLWFJMEstZjBZMkVpajk4dzJmQXRTRm5KQWtmMnViU2tYeXI0bVVJZl9uR0owOWRCU1gzV09YWUQyOHY3aXJaYW5BODNlcnVKVE1aVld3MWZNRE40cEpYa0dzcWw3cFk0VHp0MnFjeGpkVV92OVRwYTRmNVQ3UV9nQ3JFd1ZB?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-23T17:40:11+00:00"
        }
       ]
      }
@@ -217,17 +182,16 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "WTI Crude Drops 3% After Iran Military Action Excluded",
-      "impact": "high",
+      "title": "Oil Prices Drop Following Trump Ruling Out Immediate Iran Military Action",
+      "impact": "medium",
       "is_new": true,
       "assets": [
        "WTI",
-       "ES",
-       "NQ"
+       "ES"
       ],
-      "what_changed": "Oil fell about 3% to $80.72 as Trump ruled out immediate military strikes against Iran and EIA data showed builds in US crude inventories.",
-      "nq_es": "Lower energy costs reduce immediate headline inflation fear, offering fundamental relief to ES equity risk premiums.",
-      "approach": "Track WTI support around $80.70 to confirm sustained energy cost relief for equities.",
+      "what_changed": "Oil prices dropped about 3% after Trump ruled out immediate military action against Iran, providing baseline support for equities.",
+      "nq_es": "Lower WTI crude offers margin relief supporting ES near current levels by easing near-term energy inflation fears.",
+      "approach": "Watch WTI near $80.78 for continued stability or renewed geopolitical spikes.",
       "horizon": "short",
       "tone": "bullish",
       "ts": "2026-12-23T17:28:21+00:00",
@@ -239,16 +203,10 @@
         "ts": "2026-12-23T17:28:21+00:00"
        },
        {
-        "title": "Oil Falls After Trump Rules Out Immediate Military Action Against Iran",
-        "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxNdUVpeWgzRHZXSU9OYmtPT0JCUjJIVm14eUVVRFNmVnJIOFgycWlGX2QwZzBvTHdhcmlrUFR3UkdJMndfOVlfUDNDczZpMmkzNVZQYzRFV0NJeDQxcTRnZ3pOQ2VXVnRXaDZBTVYyeDc0czJGbHNGbVhfZWpwSWFSUWJyZVJaSmh5LV9NSi02dGZsd2lDVXVLRGN1b1VUV1RkSTEyTmppMmZ3aUZhc0hFcHB6S09oTzF6a0JvcERDYktGcE9yN2Q2SjBObXYtZGc?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-23T17:10:00+00:00"
-       },
-       {
-        "title": "US crude stocks, gasoline and distillate inventories rise, the EIA says",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxORlhaWFRrZGczcXFYY1F2T0JOaWt4OUhUZHcxNzlYREg4QmJ0MHZXZzN4MncyazJKcmhpRkxIWGVvREx5b3RxQmFhb0xlSVlnbXM1dEtKLTY0YWV0YlkzTmNaMnNGZFhyWkVHa0pNdnpkNk1TOHJjMEZULUNEclI4aHBlQU0tWHo1N0FVSVVhb1BmcFZ2cThYa2lMNGNUS3RUSnI0LWZ4MVFhTEdSVjNBNGZXaw?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-23T16:54:07+00:00"
+        "title": "European Stocks Rise for a Fifth Day With Boost From Lower Oil",
+        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQMEh3TUVWS2hCUGEzVHBtY25UTDVKX2RnOGcxZUlUOHpfX3hHTmxVUk51dG9acjdRVlF4empETHVIbnhrRW5oODgzaXh6M01kR1U2OVpMOG1PQUdULV9od3Z4azdCY2h2UTNURmI1X0E5U2I1LWsyYy0xMmFyanc4MlVNWm5laDAyZ1plT3NRQlE2ZHBjWVgwZkVWV21ieDZjUGhDc0RNajRWRnVCeHVQWkJfWQ?oc=5",
+        "source": "Bloomberg.com",
+        "ts": "2026-12-23T16:46:52+00:00"
        }
       ]
      }
@@ -257,7 +215,7 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-23 19:10 UTC",
+ "summary_at": "2026-12-23 19:16 UTC",
  "headlines": [
   {
    "id": "fed",
@@ -321,7 +279,7 @@
      "title": "US Stock Futures Steady Ahead of Inflation Report: Markets Wrap",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQMWc1WnY5a3FMNGZQYWFWendwY3FXY21ZOW1UUG5yV1JFNWI0LUFpWVJ2bndSN2szRnpoTzVDY2o0RUppall0U2VlOVA2d3J1cXk5LWJxSUpJWk5BUzBMeV9Lek9ld2Vkdi1nSUNLN3JPRE0yVmt4S0RTcGN5Y1JPTjVsc1dNQjlhei1VUHhDOXd1eFcw?oc=5",
      "source": "Bloomberg.com",
-     "ts": "2026-12-23T17:37:22+00:00"
+     "ts": "2026-12-23T18:37:40+00:00"
     },
     {
      "title": "Gold falls as US rate-hike bets persist despite soft inflation data",
@@ -466,6 +424,12 @@
      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxPUFFzMUkwazRwM0xMa0FpNkduZGNNVnhJbHV2QWFBQVl3N3VwZDRTN25vdVZUbzZGd0lsUVlHRWFxX3VyTmtjVWFscWszMFc5UE9BaE9iRkhHWmt2dnRrZ2dTZXZKNm5QRng1VlRfdFZyWEJKeXZKeTZnbUdBNVluSjdFRWlSbmMxeGNjU1dHRXZVU3ZlRGhnbEsyRFFVUQ?oc=5",
      "source": "Reuters",
      "ts": "2026-12-23T06:48:42+00:00"
+    },
+    {
+     "title": "WSJ Dollar Index Rises 0.69% This Week to 100.65",
+     "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxPUHlpMlhkc0tqbzJKcTBqTHh2ZHpQQjNQWF9Lcm5neE53Z0NXVTJtTXRmZmtNdzhBNkstV2tmSURlMlBwQUpEZG02TDVGLXhqRjQtakhOb0g5cm5xOUhWcFFZbjZocFllTGplbTRNMWZIVW9MX0tyeVRWSXJ3NUhlZkNtM2NmdUUzX1J0RFdDM19zSDhkWjRj?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-23T01:06:52+00:00"
     },
     {
      "title": "Gold Holds Loss as Rally in Crude Oil Revives Inflation Risks",
