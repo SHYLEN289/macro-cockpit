@@ -1,9 +1,9 @@
 {
  "mode": "summary",
  "model": "gemini-3.6-flash",
- "generated_at": "2026-12-24 10:54 UTC",
+ "generated_at": "2026-12-24 11:34 UTC",
  "errors": [
-  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out"
  ],
  "cockpit": {
   "as_of": "2026-12-24",
@@ -34,39 +34,87 @@
   ]
  },
  "summary": {
-  "big_picture": "Equity index futures carry a slight upward bias following President Trump's hint at vetoing China chip export restrictions and the formal six-month US-China trade truce. However, persistent concerns over elevated inflation with the 10-year Treasury yield at 5.02% keep aggressive intraday positioning constrained ahead of an early Christmas Eve close.",
+  "big_picture": "Equity index futures carry a slight risk-on bias driven by the six-month US-China trade truce and President Trump's hint at vetoing China chip export restrictions. However, persistent January Fed rate hike bets and the 10-year yield holding at 5.02% cap aggressive upside ahead of today's early 1:00 pm ET close.",
   "session_brief": {
-   "headline_driver": "Risk appetite received a fresh boost after President Trump hinted he will likely veto a bill restricting semiconductor exports to China to prevent a trade war.",
-   "overnight_fx": "The US Dollar Index holding near 106.24 and WTI crude dropping toward $81.14 as Trump ruled out immediate military action against Iran helped anchor European stock gains overnight.",
-   "what_changed_today": "Fresh comments from Trump indicating a potential veto of the China chip export bill broke within the last hour, reducing regulatory downside risks for semiconductor heavyweights.",
-   "key_risk": "Thin holiday liquidity ahead of the 1:00 PM ET early close amplifies volatility around the 8:30 AM ET weekly jobless claims release (estimated at 190k)."
+   "headline_driver": "Markets are holding an upward tilt following the formal six-month extension of the US-China trade truce and Trump's warning that China chip export curbs would trigger a trade war.",
+   "overnight_fx": "The US Dollar Index hovers near a 21-month high at 106.24 as sticky inflation data reinforces expectations for elevated Fed policy rates.",
+   "what_changed_today": "WTI crude oil steadied at $81.14 as Middle East supply concerns and Iran escalation fears eased overnight.",
+   "key_risk": "The 8:30 am ET weekly jobless claims release (estimated at 190k) combined with severe liquidity drop-off into the early 1:00 pm ET Christmas Eve close."
   },
   "watch_tickers": [
    "NQ",
    "ES",
    "10Y",
-   "NVDA",
-   "WTI",
    "DXY",
-   "USD/JPY"
+   "WTI",
+   "NVDA",
+   "VIX"
   ],
   "sections": [
+   {
+    "id": "fed",
+    "title": "Fed and rates",
+    "items": [
+     {
+      "title": "Dollar Near 21-Month High on Persistent Fed Hike Bets",
+      "impact": "high",
+      "is_new": true,
+      "assets": [
+       "NQ",
+       "ES",
+       "DXY",
+       "10Y"
+      ],
+      "what_changed": "The US dollar traded near 21-month highs as recent inflation data reinforced market expectations for potential Fed rate hikes.",
+      "nq_es": "Elevated yields and rate hike concerns weigh more heavily on NQ high-multiple growth equities than ES broad sector components.",
+      "approach": "Fade strength into resistance near overnight highs unless 8:30 am ET jobless claims prompt a sharp pullback in yields.",
+      "horizon": "short",
+      "tone": "bearish",
+      "ts": "2026-12-24T10:09:00+00:00",
+      "links": [
+       {
+        "title": "Dollar Holds Near 21-Month High on January Fed Hike Bets",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeDd5NkUtZVpNbzhiNjF4LVZvZkUyWDRkV2Q3REVaYzJRRm1uZEZ2N1YxT0J0b0JZT2NPNXVyeldEUWY2ZVVuSkdFeFZnT1M4U2o1RXlSa0lWUkpnZkd1a0Nhc1ppaC1ZaDdCOHpBUnBJWGdRYnJRMnlSVkt1UERxb3hiZDdodUhqajVJcHBua05NM1JIWXlCLTNkYWJBWDd6YnhRVzdLWkp2a292eDZ2cDktMmQ?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-24T10:09:00+00:00"
+       },
+       {
+        "title": "Gold rises as dollar eases; Fed rate hike concerns linger",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNMm9VQ2lwUVVmdXVrd0h5V0F0aHh0LWVPVjN2S1ljN0pTMVNBdy04YTFiNXpZcDVOVERVbDhqME5qSjkzY2FQQjl2MzEtRFE1ZHJrVllWdGxHWXVFOG9jYmJadVlqM28yeUVFcEhycHZWQzhxaWRpdkxLcTRsSzQtOGdsakZaXzNpdVc3S0tsRGxFNEpqZ1pWODRkU1o2bTZKeFhFbk5oaV9IcW1qY25z?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-24T08:59:02+00:00"
+       },
+       {
+        "title": "Dollar gains as inflation, growth data back Fed hike bets",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWlZzZGxpOENaekJiaExsSTJXMDJHclFyYy10UHR5WDRpMTgtb2pobGcwTmFRSGU0aThZOV9EVlJlS3FNa0ZXd1prSnlRZDk2VzY4SWlXRVlydXI5Yi01WTNGN0JZS2ZLYjBzcEpkT3RLeGZrY291eEdObXVOT3llVllqZlpMeHc3WU5QZkhVQW1VdTFlOGg0d2xJVWtKbVQ1YzVQXzJsZjdUZkE?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-23T19:43:36+00:00"
+       },
+       {
+        "title": "Dollar gains as inflation, growth data back Fed hike bets",
+        "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxPWlZzZGxpOENaekJiaExsSTJXMDJHclFyYy10UHR5WDRpMTgtb2pobGcwTmFRSGU0aThZOV9EVlJlS3FNa0ZXd1prSnlRZDk2VzY4SWlXRVlydXI5Yi01WTNGN0JZS2ZLYjBzcEpkT3RLeGZrY291eEdObXVOT3llVllqZlpMeHc3WU5QZkhVQW1VdTFlOGg0d2xJVWtKbVQ1YzVQXzJsZjdUZkE?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-23T19:43:36+00:00"
+       }
+      ]
+     }
+    ]
+   },
    {
     "id": "mega",
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Trump Hints at Vetoing China Chip Export Bill",
+      "title": "Trump Hints at Vetoing China Chip Export Restrictions",
       "impact": "high",
-      "is_new": true,
+      "is_new": false,
       "assets": [
        "NQ",
-       "NVDA",
-       "ES"
+       "NVDA"
       ],
-      "what_changed": "Trump indicated he will likely veto legislation restricting US chip exports to China, warning that such restrictions would trigger a trade war and drag down stock prices.",
-      "nq_es": "NQ is significantly more sensitive than ES to semiconductor headlines, receiving a direct upside bid on diminished regulatory tailwinds for key megacaps like Nvidia.",
-      "approach": "Watch for opening drive continuation in NQ above overnight highs; use chip sector strength to lean long against pre-market support levels.",
+      "what_changed": "President Trump stated he will likely veto a bill restricting chip exports to China, warning it would spark a trade war and depress stock prices.",
+      "nq_es": "Direct tailwind for NQ due to heavy semiconductor weighting compared to the broader ES index.",
+      "approach": "Watch for early morning strength in semiconductor names, but guard against sharp intraday reversals given thin holiday liquidity.",
       "horizon": "short",
       "tone": "bullish",
       "ts": "2026-12-24T10:52:43+00:00",
@@ -76,6 +124,12 @@
         "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQeFdJT3lSY3VUT1lNN3ptMUc1ZzJFRkdrdnQ1TXF5NWtwTTBHdjM2Yndqd1YwcG1vWU1TMmZIVC1jQWZ4YVN3ZjFDZVBNQWQwV1Bhd05PakdWYmJ5WG9EVXQxU3dNZHh1R0dWcFZDV0R3RktrczNMcnVtak45bWFZWU9teWNjeFBoeWt1VGhmVW0wU1VZY01FWWIwQzNhUXRYZ3RWRXp2cVdZajFwd1VNa0hyZW1Idw?oc=5",
         "source": "Bloomberg.com",
         "ts": "2026-12-24T10:52:43+00:00"
+       },
+       {
+        "title": "After Nvidia scandal, Trump must sign, veto or ignore AI chip export restrictions",
+        "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOa2hCTXVSTTg0bzN2cXJPVnhOX2pxeUExWVVlMW5GNWowYlpiWWI3dklZcWFEVG9GRTZRY0xXTUpGcGk5dUNyaFE4QW1CZ1ZtWDY0Q25wTEtvZGJ6ZWVYTHNGN3JlTGNfd0NSZ3RvNjQ4eXh3eGtRcDY1SzZaZ2VSc1NvXzNVZTRubndMQUxZcFU3N1VKNVFlZXFzRVVjRFBwSUQzOTREVml4cG5RT01xX0RMSEtkNlhtMEZrbkcyT1VFbWtHQU9Hd2Z6QjY?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-23T17:51:13+00:00"
        },
        {
         "title": "Exclusive | Trump Says Bill Restricting Chip Exports to China Will Likely Cause Trade War, Drive Stock Prices Down",
@@ -88,69 +142,20 @@
     ]
    },
    {
-    "id": "fed",
-    "title": "Fed and rates",
-    "items": [
-     {
-      "title": "Treasury Yields Soften Slightly as Inflation Hawkishness Lingers",
-      "impact": "high",
-      "is_new": true,
-      "assets": [
-       "10Y",
-       "NQ",
-       "ES",
-       "DXY"
-      ],
-      "what_changed": "Treasury yields ticked slightly lower overnight even as core PCE inflation accelerated to a three-year high, keeping expectations of Fed rate hikes in focus.",
-      "nq_es": "NQ tech multiples remain sensitive to 10-year yields holding at 5.02%, making NQ more vulnerable to upside yield spikes than ES.",
-      "approach": "Monitor the 10Y yield at 5.02%; a break below this level gives NQ room to expand upward, while a spike higher will cap ES and NQ rallies.",
-      "horizon": "short",
-      "tone": "mixed",
-      "ts": "2026-12-24T09:13:00+00:00",
-      "links": [
-       {
-        "title": "Euro Stays Weak Against Dollar on Expectations of January Fed Rate Hike",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeDd5NkUtZVpNbzhiNjF4LVZvZkUyWDRkV2Q3REVaYzJRRm1uZEZ2N1YxT0J0b0JZT2NPNXVyeldEUWY2ZVVuSkdFeFZnT1M4U2o1RXlSa0lWUkpnZkd1a0Nhc1ppaC1ZaDdCOHpBUnBJWGdRYnJRMnlSVkt1UERxb3hiZDdodUhqajVJcHBua05NM1JIWXlCLTNkYWJBWDd6YnhRVzdLWkp2a292eDZ2cDktMmQ?oc=5",
-        "source": "WSJ",
-        "ts": "2026-12-24T09:13:00+00:00"
-       },
-       {
-        "title": "Gold rises as dollar eases; Fed rate hike concerns linger",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNMm9VQ2lwUVVmdXVrd0h5V0F0aHh0LWVPVjN2S1ljN0pTMVNBdy04YTFiNXpZcDVOVERVbDhqME5qSjkzY2FQQjl2MzEtRFE1ZHJrVllWdGxHWXVFOG9jYmJadVlqM28yeUVFcEhycHZWQzhxaWRpdkxLcTRsSzQtOGdsakZaXzNpdVc3S0tsRGxFNEpqZ1pWODRkU1o2bTZKeFhFbk5oaV9IcW1qY25z?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-24T08:59:02+00:00"
-       },
-       {
-        "title": "Treasury yields move lower as investors weigh the state of the economy",
-        "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE9vV2szSFF6UGU5SkdzWldrOG9sQlU5bnRoMkRteEZmVXVTWkM1d0QyQWtFamlvSW42OFE1V3BaRU95WV9ucGVBNjBZYW5xd0xjcEdSU2lfb1l6VTNtY2luSzRWTUtmQjVNOXVrOWZTcUl2QXRGVXpn0gF8QVVfeXFMTWRVSkhlaGlhTWs3bl9TTmdoVV8wN1N6TF9XMzNkSnY3UGFPYnRmVWdBTWVyNHdLMGlGRzRiMU1DeGpKdjlGTjhMNE90VjRnMTFFMUxQeWhJUkhwbmdRbG02N2xsd01YNExvMmJSODB4NGNqSkJXQU90a3VjWQ?oc=5",
-        "source": "CNBC",
-        "ts": "2026-12-24T08:28:23+00:00"
-       },
-       {
-        "title": "Gold Holds Gain as Inflation Data Offers Clues to Fed Rate Path",
-        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVWhNNkdXeHh1a1V4UU9XTHE4aThLazFwUm9hOXBkdWdSNEJkMEgxd1VyYXlKUjVfLTNBeGNnOGNPZmxDX0NkRlVYVmhuS2lyU1pSeW0xUkNZNnZoUDZzSVA2emdyeHdwWXY5ekd5WU9ORFZ5SXk3UU96TndwMDdsbTBkNXdvMmR2czYyQ0pVbEF0Mmc3RWgwcVg5ZmtaQ3NCZzlBdUJTZjJtX2dnSkt6cnMxeF8?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-24T06:36:00+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
     "id": "macro",
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "US-China Six-Month Trade Truce Extension Anchors Equity Floor",
+      "title": "US and China Agree to Six-Month Trade Truce Extension",
       "impact": "high",
       "is_new": false,
       "assets": [
-       "NQ",
-       "ES"
+       "ES",
+       "NQ"
       ],
-      "what_changed": "The US and China formally agreed to extend their trade truce for another six months despite ongoing friction surrounding semiconductor legislation.",
-      "nq_es": "Provides a structural valuation floor for global supply chain names in both NQ and ES.",
-      "approach": "Maintain a neutral-to-bullish intraday bias while avoiding aggressive late-day position holding given the 1:00 PM ET close.",
+      "what_changed": "Washington and Beijing formally extended their trade truce by six months despite ongoing disputes over semiconductor technology.",
+      "nq_es": "Establishes a firm macro support floor under both ES and NQ by eliminating immediate tariff escalation risks.",
+      "approach": "Use the truce as an underlying floor for intraday dip-buying, but avoid chasing extended breakouts ahead of the holiday close.",
       "horizon": "both",
       "tone": "bullish",
       "ts": "2026-12-24T09:38:11+00:00",
@@ -182,38 +187,31 @@
       ]
      },
      {
-      "title": "Ukraine Holiday Truce Takes Effect as Trump De-escalates Iran Risk",
+      "title": "Oil Steadies as Middle East Supply and Iran Fears Ease",
       "impact": "medium",
       "is_new": true,
       "assets": [
        "WTI",
-       "ES",
-       "NQ"
+       "ES"
       ],
-      "what_changed": "A holiday cease-fire took effect between Russia and Ukraine while crude oil fell as Trump ruled out immediate military action against Iran.",
-      "nq_es": "Softening oil prices at $81.14 reduce energy cost drag, providing a mild, broad-based baseline bid for both ES and NQ.",
-      "approach": "Treat crude pullbacks as a stabilizing macro factor for broad indices during early morning trading.",
+      "what_changed": "WTI crude steadied at $81.14 after extending losses as Middle East supply risks abated and Trump de-escalated Iran fears.",
+      "nq_es": "Softening oil prices reduce cost-push inflation fears, providing mild structural support to ES margin projections.",
+      "approach": "Track $81.00 support on WTI for energy sector stabilization before committing to broad index long positions.",
       "horizon": "short",
-      "tone": "bullish",
-      "ts": "2026-12-24T09:31:29+00:00",
+      "tone": "neutral",
+      "ts": "2026-12-24T11:08:20+00:00",
       "links": [
        {
-        "title": "Christmas truce takes effect in war-weary Ukraine",
-        "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOZjJqdDRvMENMTUtWTThNOGJCT1ZlMDd3dGpkUnV3SDJ6aVJvaW9nQ0NFaEJvVTcyYkJ2OFlBem1ITXMtSkdkdElIZllvTGR4cmJfX3FReERjZGo0V0tTeExyT2x2YjZQVFcwYXhRS3NrS2F3TVVqZzNiakJsYWIxeU54Tm10d21BTEtxT3k0Nkt0MzNVcXRSTEw5MTlRZw?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-24T09:31:29+00:00"
-       },
-       {
-        "title": "Oil falls as Trump rules out immediate Iran action",
+        "title": "Oil steadies as Trump eases Iran fears amid tanker attacks",
         "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNRGNNWTJFb0VDQUZrQTJmYjJoQ0RGMUJSbU5ZQzliQXowcnpnMlRlWVk5dXhNaVEzaUluWkw2OExTSFdsVm91Tm0zZmx5dy1Valpxb1JzLWNQWVVQNk42M3JQTW41cjdveUg1ajJNb3hTRmxqc1YxRG1sU2ZJYnFxQnJEdTVJdU53UlhDbnNmZ1hNbTJDRXY1ZnM3U3daOWkyYUFoUTNOazhycDhhX2V5ZmRna1oySTUtc09XMVlDWDE1cF9oNlVKbnBpaw?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-24T09:08:30+00:00"
+        "ts": "2026-12-24T11:08:20+00:00"
        },
        {
-        "title": "Russia and Ukraine Begin Rare Holiday Truce as Peace Remains Elusive",
-        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNmZ2Q21OaWZoT0lrVlB0V1RiTXRiMFMtUl9USkFPSE8wVXpoY0RqRUZkYlVCMUhLR3JVTDJUbzlKZXJLamhIWTd1Yk1NcXFlb1BmVTktWWlZdU1DUTE1dmdheTZaWElHYkJWOEtuVnBSVmlMcFJKN2dZZkh3YzlsbFJ5aWVUREF1R0R3c1hFRjZFVkd0Wnd5Z0RHTkI1MWY1eldsT1pNVi1KM1ptRmtUWV9UemVhZVdEWEJV?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-24T08:37:49+00:00"
+        "title": "Oil Extends Losses as Middle East Supply Concerns Ease",
+        "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcEtnTTVPWGZ6M05XbndwUXlOeHlPRDNtTEFuN0d2bGNvcU5pX2tOdGVTWVczc3ZKdFZHbTVkd2NYRk5SdkNFQ0U1YkgtSUNFYzljWU1RS1ZzSmFTMUtLcE80X3lfbG5VSkZYM0ZMWkkwTzM5TjhISjV3Q0Z6SVV5WEJ0UTdIM3pSdVRLQWw1VVRFWUdmSjlnTGZ0ZW8wZ0c1cWRUN0pn?oc=5",
+        "source": "WSJ",
+        "ts": "2026-12-24T07:53:00+00:00"
        }
       ]
      }
@@ -224,20 +222,19 @@
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "BOJ Cites AI Productivity as Key Consideration for Rate Hikes",
+      "title": "BOJ Cites AI Productivity in Future Rate Hike Schedule",
       "impact": "medium",
       "is_new": false,
       "assets": [
-       "USD/JPY",
-       "DXY",
-       "ES"
+       "10Y",
+       "NQ"
       ],
-      "what_changed": "BOJ Governor Ueda highlighted AI adoption as a primary factor influencing the timing and pace of future rate increases as board members discuss moving toward neutral rates.",
-      "nq_es": "Minimal direct intraday impact on NQ and ES, though yen stability prevents cross-asset currency shocks.",
-      "approach": "Track DXY at 106.24 for FX stability; smooth currency markets support orderly holiday futures execution.",
+      "what_changed": "Bank of Japan Governor Ueda noted that AI adoption and productivity growth are key considerations for the timing and pace of future rate hikes.",
+      "nq_es": "Sustained hawkish signals from Japan keep global sovereign yields elevated, maintaining pressure on tech valuations.",
+      "approach": "Monitor cross-currency yen moves for secondary pressure on US 10-year Treasury yields during early morning trading.",
       "horizon": "long",
-      "tone": "neutral",
-      "ts": "2026-12-24T05:57:37+00:00",
+      "tone": "mixed",
+      "ts": "2026-12-24T09:27:55+00:00",
       "links": [
        {
         "title": "Ueda Sees AI as Key Factor for Timing, Pace of Rate Hikes",
@@ -249,13 +246,7 @@
         "title": "Bank of Japan highlights AI as key factor affecting rate-hike schedule",
         "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTEhZRTR3VTRLSTdDWHlFcUdNVms5NWxuRWhOWnNsMnF5Z2FfaUkzUUpHbGZjMGRKWDRsbnJXeXdzbjlOZWFrc2FKTXZjMlBBTjRxUkhCYmpwLVBfRlZWemt2bFQxNUpwUW9oQVFWd1ZlN3I5Yzc2NTk3c0tRRXdjckVzMXYxbmhmb2NzLS1HajI1SWJDdzQzUXVpZlA0RUlwNUw5djBsZlBOYXVVTmVVQ0RCZ1c2UQ?oc=5",
         "source": "Reuters",
-        "ts": "2026-12-24T05:57:37+00:00"
-       },
-       {
-        "title": "Yen Watchers Divided on Prospect for Currency to Rebound in 2027: JPY/USD",
-        "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNQ3lUNHdXWGktU3NUOXdXX0xrLXBZcHBRYmtBN29SMDkwNzR3UFpFTWN1a3NxNjRvN3NGczZOVE02dlIwQW15QjMyc0pyYjJ3QXpBdkxRSTlJcWlPOFdlaGk2XzB3R2VlWnhYeFVrbjJHcWV1YktTZFJqdVNhbm5YTVoxS3pvXzJmTGozUVh0alVfVkM0azFIWDctV3hqZXVTMXRrbHRfX3Q5WDBpZFJFaFB4ZEdEUQ?oc=5",
-        "source": "Bloomberg.com",
-        "ts": "2026-12-23T18:18:38+00:00"
+        "ts": "2026-12-24T09:27:55+00:00"
        },
        {
         "title": "BOJ agreed to keep raising rates, some want hike to neutral 'soon', October minutes show",
@@ -270,17 +261,17 @@
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-24 10:54 UTC",
+ "summary_at": "2026-12-24 11:34 UTC",
  "headlines": [
   {
    "id": "fed",
    "title": "Fed and rates",
    "headlines": [
     {
-     "title": "Euro Stays Weak Against Dollar on Expectations of January Fed Rate Hike",
+     "title": "Dollar Holds Near 21-Month High on January Fed Hike Bets",
      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeDd5NkUtZVpNbzhiNjF4LVZvZkUyWDRkV2Q3REVaYzJRRm1uZEZ2N1YxT0J0b0JZT2NPNXVyeldEUWY2ZVVuSkdFeFZnT1M4U2o1RXlSa0lWUkpnZkd1a0Nhc1ppaC1ZaDdCOHpBUnBJWGdRYnJRMnlSVkt1UERxb3hiZDdodUhqajVJcHBua05NM1JIWXlCLTNkYWJBWDd6YnhRVzdLWkp2a292eDZ2cDktMmQ?oc=5",
      "source": "WSJ",
-     "ts": "2026-12-24T09:13:00+00:00"
+     "ts": "2026-12-24T10:09:00+00:00"
     },
     {
      "title": "Gold rises as dollar eases; Fed rate hike concerns linger",
@@ -445,6 +436,12 @@
    "title": "Global, FX and credit",
    "headlines": [
     {
+     "title": "Bank of Japan highlights AI as key factor affecting rate-hike schedule",
+     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTEhZRTR3VTRLSTdDWHlFcUdNVms5NWxuRWhOWnNsMnF5Z2FfaUkzUUpHbGZjMGRKWDRsbnJXeXdzbjlOZWFrc2FKTXZjMlBBTjRxUkhCYmpwLVBfRlZWemt2bFQxNUpwUW9oQVFWd1ZlN3I5Yzc2NTk3c0tRRXdjckVzMXYxbmhmb2NzLS1HajI1SWJDdzQzUXVpZlA0RUlwNUw5djBsZlBOYXVVTmVVQ0RCZ1c2UQ?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-24T09:27:55+00:00"
+    },
+    {
      "title": "Gold rises as dollar eases; Fed rate hike concerns linger",
      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxNMm9VQ2lwUVVmdXVrd0h5V0F0aHh0LWVPVjN2S1ljN0pTMVNBdy04YTFiNXpZcDVOVERVbDhqME5qSjkzY2FQQjl2MzEtRFE1ZHJrVllWdGxHWXVFOG9jYmJadVlqM28yeUVFcEhycHZWQzhxaWRpdkxLcTRsSzQtOGdsakZaXzNpdVc3S0tsRGxFNEpqZ1pWODRkU1o2bTZKeFhFbk5oaV9IcW1qY25z?oc=5",
      "source": "Reuters",
@@ -461,12 +458,6 @@
      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPVWhNNkdXeHh1a1V4UU9XTHE4aThLazFwUm9hOXBkdWdSNEJkMEgxd1VyYXlKUjVfLTNBeGNnOGNPZmxDX0NkRlVYVmhuS2lyU1pSeW0xUkNZNnZoUDZzSVA2emdyeHdwWXY5ekd5WU9ORFZ5SXk3UU96TndwMDdsbTBkNXdvMmR2czYyQ0pVbEF0Mmc3RWgwcVg5ZmtaQ3NCZzlBdUJTZjJtX2dnSkt6cnMxeF8?oc=5",
      "source": "Bloomberg.com",
      "ts": "2026-12-24T06:36:00+00:00"
-    },
-    {
-     "title": "Bank of Japan highlights AI as key factor affecting rate-hike schedule",
-     "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxPTEhZRTR3VTRLSTdDWHlFcUdNVms5NWxuRWhOWnNsMnF5Z2FfaUkzUUpHbGZjMGRKWDRsbnJXeXdzbjlOZWFrc2FKTXZjMlBBTjRxUkhCYmpwLVBfRlZWemt2bFQxNUpwUW9oQVFWd1ZlN3I5Yzc2NTk3c0tRRXdjckVzMXYxbmhmb2NzLS1HajI1SWJDdzQzUXVpZlA0RUlwNUw5djBsZlBOYXVVTmVVQ0RCZ1c2UQ?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-24T05:57:37+00:00"
     },
     {
      "title": "Japan moving to new phase in digital finance, BOJ executive says",
@@ -628,7 +619,13 @@
      "title": "Asian Stocks to Rise on Trade Truce, Tech Rebound: Markets Wrap",
      "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxQRTJIQ2ptaVhfYXUtMWV4dkpWVU5QTWlCejMwb1k4N1FXWnBpb1FpMXFOUTVIS3B1R1RWRTZBWERmSi0wZ0RpUHpMYnFMYnkyRWZJMktwbUdMWTYyeE82ektfYy04N2dveXJLM1dfbkYwQjN4eFhwcll4akg2NFpnam9wbXdHUU13RU1wYVM3VWh2S05n?oc=5",
      "source": "Bloomberg.com",
-     "ts": "2026-12-24T09:42:41+00:00"
+     "ts": "2026-12-24T11:11:01+00:00"
+    },
+    {
+     "title": "Oil steadies as Trump eases Iran fears amid tanker attacks",
+     "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNRGNNWTJFb0VDQUZrQTJmYjJoQ0RGMUJSbU5ZQzliQXowcnpnMlRlWVk5dXhNaVEzaUluWkw2OExTSFdsVm91Tm0zZmx5dy1Valpxb1JzLWNQWVVQNk42M3JQTW41cjdveUg1ajJNb3hTRmxqc1YxRG1sU2ZJYnFxQnJEdTVJdU53UlhDbnNmZ1hNbTJDRXY1ZnM3U3daOWkyYUFoUTNOazhycDhhX2V5ZmRna1oySTUtc09XMVlDWDE1cF9oNlVKbnBpaw?oc=5",
+     "source": "Reuters",
+     "ts": "2026-12-24T11:08:20+00:00"
     },
     {
      "title": "US, China agree to extend trade truce for six months despite chip tensions",
@@ -647,12 +644,6 @@
      "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxONFRVLTBXMUk1azRtd0xJdXZMZFhZb1lIaFFwUGxkb3M1UmM5YU9XVlFiZnlwUnFPMTlMVzRBcWZMNVlFOWlKMnhYY3MwMUx6cjlWdjVsVEZadU9mQzhDSmpUbmV4SE1aSld0T0FndHZSMGNnWVB6ekJzSWJtbUp2Tm5KTzhrVTVnVnNoX0lxY3V1NHZ3OGdWb0dEOW1HSHUtWFU3cDc1cFp1ZW9fd29sS1UxZTRYZw?oc=5",
      "source": "Reuters",
      "ts": "2026-12-24T09:20:21+00:00"
-    },
-    {
-     "title": "Oil falls as Trump rules out immediate Iran action",
-     "url": "https://news.google.com/rss/articles/CBMiywFBVV95cUxNRGNNWTJFb0VDQUZrQTJmYjJoQ0RGMUJSbU5ZQzliQXowcnpnMlRlWVk5dXhNaVEzaUluWkw2OExTSFdsVm91Tm0zZmx5dy1Valpxb1JzLWNQWVVQNk42M3JQTW41cjdveUg1ajJNb3hTRmxqc1YxRG1sU2ZJYnFxQnJEdTVJdU53UlhDbnNmZ1hNbTJDRXY1ZnM3U3daOWkyYUFoUTNOazhycDhhX2V5ZmRna1oySTUtc09XMVlDWDE1cF9oNlVKbnBpaw?oc=5",
-     "source": "Reuters",
-     "ts": "2026-12-24T09:08:30+00:00"
     },
     {
      "title": "US-China trade truce gives stocks Christmas lift",
@@ -679,6 +670,12 @@
      "ts": "2026-12-24T08:37:49+00:00"
     },
     {
+     "title": "Oil Extends Losses as Middle East Supply Concerns Ease",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxNcEtnTTVPWGZ6M05XbndwUXlOeHlPRDNtTEFuN0d2bGNvcU5pX2tOdGVTWVczc3ZKdFZHbTVkd2NYRk5SdkNFQ0U1YkgtSUNFYzljWU1RS1ZzSmFTMUtLcE80X3lfbG5VSkZYM0ZMWkkwTzM5TjhISjV3Q0Z6SVV5WEJ0UTdIM3pSdVRLQWw1VVRFWUdmSjlnTGZ0ZW8wZ0c1cWRUN0pn?oc=5",
+     "source": "WSJ",
+     "ts": "2026-12-24T07:53:00+00:00"
+    },
+    {
      "title": "India Eases Foreign Investment Rules Tied to China, Neighbors",
      "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPMkxTZnV4b25yejNCZzVRX1lXYmxmUWI1RWFJNC0ybmVob2t1TElDcE5ZbG5KamJ4NnFYTHR4OFktUlVUTHZqYzQydHJCYmZYVEVNczZlRWdOZTFiT0liMW5nVUJxMGRmWW44YzZFRE11aGZYOVdKTmdSWlhMX1AwaW1mZlN2VHN5Y1FNa0lsalBUcW9GaU1zOWpOcG95cTBzTFphX2RuOXZMNnBubDRpLQ?oc=5",
      "source": "Bloomberg.com",
@@ -701,12 +698,6 @@
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNSTV0bERUNHV5QVIxUUswY01oa2dLVGxHSlVUUHR5VXgzRGZLRTJhbERqM0tCSVJrWjVTY2ZnWXRJZW10UUlyVW1DY1M3M0ZwcmpfNWFZUGlvNU0yMVpTeDV1YmVtQWFCODYyd3pEN2dTdHFVVE13UzZHZi10QTlTaU9rYw?oc=5",
      "source": "Reuters",
      "ts": "2026-12-24T04:48:52+00:00"
-    },
-    {
-     "title": "US and China Agree to Extend Trade Truce by Another Six Months",
-     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNcV91OW9PLWMyN3NkRWtnR1k0eUpBN3h6YkV4U1B1MDdCMXBtNW0tczYtYTR5eVJUd0xKLUJlUWlZaDR1RENoZ2YtWDNuRTNQQkpaaGVCdHpVXzlhTjl5dmNlZXdYbzhweEIzVFpia0JmNl9DSlphMkVMNFBWb204MmViR3pMdkE0aWlwRTA4Q3lnTkd5TDRyV1dJaG9Pck1ld1lYQlA1clpoSDVv?oc=5",
-     "source": "Bloomberg.com",
-     "ts": "2026-12-24T04:45:00+00:00"
     }
    ]
   },
@@ -737,12 +728,6 @@
      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPZkVpNUNmLWpGYWNOQzdMQ29vOHptMjRhZ011bTZkc0pjbVVCaENwTTV2X1cybC1xSFc3SDRXMS1SZGVCc2s0V0xzLVBzd0Q3TzFHcnEzcElWdzBLclVRY1dCd1VVSy1RQkVPTUZRc1c2N045OHdFV1pIWE5pRjZlNVlMbw?oc=5",
      "source": "Reuters",
      "ts": "2026-12-23T21:43:38+00:00"
-    },
-    {
-     "title": "Oil Futures Retreat on Trump Comments, U.S. Stock Build",
-     "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxQQlJwT0hMTkhvd01wb1A5NTJMWVg4X2pvbGpJZnFlSjYzOWo1dk1BeGdyR0J4dVNnelUzQ0lSWnh4ZHp6TENTcUpkel9MTWdtM0JOajdjRjctalpWWFl2Y3prb0o0bjFpVmlLdmVZamQ2TWhNa2VvNDByeWFUOGZOMVhzVkRqcmVZMl82NzRYcF84Nl9PQmNCWkt4TkZuN002MDJwYklZOUlzMW1ub2VTQ1BnUzBKSE9yS2c?oc=5",
-     "source": "WSJ",
-     "ts": "2026-12-23T20:38:00+00:00"
     },
     {
      "title": "Why the S&P 500 and Nvidia could be headed for new lows",
