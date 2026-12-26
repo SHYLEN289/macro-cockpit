@@ -1,9 +1,9 @@
 {
  "mode": "summary",
  "model": "gemini-3.6-flash",
- "generated_at": "2026-12-26 01:23 UTC",
+ "generated_at": "2026-12-26 01:27 UTC",
  "errors": [
-  "Gemini gemini-3.8-flash (pass 1): HTTP 503 This model is currently experiencing high demand. Spikes in demand are"
+  "Gemini gemini-3.8-flash (pass 1): TimeoutError The read operation timed out"
  ],
  "cockpit": {
   "as_of": "2026-12-24",
@@ -32,12 +32,12 @@
   ]
  },
  "summary": {
-  "big_picture": "U.S. index futures maintain modest risk-on gains with NQ up 0.46% and ES up 0.71% in thin holiday trading while markets digest shifting geopolitical risks in the Middle East. Intraday directional bias remains neutral for NQ and ES given absent cash volume and light economic catalyst flow.",
+  "big_picture": "U.S. equity futures maintain a quiet risk-on tone with NQ up 0.46% and ES up 0.71% as energy prices soften following Trump ruling out immediate military action on Iran. Intraday directional bias for NQ and ES is strictly neutral due to full U.S. cash market closures for the Christmas holiday.",
   "session_brief": {
-   "headline_driver": "Oil prices fell after President Trump ruled out immediate military action against Iran following a reported attack on a U.S. base in Kuwait by an Iran-backed militia.",
-   "overnight_fx": "The U.S. Dollar Index holds near 106.06 as Tokyo inflation exceeding 3% keeps BOJ rate hikes on track while China's central bank warned on falling domestic bond yields.",
-   "what_changed_today": "WTI crude pulled back after Trump de-escalated immediate military action threats against Iran despite the Kuwait base attack.",
-   "key_risk": "Illiquid holiday conditions coupled with sudden headline risks surrounding Middle East stability or U.S.-China AI chip restrictions."
+   "headline_driver": "WTI crude oil fell after Donald Trump ruled out immediate U.S. military action against Iran following a reported militia attack on a U.S. base in Kuwait.",
+   "overnight_fx": "China's PBOC warned of bond-market risks after domestic yields dropped, while Tokyo inflation above 3% maintains BOJ rate hike expectations.",
+   "what_changed_today": "WTI oil declined as geopolitical risk premia eased after Trump ruled out immediate Iranian military strikes.",
+   "key_risk": "U.S. cash markets are closed all day for Christmas, leaving futures exposed to low-liquidity gap risk."
   },
   "watch_tickers": [
    "NQ",
@@ -45,8 +45,7 @@
    "WTI",
    "10Y",
    "DXY",
-   "NVDA",
-   "AAPL"
+   "NVDA"
   ],
   "sections": [
    {
@@ -54,7 +53,7 @@
     "title": "Oil, tariffs and geopolitics",
     "items": [
      {
-      "title": "Trump Rules Out Immediate Iran Military Action After Base Attack",
+      "title": "Oil Drops as Trump Excludes Immediate Iranian Strikes",
       "impact": "high",
       "is_new": true,
       "assets": [
@@ -62,9 +61,9 @@
        "ES",
        "NQ"
       ],
-      "what_changed": "Oil prices declined after Trump ruled out immediate military strikes on Iran following claims by an Iran-backed Iraqi militia that it struck a U.S. base in Kuwait.",
-      "nq_es": "De-escalation of immediate Middle East conflict offers a modest risk-on tailwind for ES and NQ while pressuring energy names.",
-      "approach": "Monitor WTI crude ($80.93) for further downside momentum and watch for sudden headline reversals during thin holiday execution.",
+      "what_changed": "WTI crude oil fell after Trump ruled out immediate military strikes on Iran, even as an Iran-backed militia claimed an attack on a US base in Kuwait.",
+      "nq_es": "Lower oil prices ease headline inflation anxiety, providing a mild macro tailwind for ES energy-sensitive components despite holiday tape illiquidity.",
+      "approach": "Stand aside and avoid chasing thin holiday order books until U.S. cash sessions reopen.",
       "horizon": "short",
       "tone": "mixed",
       "ts": "2026-12-26T01:19:31+00:00",
@@ -84,16 +83,16 @@
       ]
      },
      {
-      "title": "Ukraine Ceasefire Holds Broadly Despite Local Violation Claims",
+      "title": "Ukraine Ceasefire Holds Without Major Long-Range Attacks",
       "impact": "medium",
       "is_new": false,
       "assets": [
        "ES",
        "NQ"
       ],
-      "what_changed": "The U.S. military confirmed no major long-range strikes occurred during the Ukraine Christmas truce, though both sides traded blame over local violations.",
-      "nq_es": "Neutral impact on NQ and ES equity index futures as the headline situation remains contained.",
-      "approach": "Treat as background macro noise unless broader ceasefire breakdown headlines surface.",
+      "what_changed": "The U.S. military reported no major long-range attacks during the Ukraine Christmas ceasefire despite ongoing exchange of violation claims.",
+      "nq_es": "Geopolitical stability reduces downside shock risk for ES and NQ futures in quiet holiday trading.",
+      "approach": "Maintain neutral positioning as thin electronic volume limits directional expansion.",
       "horizon": "short",
       "tone": "neutral",
       "ts": "2026-12-25T20:49:29+00:00",
@@ -115,12 +114,6 @@
         "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxOZjJqdDRvMENMTUtWTThNOGJCT1ZlMDd3dGpkUnV3SDJ6aVJvaW9nQ0NFaEJvVTcyYkJ2OFlBem1ITXMtSkdkdElIZllvTGR4cmJfX3FReERjZGo0V0tTeExyT2x2YjZQVFcwYXhRS3NrS2F3TVVqZzNiakJsYWIxeU54Tm10d21BTEtxT3k0Nkt0MzNVcXRSTEw5MTlRZw?oc=5",
         "source": "Reuters",
         "ts": "2026-12-25T08:39:43+00:00"
-       },
-       {
-        "title": "PODCAST: Trade truce extension, rare earths and Russia-Ukraine Christmas ceasefire",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQUkhheW93cDJ5MEZyRVA2TVRRRndNV2w0emd2UldJdTR2RnZCeXFvZjJ4NHFnMUYwNUd6aHRselhib2VNQjRvX1ZfRFRKeUdmR2w4T3NQZldWVFpjMGNMMUI2dDl6LUM4elRXQUJITy0xNFlNd2VuYW5VNVdiUXB4TUdSY3JCSXh0bnBBZ0NvTzVGeWFIWVFfcUtFeDNfM2hFNFV3bE41MFdkeGYtTDA5Zy1qbw?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-25T07:35:36+00:00"
        }
       ]
      }
@@ -131,19 +124,18 @@
     "title": "Index heavyweights & semis",
     "items": [
      {
-      "title": "Trump Retreats on China AI Chip Restrictions Veto Threat",
-      "impact": "high",
-      "is_new": false,
+      "title": "Asian Equities Mixed as Trump Questioned Chip Curbs",
+      "impact": "medium",
+      "is_new": true,
       "assets": [
        "NQ",
-       "NVDA",
-       "ES"
+       "NVDA"
       ],
-      "what_changed": "Trump expressed skepticism and retreated from earlier veto threats regarding Congressional legislation restricting AI chip access to China, while Beijing warned curbs will backfire.",
-      "nq_es": "NQ exhibits higher sensitivity than ES due to semiconductor concentration in NVDA and key tech heavyweights.",
-      "approach": "Respect NQ 28272.5 levels and fade headline volatility that lacks fresh legislative confirmation.",
-      "horizon": "both",
-      "tone": "mixed",
+      "what_changed": "Asian equities traded mixed after Trump expressed skepticism regarding legislative restrictions on China AI chip exports.",
+      "nq_es": "NQ is directly sensitive to semiconductor policy shift headlines, though thin holiday trading restricts momentum.",
+      "approach": "Monitor global tech headlines for broad sentiment direction ahead of the next cash open.",
+      "horizon": "short",
+      "tone": "neutral",
       "ts": "2026-12-25T10:57:04+00:00",
       "links": [
        {
@@ -175,57 +167,22 @@
     ]
    },
    {
-    "id": "fed",
-    "title": "Fed and rates",
-    "items": [
-     {
-      "title": "Investors Eye Upcoming Fed Minutes as 10Y Yields Hold 5.02%",
-      "impact": "medium",
-      "is_new": false,
-      "assets": [
-       "10Y",
-       "ES",
-       "NQ"
-      ],
-      "what_changed": "Market participants are awaiting upcoming Fed minutes to close out the year while elevated U.S. rate expectations weigh on global sentiment.",
-      "nq_es": "10Y yield remaining firm at 5.02% caps valuation expansion across both NQ and ES index futures.",
-      "approach": "Maintain a disciplined neutral stance until cash trading resumes and Fed rate expectations re-price.",
-      "horizon": "short",
-      "tone": "neutral",
-      "ts": "2026-12-25T12:46:58+00:00",
-      "links": [
-       {
-        "title": "UAE markets subdued as US interest rate expectations weigh",
-        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPbzBjXzNIZW9QSDhKMFc4aFRQSlYwRm5rdXE5dVJYQ09WN19aVWd3dm0zYVpqQlFvd3ZWUHpMdEc5UnRCYnJiMnlwcm4zWFZVRjZFcFFJM0dVYjh6WFpUUXNqY2dqeWJVZmFTMWFZSFA1WmhWWFRnQTlTRFZuMDhxV2dPQmtzRmVwald4a2p2S1JVOVZEMnc0bVFjVXVpSHI5VWJjeEpGenQzVmUya0E?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-25T12:46:58+00:00"
-       },
-       {
-        "title": "Wall St Week Ahead Investors eye Fed minutes to close out volatile US stocks year",
-        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQRWphYURCLU93bWx4YWhhN1Vib1JmSy1ZSmRBTExEdnFDcFA4U2VjSmJNNVd6bkNncWptbXBvN0lGUHIwWEl5ZF94U0JJYVJmTmdscFB3RTlrOWdrOXVWWDdvM3VmQkdCejFGTTRObHo4WENsMHVydEtmUFo0US1qY21OV0J6OVVad1JicUxBNk5sLWtmQ3dUOHZyRmh2QW1ORVg3X1MyeTZyMWhER05EYmNYTldrWDNYOFZpOUxWaTI?oc=5",
-        "source": "Reuters",
-        "ts": "2026-12-25T05:04:15+00:00"
-       }
-      ]
-     }
-    ]
-   },
-   {
     "id": "fx",
     "title": "Global, FX and credit",
     "items": [
      {
-      "title": "Tokyo Inflation Tops 3% as PBOC Warns on Sliding Yields",
+      "title": "PBOC Warns on Bond Yields; Tokyo Inflation Exceeds 3%",
       "impact": "medium",
       "is_new": false,
       "assets": [
        "DXY",
+       "10Y",
        "ES"
       ],
-      "what_changed": "Tokyo inflation printed above 3% to reinforce BOJ hike expectations, while China's central bank flagged bond market risks following sharp yield slides.",
-      "nq_es": "Limited direct impact on intraday NQ/ES, but anchors DXY at 106.06 via cross-currency yield dynamics.",
-      "approach": "Track dollar stability around 106.06 for secondary cues on broader cross-asset risk appetite.",
-      "horizon": "long",
+      "what_changed": "China's central bank flagged financial risks after domestic yields dropped, while Tokyo inflation above 3% supports BOJ tightening expectations.",
+      "nq_es": "Sovereign yield divergence creates minor background currency volatility with minimal immediate NQ/ES impact today.",
+      "approach": "Track 10Y yield anchor at 5.02% and DXY at 106.06 during thin session hours.",
+      "horizon": "both",
       "tone": "neutral",
       "ts": "2026-12-25T11:06:20+00:00",
       "links": [
@@ -256,11 +213,47 @@
       ]
      }
     ]
+   },
+   {
+    "id": "fed",
+    "title": "Fed and rates",
+    "items": [
+     {
+      "title": "Investors Await Upcoming Fed Minutes to End Year",
+      "impact": "low",
+      "is_new": false,
+      "assets": [
+       "10Y",
+       "ES",
+       "NQ"
+      ],
+      "what_changed": "Market participants are awaiting upcoming Fed minutes while 10Y benchmark yields remain parked at 5.02%.",
+      "nq_es": "NQ valuation remains sensitive to 10Y yields near 5.02%, but active price discovery is muted due to the holiday.",
+      "approach": "Do not execute intraday trades on Fed expectations while cash markets are shut.",
+      "horizon": "long",
+      "tone": "neutral",
+      "ts": "2026-12-25T12:46:58+00:00",
+      "links": [
+       {
+        "title": "UAE markets subdued as US interest rate expectations weigh",
+        "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxPbzBjXzNIZW9QSDhKMFc4aFRQSlYwRm5rdXE5dVJYQ09WN19aVWd3dm0zYVpqQlFvd3ZWUHpMdEc5UnRCYnJiMnlwcm4zWFZVRjZFcFFJM0dVYjh6WFpUUXNqY2dqeWJVZmFTMWFZSFA1WmhWWFRnQTlTRFZuMDhxV2dPQmtzRmVwald4a2p2S1JVOVZEMnc0bVFjVXVpSHI5VWJjeEpGenQzVmUya0E?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-25T12:46:58+00:00"
+       },
+       {
+        "title": "Wall St Week Ahead Investors eye Fed minutes to close out volatile US stocks year",
+        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQRWphYURCLU93bWx4YWhhN1Vib1JmSy1ZSmRBTExEdnFDcFA4U2VjSmJNNVd6bkNncWptbXBvN0lGUHIwWEl5ZF94U0JJYVJmTmdscFB3RTlrOWdrOXVWWDdvM3VmQkdCejFGTTRObHo4WENsMHVydEtmUFo0US1qY21OV0J6OVVad1JicUxBNk5sLWtmQ3dUOHZyRmh2QW1ORVg3X1MyeTZyMWhER05EYmNYTldrWDNYOFZpOUxWaTI?oc=5",
+        "source": "Reuters",
+        "ts": "2026-12-25T05:04:15+00:00"
+       }
+      ]
+     }
+    ]
    }
   ]
  },
  "summary_stale": false,
- "summary_at": "2026-12-26 01:23 UTC",
+ "summary_at": "2026-12-26 01:27 UTC",
  "headlines": [
   {
    "id": "fed",
